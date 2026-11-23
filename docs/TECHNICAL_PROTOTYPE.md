@@ -8,7 +8,7 @@ Validate the smallest complete path between the web interface and the API before
 
 - Web: Next.js App Router, React and TypeScript.
 - Runtime: Node.js 22.
-- API: Django 6.1 and Django REST Framework.
+- API: Django 5.2 LTS and Django REST Framework.
 - Python: 3.13.
 - Database: SQLite for zero-configuration local smoke tests; PostgreSQL is the intended application database and is supported through environment configuration.
 - API prefix: `/api/v1/`.
