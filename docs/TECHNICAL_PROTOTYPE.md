@@ -18,7 +18,7 @@ These are stable-version choices for the prototype. Recheck patch releases befor
 Official references:
 - Next.js installation and Node.js requirements: https://nextjs.org/docs/app/getting-started/installation
 - Django supported releases: https://www.djangoproject.com/download/
-- Django Python compatibility: https://docs.djangoproject.com/en/6.1/faq/install/
+- Django Python compatibility: https://docs.djangoproject.com/en/5.2/faq/install/
 - Django REST Framework requirements: https://www.django-rest-framework.org/
 
 ## Included
