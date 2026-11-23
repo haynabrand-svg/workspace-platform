@@ -1,0 +1,78 @@
+# Technical Prototype — Foundation
+
+## Goal
+
+Validate the smallest complete path between the web interface and the API before implementing product features.
+
+## Initial stack
+
+- Web: Next.js App Router, React and TypeScript.
+- Runtime: Node.js 22.
+- API: Django 6.1 and Django REST Framework.
+- Python: 3.13.
+- Database: SQLite for zero-configuration local smoke tests; PostgreSQL is the intended application database and is supported through environment configuration.
+- API prefix: `/api/v1/`.
+
+These are stable-version choices for the prototype. Recheck patch releases before deployment.
+
+Official references:
+- Next.js installation and Node.js requirements: https://nextjs.org/docs/app/getting-started/installation
+- Django supported releases: https://www.djangoproject.com/download/
+- Django Python compatibility: https://docs.djangoproject.com/en/6.1/faq/install/
+- Django REST Framework requirements: https://www.django-rest-framework.org/
+
+## Included
+
+- A minimal Next.js page with an API connection indicator.
+- A Django API health endpoint at `GET /api/v1/health/`.
+- Backend tests for the successful health response and rejected POST request.
+- Environment examples and repository ignore rules.
+- PostgreSQL configuration, with SQLite as the local default.
+
+## Local setup
+
+### Backend
+
+From the repository root:
+
+```bash
+cd backend
+python -m venv .venv
+# Activate the virtual environment for your operating system.
+python -m pip install -r requirements.txt
+python manage.py check
+python manage.py test
+python manage.py runserver 8000
+```
+
+The default local database is SQLite. To use PostgreSQL, create a database and set `DB_ENGINE=postgres` plus the `POSTGRES_*` variables from `.env.example` in the environment before running Django.
+
+### Frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. The page should report that the API is connected when Django is running.
+
+## Acceptance criteria
+
+- Django's system check completes successfully.
+- Backend tests pass.
+- `GET /api/v1/health/` returns HTTP 200 and JSON status `ok`.
+- The Next.js app starts and renders the home page.
+- The connection indicator changes to Connected when the API is reachable and Waiting when it is not.
+- No credentials or local environment files are committed.
+
+## Scope limits
+
+This is a technical smoke-test foundation, not the application MVP. It does not yet include authentication, user data, Boxes, file uploads, production security configuration or deployment.
+
+## Verification status
+
+The source files are committed to the prototype branch. A GitHub file commit does not execute the application. Local dependency installation, build, system checks and tests must still be run before the prototype can be marked verified.
