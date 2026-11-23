@@ -45,6 +45,7 @@ AI services, full messenger, advanced integrations, advanced offline synchroniza
 - [Technical prototype setup](docs/TECHNICAL_PROTOTYPE.md)
 - [Architecture decisions](docs/decisions/0001-modular-monolith.md)
 - [Prototype stack decision](docs/decisions/0002-prototype-stack.md)
+- [Prototype stack decision](docs/decisions/0002-prototype-stack.md)
 
 ## Status
 
