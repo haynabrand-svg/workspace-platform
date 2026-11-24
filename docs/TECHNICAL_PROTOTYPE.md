@@ -84,4 +84,10 @@ The automated GitHub Actions checks passed on the current prototype branch revis
 - Django system check passed.
 - Backend tests passed.
 
-The prototype has therefore passed its automated code checks. A separate browser smoke test in the development environment is still useful to confirm the frontend and API run together and that the connection indicator behaves as expected. This does not change the current scope limits: the prototype is not yet the application MVP and is not production-ready.
+A manual browser smoke test was also completed in the Codespaces development environment:
+
+- The Next.js home page rendered successfully.
+- The page displayed the API connection indicator as **Connected** while Django was running.
+- An initial React hydration warning appeared in the regular browser session alongside Microsoft Translator-injected attributes and translated text. The warning did not appear in a private browser window with translation disabled, indicating that browser translation was the cause of that observed mismatch rather than an application rendering defect.
+
+The prototype has therefore passed its automated checks and the basic frontend-to-backend browser smoke test. This does not change the current scope limits: the prototype is not yet the application MVP and is not production-ready.
