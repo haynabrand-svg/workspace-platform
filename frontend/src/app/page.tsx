@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type ApiStatus = {
   status: "connected" | "unavailable";
   detail: string;
@@ -32,7 +34,7 @@ export default async function HomePage() {
   return (
     <main className="page-shell">
       <nav className="topbar" aria-label="Main navigation">
-        <a className="brand" href="/">workspace<span>.</span></a>
+        <Link className="brand" href="/">workspace<span>.</span></Link>
         <span className="prototype-label">TECHNICAL PROTOTYPE</span>
       </nav>
 
