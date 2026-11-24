@@ -21,54 +21,146 @@ async function getApiStatus(): Promise<ApiStatus> {
     const data = (await response.json()) as { status?: string };
     return {
       status: data.status === "ok" ? "connected" : "unavailable",
-      detail: data.status === "ok" ? "Django API is responding." : "Unexpected API response.",
+      detail: data.status === "ok" ? "Your workspace services are responding." : "Unexpected API response.",
     };
   } catch {
-    return { status: "unavailable", detail: "Start the backend to enable the connection." };
+    return { status: "unavailable", detail: "Start the backend to check the connection." };
   }
 }
+
+const modules = [
+  {
+    id: "boxes",
+    number: "01",
+    name: "Boxes",
+    description: "Create focused spaces for different parts of your work.",
+    detail: "Customizable spaces for projects, study, planning and more.",
+  },
+  {
+    id: "files",
+    number: "02",
+    name: "Files",
+    description: "Keep documents and resources organized in one place.",
+    detail: "Folders, uploads and clear ownership are planned for this module.",
+  },
+  {
+    id: "projects",
+    number: "03",
+    name: "Projects",
+    description: "Turn your plans into manageable tasks and milestones.",
+    detail: "Projects, tasks, priorities and due dates are planned next.",
+  },
+];
 
 export default async function HomePage() {
   const api = await getApiStatus();
 
   return (
-    <main className="page-shell">
-      <nav className="topbar" aria-label="Main navigation">
-        <Link className="brand" href="/">workspace<span>.</span></Link>
-        <span className="prototype-label">TECHNICAL PROTOTYPE</span>
-      </nav>
+    <div className="workspace-app">
+      <aside className="sidebar" aria-label="Workspace sidebar">
+        <Link className="brand" href="#overview">workspace<span>.</span></Link>
 
-      <section className="hero">
-        <p className="eyebrow">ONE PLACE FOR YOUR WORK</p>
-        <h1>Your work, <span>in one space.</span></h1>
-        <p className="intro">
-          A flexible workspace to organize files, ideas, projects and collaboration.
-          We are building the foundations first.
-        </p>
+        <div className="sidebar-label">YOUR SPACE</div>
+        <nav className="side-nav" aria-label="Workspace navigation">
+          <a className="nav-link active" href="#overview"><span className="nav-icon">⌂</span>Overview</a>
+          <a className="nav-link" href="#boxes"><span className="nav-icon">▦</span>Boxes</a>
+          <a className="nav-link" href="#files"><span className="nav-icon">▤</span>Files</a>
+          <a className="nav-link" href="#projects"><span className="nav-icon">◷</span>Projects</a>
+          <a className="nav-link" href="#notes"><span className="nav-icon">▧</span>Pages & notes</a>
+        </nav>
 
-        <div className="status-card">
-          <div className="status-heading">
+        <div className="sidebar-bottom">
+          <div className="sidebar-label">WORKSPACE STATUS</div>
+          <div className="sidebar-status">
             <span className={api.status === "connected" ? "status-dot online" : "status-dot"} />
-            <strong>Backend connection</strong>
-            <span className="status-value">{api.status === "connected" ? "Connected" : "Waiting"}</span>
+            <span>{api.status === "connected" ? "Services connected" : "Backend unavailable"}</span>
           </div>
-          <p>{api.detail}</p>
+          <p className="sidebar-caption">A calm place to bring your work together.</p>
         </div>
-      </section>
+      </aside>
 
-      <section className="module-section" aria-labelledby="modules-title">
-        <div>
-          <p className="eyebrow">THE FOUNDATION</p>
-          <h2 id="modules-title">A workspace that grows with you.</h2>
-        </div>
-        <div className="module-grid">
-          <article className="module-card"><span>01</span><h3>Boxes</h3><p>Flexible spaces for different areas of work.</p></article>
-          <article className="module-card"><span>02</span><h3>Files</h3><p>Your resources, organized with clear ownership.</p></article>
-          <article className="module-card"><span>03</span><h3>Projects</h3><p>Tasks and plans connected to your work.</p></article>
-        </div>
-      </section>
+      <main className="main-content" id="overview">
+        <header className="topbar">
+          <div>
+            <p className="topbar-kicker">PERSONAL SPACE</p>
+            <p className="topbar-title">Overview</p>
+          </div>
+          <div className={api.status === "connected" ? "connection-pill connected" : "connection-pill"}>
+            <span className={api.status === "connected" ? "status-dot online" : "status-dot"} />
+            {api.status === "connected" ? "All systems operational" : "Waiting for backend"}
+          </div>
+        </header>
 
-      <footer>Built carefully, one reliable feature at a time.</footer>
-    </main>
+        <div className="dashboard-content">
+          <section className="welcome-section">
+            <div>
+              <p className="eyebrow">YOUR WORKSPACE</p>
+              <h1>A little more room<br /><span>for what matters.</span></h1>
+              <p className="welcome-copy">A home for your ideas, resources and projects. Start with one space, then shape it around the way you work.</p>
+            </div>
+            <div className="welcome-aside">
+              <span className="welcome-mark">w.</span>
+              <span className="welcome-aside-caption">YOUR SPACE<br />YOUR PACE</span>
+            </div>
+          </section>
+
+          <section className="overview-section" aria-labelledby="modules-heading">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">BUILT AROUND YOUR WORK</p>
+                <h2 id="modules-heading">Your workspace, at a glance</h2>
+              </div>
+              <span className="section-note">The foundation is taking shape</span>
+            </div>
+
+            <div className="module-grid">
+              {modules.map((module) => (
+                <article className="module-card" id={module.id} key={module.id}>
+                  <div className="module-card-top">
+                    <span className="module-number">{module.number}</span>
+                    <span className="module-status">COMING NEXT</span>
+                  </div>
+                  <h3>{module.name}</h3>
+                  <p className="module-description">{module.description}</p>
+                  <p className="module-detail">{module.detail}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="bottom-grid">
+            <article className="empty-panel" id="notes">
+              <div className="panel-heading">
+                <div>
+                  <p className="eyebrow">YOUR CONTENT</p>
+                  <h2>Pages & notes</h2>
+                </div>
+                <span className="panel-symbol">✎</span>
+              </div>
+              <p className="empty-message">A place for thoughts worth keeping.</p>
+              <p className="panel-footnote">Notes and structured pages will live here.</p>
+            </article>
+
+            <article className="system-panel" id="activity">
+              <div className="panel-heading">
+                <div>
+                  <p className="eyebrow">SYSTEM CHECK</p>
+                  <h2>Connection</h2>
+                </div>
+                <span className={api.status === "connected" ? "status-dot online" : "status-dot"} />
+              </div>
+              <p className="system-state">{api.status === "connected" ? "You're connected." : "Backend not detected."}</p>
+              <p className="panel-footnote">{api.detail}</p>
+              <span className="system-endpoint">API · /api/v1/health/</span>
+            </article>
+          </section>
+
+          <footer className="dashboard-footer">
+            <span>WORKSPACE PLATFORM</span>
+            <span>Built carefully, one reliable feature at a time.</span>
+          </footer>
+        </div>
+      </main>
+    </div>
   );
 }
