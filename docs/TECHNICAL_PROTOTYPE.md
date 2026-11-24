@@ -75,4 +75,13 @@ This is a technical smoke-test foundation, not the application MVP. It does not 
 
 ## Verification status
 
-The source files are committed to the prototype branch. A GitHub file commit does not execute the application. Local dependency installation, build, system checks and tests must still be run before the prototype can be marked verified.
+The automated GitHub Actions checks passed on the current prototype branch revision (`81b6c01`):
+
+- Frontend dependencies installed successfully.
+- ESLint passed.
+- TypeScript type-check passed.
+- Next.js production build passed.
+- Django system check passed.
+- Backend tests passed.
+
+The prototype has therefore passed its automated code checks. A separate browser smoke test in the development environment is still useful to confirm the frontend and API run together and that the connection indicator behaves as expected. This does not change the current scope limits: the prototype is not yet the application MVP and is not production-ready.
