@@ -49,8 +49,15 @@ Deliver a small, coherent and reliable product before expanding its scope. Each 
 
 **Exit criteria:** an individual can organize personal work; a small team can collaborate in a Workspace; private data remains isolated; critical workflows have automated tests.
 
-## Phase 2 — Usability and collaboration improvements
+## Phase 2 — Usability, specialized spaces and collaboration improvements
 
+- Specialized Box templates and layouts built on the same core Box model, rather than separate products:
+  - Study Space: assignments, courses, revision plans and deadlines.
+  - Creative Studio: design, painting, sketches, references and creative projects.
+  - Business Space: structured data, sales, inventory, customers and simple dashboards.
+  - Personal planning and other reusable layouts.
+- Keep templates optional: users can still start with a blank Box and customize it.
+- Validate each template with real user workflows before adding specialized features or complex data models.
 - Full Messenger: direct messages, group conversations and channels.
 - More complete calendar and reminders.
 - Advanced activity and notification preferences.
