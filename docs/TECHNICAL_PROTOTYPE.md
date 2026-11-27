@@ -71,7 +71,7 @@ Open http://localhost:3000. The page should report that the API is connected whe
 
 ## Scope limits
 
-This is a technical smoke-test foundation, not the application MVP. It does not yet include authentication, user data, Boxes, file uploads, production security configuration or deployment.
+This is an early technical prototype, not the application MVP. It includes a first Boxes module, but does not yet include authentication, per-user data ownership, file uploads, production security configuration or deployment.
 
 ## Verification status
 
@@ -95,15 +95,15 @@ The prototype has therefore passed its automated checks and the basic frontend-t
 
 ## First product module: Boxes
 
-The first functional module is being introduced on the `prototype/foundation` branch.
+The first functional module is implemented on the `prototype/foundation` branch.
 
 - A Box has a name, optional description, color key, creation timestamp and last-updated timestamp.
 - The Django REST API exposes list, create, retrieve, partial update and delete operations at `/api/v1/boxes/`.
-- The Next.js application provides a Boxes page at `/boxes`, with a create form, list view and delete action.
+- The Next.js application provides a Boxes page at `/boxes`, with create, list, edit and delete actions.
 - Next.js route handlers proxy browser requests to Django, so the browser does not need to call the backend port directly.
 - The first migration is included at `backend/apps/boxes/migrations/0001_initial.py`.
 - API tests cover creating, listing, updating and deleting Boxes.
 
-This is an early functional slice, not yet a complete workspace system. Authentication, per-user ownership, permissions, contents inside a Box, editing from the interface and production deployment are not included. The API is currently open in this prototype and must not be exposed publicly with real or sensitive data.
+This is an early functional slice, not yet a complete workspace system. Authentication, per-user ownership, permissions, contents inside a Box, user accounts and production deployment are not included. The API is currently open in this prototype and must not be exposed publicly with real or sensitive data.
 
-Automated checks for this module are running in GitHub Actions; their result must be confirmed before treating this implementation as verified.
+GitHub Actions passed for the initial Boxes implementation (backend configuration and tests; frontend lint, TypeScript and production build). The interface edit action was added afterward and is awaiting a fresh automated run.
