@@ -164,11 +164,12 @@ export default function BoxesWorkspace() {
                 <article className="box-item" key={box.id}>
                   <span className="box-item-icon">▦</span>
                   <div className="box-item-copy">
-                    <h3>{box.name}</h3>
+                    <h3><Link className="box-title-link" href={`/boxes/${box.id}`}>{box.name}</Link></h3>
                     <p>{box.description || "A space ready for your content."}</p>
                     <small>Updated {new Date(box.updated_at).toLocaleDateString()}</small>
                   </div>
                   <div className="box-item-actions">
+                    <Link className="box-open-button" href={`/boxes/${box.id}`}>Open</Link>
                     <button className="box-edit-button" type="button" onClick={() => startEditing(box)}>Edit</button>
                     <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Delete ${box.name}`}>Delete</button>
                   </div>
