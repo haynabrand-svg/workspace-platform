@@ -91,3 +91,19 @@ A manual browser smoke test was also completed in the Codespaces development env
 - An initial React hydration warning appeared in the regular browser session alongside Microsoft Translator-injected attributes and translated text. The warning did not appear in a private browser window with translation disabled, indicating that browser translation was the cause of that observed mismatch rather than an application rendering defect.
 
 The prototype has therefore passed its automated checks and the basic frontend-to-backend browser smoke test. This does not change the current scope limits: the prototype is not yet the application MVP and is not production-ready.
+
+
+## First product module: Boxes
+
+The first functional module is being introduced on the `prototype/foundation` branch.
+
+- A Box has a name, optional description, color key, creation timestamp and last-updated timestamp.
+- The Django REST API exposes list, create, retrieve, partial update and delete operations at `/api/v1/boxes/`.
+- The Next.js application provides a Boxes page at `/boxes`, with a create form, list view and delete action.
+- Next.js route handlers proxy browser requests to Django, so the browser does not need to call the backend port directly.
+- The first migration is included at `backend/apps/boxes/migrations/0001_initial.py`.
+- API tests cover creating, listing, updating and deleting Boxes.
+
+This is an early functional slice, not yet a complete workspace system. Authentication, per-user ownership, permissions, contents inside a Box, editing from the interface and production deployment are not included. The API is currently open in this prototype and must not be exposed publicly with real or sensitive data.
+
+Automated checks for this module are running in GitHub Actions; their result must be confirmed before treating this implementation as verified.
