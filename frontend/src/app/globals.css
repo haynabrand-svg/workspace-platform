@@ -226,3 +226,15 @@ a { color: inherit; text-decoration: none; }
   .create-box-panel { padding: 19px; }
   .box-item { align-items: start; gap: 10px; padding: 13px; }
 }
+
+
+.box-form-actions, .box-item-actions { display: flex; align-items: center; gap: 8px; }
+.box-cancel-button, .box-edit-button { height: 42px; padding: 0 13px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
+.box-item-actions { flex: 0 0 auto; }
+.box-edit-button { height: auto; padding: 7px 10px; color: var(--accent-dark); }
+@media (max-width: 760px) {
+  .box-form-actions { justify-self: start; }
+}
+@media (max-width: 480px) {
+  .box-item-actions { flex-direction: column; align-items: stretch; }
+}
