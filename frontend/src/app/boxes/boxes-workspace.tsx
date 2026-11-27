@@ -1,0 +1,146 @@
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+
+type BoxItem = {
+  id: number;
+  name: string;
+  description: string;
+  color: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export default function BoxesWorkspace() {
+  const [boxes, setBoxes] = useState<BoxItem[]>([]);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const loadBoxes = useCallback(async () => {
+    setError("");
+    try {
+      const response = await fetch("/api/boxes", { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load your Boxes.");
+      setBoxes(await response.json());
+    } catch {
+      setError("We couldn't connect to the Boxes service. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBoxes();
+  }, [loadBoxes]);
+
+  async function createBox(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!name.trim()) return;
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch("/api/boxes", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), description: description.trim(), color: "sage" }),
+      });
+      if (!response.ok) throw new Error("Could not create this Box.");
+      setName("");
+      setDescription("");
+      await loadBoxes();
+    } catch {
+      setError("Your Box couldn't be created. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteBox(id: number) {
+    if (!window.confirm("Delete this Box? This action cannot be undone.")) return;
+    try {
+      const response = await fetch(`/api/boxes/${id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Could not delete this Box.");
+      setBoxes((current) => current.filter((box) => box.id !== id));
+    } catch {
+      setError("This Box couldn't be deleted. Please try again.");
+    }
+  }
+
+  return (
+    <main className="boxes-page">
+      <header className="boxes-topbar">
+        <Link className="brand" href="/">workspace<span>.</span></Link>
+        <Link className="back-link" href="/">← Back to overview</Link>
+      </header>
+
+      <div className="boxes-content">
+        <p className="eyebrow">YOUR PERSONAL SPACE</p>
+        <div className="boxes-heading">
+          <div>
+            <h1>Your Boxes<span>.</span></h1>
+            <p className="boxes-intro">Create a space for each part of your life, work or ideas.</p>
+          </div>
+          <span className="boxes-count">{boxes.length} {boxes.length === 1 ? "BOX" : "BOXES"}</span>
+        </div>
+
+        <section className="create-box-panel">
+          <div className="create-box-heading">
+            <div>
+              <p className="eyebrow">START WITH A SPACE</p>
+              <h2>Create a new Box</h2>
+            </div>
+            <span className="create-box-icon">＋</span>
+          </div>
+          <form className="create-box-form" onSubmit={createBox}>
+            <label>
+              <span>Box name</span>
+              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. University, Personal projects..." maxLength={100} required />
+            </label>
+            <label>
+              <span>Description <small>Optional</small></span>
+              <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What would you like to keep here?" maxLength={500} />
+            </label>
+            <button type="submit" disabled={saving || !name.trim()}>{saving ? "Creating..." : "Create Box"} <span>→</span></button>
+          </form>
+        </section>
+
+        <section className="your-boxes-section">
+          <div className="boxes-section-title">
+            <div>
+              <p className="eyebrow">ALL YOUR SPACES</p>
+              <h2>Recently updated</h2>
+            </div>
+          </div>
+          {error && <p className="boxes-error" role="alert">{error}</p>}
+          {loading ? (
+            <p className="boxes-empty">Loading your Boxes...</p>
+          ) : boxes.length === 0 ? (
+            <div className="boxes-empty">
+              <span className="empty-box-symbol">▦</span>
+              <h3>Your first Box starts here.</h3>
+              <p>Create a space above to give your ideas and projects a home.</p>
+            </div>
+          ) : (
+            <div className="boxes-list">
+              {boxes.map((box) => (
+                <article className="box-item" key={box.id}>
+                  <span className="box-item-icon">▦</span>
+                  <div className="box-item-copy">
+                    <h3>{box.name}</h3>
+                    <p>{box.description || "A space ready for your content."}</p>
+                    <small>Updated {new Date(box.updated_at).toLocaleDateString()}</small>
+                  </div>
+                  <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Delete ${box.name}`}>Delete</button>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
