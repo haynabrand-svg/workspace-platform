@@ -66,7 +66,7 @@ export default function BoxDetail({ id }: { id: string }) {
                   <p className="eyebrow">INSIDE THIS BOX</p>
                   <h2>Your content</h2>
                 </div>
-                <span className="create-box-icon">▦</span>
+                <span className={`create-box-icon box-color-${box.color || "sage"}`}>▦</span>
               </div>
               <div className="box-content-empty">
                 <span className="empty-box-symbol">＋</span>
