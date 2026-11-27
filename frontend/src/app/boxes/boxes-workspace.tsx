@@ -34,8 +34,26 @@ export default function BoxesWorkspace() {
   }, []);
 
   useEffect(() => {
-    void loadBoxes();
-  }, [loadBoxes]);
+    let active = true;
+
+    async function loadInitialBoxes() {
+      try {
+        const response = await fetch("/api/boxes", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load your Boxes.");
+        const data: BoxItem[] = await response.json();
+        if (active) setBoxes(data);
+      } catch {
+        if (active) setError("We couldn't connect to the Boxes service. Please try again.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadInitialBoxes();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function createBox(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
