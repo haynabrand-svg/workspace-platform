@@ -93,7 +93,20 @@ Deferred:
 - Native mobile applications.
 - Complex billing and enterprise administration.
 
-## 8. Product principles
+## 8. Future specialized Box experiences (after the first release)
+
+The first release will provide the general-purpose Box foundation. Specialized experiences are planned for a later version and are not part of the current implementation scope.
+
+These should be optional templates and layouts built on the same Box foundation, not disconnected products:
+
+- **Study Space:** assignments, courses, revision schedules, deadlines and study resources.
+- **Creative Studio:** design, painting, drawing, inspiration boards and creative project resources.
+- **Business Space:** structured business data such as sales, inventory, customers and simple dashboards.
+- **Personal / Project Space:** adaptable organization for personal goals and ongoing projects.
+
+Users should be able to choose a template or start with a blank Box. Specialized tools should be introduced progressively, based on validated needs. A template must not automatically grant access to private data or change resource ownership.
+
+## 9. Product principles
 
 - Privacy by default.
 - Clear ownership and permission boundaries.
