@@ -23,7 +23,7 @@ Official references:
 
 ## Included
 
-- A minimal Next.js page with an API connection indicator.
+- A Next.js workspace overview with an API connection indicator.
 - A Django API health endpoint at `GET /api/v1/health/`.
 - Backend tests for the successful health response and rejected POST request.
 - Environment examples and repository ignore rules.
@@ -106,4 +106,7 @@ The first functional module is implemented on the `prototype/foundation` branch.
 
 This is an early functional slice, not yet a complete workspace system. Authentication, per-user ownership, permissions, contents inside a Box, user accounts and production deployment are not included. The API is currently open in this prototype and must not be exposed publicly with real or sensitive data.
 
-GitHub Actions passed for the initial Boxes implementation (backend configuration and tests; frontend lint, TypeScript and production build). The interface edit action was added afterward and is awaiting a fresh automated run.
+GitHub Actions passed for the initial Boxes implementation (backend configuration and tests; frontend lint, TypeScript and production build). The interface edit action and Box detail page were added in subsequent commits; their automated checks run through the same CI workflow.
+
+
+The Boxes list links to an individual detail page at `/boxes/[id]`. The detail page retrieves the selected Box through a Next.js API route and currently displays an honest empty state for its future contents. No generic content model has been introduced yet: the relationship between Boxes, Pages/Notes, Files and Projects will be designed before those features are implemented.
