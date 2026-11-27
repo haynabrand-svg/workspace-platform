@@ -16,6 +16,7 @@ export default function BoxesWorkspace() {
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [color, setColor] = useState("sage");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -55,6 +56,7 @@ export default function BoxesWorkspace() {
   function resetForm() {
     setName("");
     setDescription("");
+    setColor("sage");
     setEditingId(null);
   }
 
@@ -62,6 +64,7 @@ export default function BoxesWorkspace() {
     setEditingId(box.id);
     setName(box.name);
     setDescription(box.description);
+    setColor(box.color || "sage");
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -79,7 +82,7 @@ export default function BoxesWorkspace() {
         body: JSON.stringify({
           name: name.trim(),
           description: description.trim(),
-          ...(!editing && { color: "sage" }),
+          color,
         }),
       });
       if (!response.ok) throw new Error("Could not save this Box.");
@@ -133,6 +136,16 @@ export default function BoxesWorkspace() {
               <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. University, Personal projects..." maxLength={100} required />
             </label>
             <label>
+              <span>Color</span>
+              <select value={color} onChange={(event) => setColor(event.target.value)}>
+                <option value="sage">Sage</option>
+                <option value="blue">Blue</option>
+                <option value="lavender">Lavender</option>
+                <option value="peach">Peach</option>
+                <option value="sand">Sand</option>
+              </select>
+            </label>
+            <label>
               <span>Description <small>Optional</small></span>
               <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What would you like to keep here?" maxLength={500} />
             </label>
@@ -162,7 +175,7 @@ export default function BoxesWorkspace() {
             <div className="boxes-list">
               {boxes.map((box) => (
                 <article className="box-item" key={box.id}>
-                  <span className="box-item-icon">▦</span>
+                  <span className={`box-item-icon box-color-${box.color || "sage"}`}>▦</span>
                   <div className="box-item-copy">
                     <h3><Link className="box-title-link" href={`/boxes/${box.id}`}>{box.name}</Link></h3>
                     <p>{box.description || "A space ready for your content."}</p>
