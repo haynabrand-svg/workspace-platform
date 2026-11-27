@@ -191,11 +191,11 @@ a { color: inherit; text-decoration: none; }
 .create-box-heading .eyebrow, .boxes-section-title .eyebrow { margin-bottom: 8px; }
 .create-box-heading h2, .boxes-section-title h2 { margin: 0; font-size: 19px; letter-spacing: -.5px; }
 .create-box-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 9px; background: var(--soft); color: var(--accent-dark); font-size: 20px; }
-.create-box-form { display: grid; grid-template-columns: 1fr 1.3fr auto; align-items: end; gap: 13px; margin-top: 24px; }
+.create-box-form { display: grid; grid-template-columns: 1fr 1.2fr .7fr auto; align-items: end; gap: 13px; margin-top: 24px; }
 .create-box-form label { display: grid; gap: 8px; color: #60685d; font-size: 11px; font-weight: 700; }
 .create-box-form label small { color: #9a9f96; font-weight: 400; }
-.create-box-form input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: #fdfefc; color: var(--ink); font: inherit; font-size: 12px; }
-.create-box-form input:focus { border-color: #aab89e; box-shadow: 0 0 0 3px #edf1e9; }
+.create-box-form input, .create-box-form select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: #fdfefc; color: var(--ink); font: inherit; font-size: 12px; }
+.create-box-form input:focus, .create-box-form select:focus { border-color: #aab89e; box-shadow: 0 0 0 3px #edf1e9; }
 .create-box-form button { height: 42px; padding: 0 15px; border: 0; border-radius: 7px; background: var(--accent-dark); color: white; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .create-box-form button:disabled { cursor: not-allowed; opacity: .55; }
 .create-box-form button span { margin-left: 8px; }
@@ -258,3 +258,12 @@ a { color: inherit; text-decoration: none; }
   .box-detail-heading { align-items: start; flex-direction: column; }
   .box-content-panel { padding: 18px; }
 }
+
+
+/* Box color options */
+.create-box-form select { padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: #fdfefc; color: var(--ink); font: inherit; font-size: 12px; }
+.box-color-sage { background: #eef3e9 !important; color: #53664b !important; }
+.box-color-blue { background: #eaf1f8 !important; color: #54708e !important; }
+.box-color-lavender { background: #f0edf7 !important; color: #786a98 !important; }
+.box-color-peach { background: #fbefe8 !important; color: #a66f53 !important; }
+.box-color-sand { background: #f3f0e8 !important; color: #8b7955 !important; }
