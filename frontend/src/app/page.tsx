@@ -63,7 +63,7 @@ export default async function HomePage() {
         <div className="sidebar-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Workspace navigation">
           <a className="nav-link active" href="#overview"><span className="nav-icon">⌂</span>Overview</a>
-          <a className="nav-link" href="#boxes"><span className="nav-icon">▦</span>Boxes</a>
+          <a className="nav-link" href="/boxes"><span className="nav-icon">▦</span>Boxes</a>
           <a className="nav-link" href="#files"><span className="nav-icon">▤</span>Files</a>
           <a className="nav-link" href="#projects"><span className="nav-icon">◷</span>Projects</a>
           <a className="nav-link" href="#notes"><span className="nav-icon">▧</span>Pages & notes</a>
@@ -121,6 +121,7 @@ export default async function HomePage() {
                     <span className="module-status">COMING NEXT</span>
                   </div>
                   <h3>{module.name}</h3>
+                  {module.id === "boxes" && <Link className="module-open-link" href="/boxes">Open Boxes <span>→</span></Link>}
                   <p className="module-description">{module.description}</p>
                   <p className="module-detail">{module.detail}</p>
                 </article>
