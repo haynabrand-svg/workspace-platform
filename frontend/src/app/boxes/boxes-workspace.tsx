@@ -16,6 +16,7 @@ export default function BoxesWorkspace() {
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -35,7 +36,6 @@ export default function BoxesWorkspace() {
 
   useEffect(() => {
     let active = true;
-
     async function loadInitialBoxes() {
       try {
         const response = await fetch("/api/boxes", { cache: "no-store" });
@@ -48,30 +48,45 @@ export default function BoxesWorkspace() {
         if (active) setLoading(false);
       }
     }
-
     void loadInitialBoxes();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
-  async function createBox(event: FormEvent<HTMLFormElement>) {
+  function resetForm() {
+    setName("");
+    setDescription("");
+    setEditingId(null);
+  }
+
+  function startEditing(box: BoxItem) {
+    setEditingId(box.id);
+    setName(box.name);
+    setDescription(box.description);
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveBox(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!name.trim()) return;
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("/api/boxes", {
-        method: "POST",
+      const editing = editingId !== null;
+      const response = await fetch(editing ? `/api/boxes/${editingId}` : "/api/boxes", {
+        method: editing ? "PATCH" : "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), description: description.trim(), color: "sage" }),
+        body: JSON.stringify({
+          name: name.trim(),
+          description: description.trim(),
+          ...(!editing && { color: "sage" }),
+        }),
       });
-      if (!response.ok) throw new Error("Could not create this Box.");
-      setName("");
-      setDescription("");
+      if (!response.ok) throw new Error("Could not save this Box.");
+      resetForm();
       await loadBoxes();
     } catch {
-      setError("Your Box couldn't be created. Please try again.");
+      setError("Your Box couldn't be saved. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -83,6 +98,7 @@ export default function BoxesWorkspace() {
       const response = await fetch(`/api/boxes/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error("Could not delete this Box.");
       setBoxes((current) => current.filter((box) => box.id !== id));
+      if (editingId === id) resetForm();
     } catch {
       setError("This Box couldn't be deleted. Please try again.");
     }
@@ -94,7 +110,6 @@ export default function BoxesWorkspace() {
         <Link className="brand" href="/">workspace<span>.</span></Link>
         <Link className="back-link" href="/">← Back to overview</Link>
       </header>
-
       <div className="boxes-content">
         <p className="eyebrow">YOUR PERSONAL SPACE</p>
         <div className="boxes-heading">
@@ -104,16 +119,15 @@ export default function BoxesWorkspace() {
           </div>
           <span className="boxes-count">{boxes.length} {boxes.length === 1 ? "BOX" : "BOXES"}</span>
         </div>
-
         <section className="create-box-panel">
           <div className="create-box-heading">
             <div>
-              <p className="eyebrow">START WITH A SPACE</p>
-              <h2>Create a new Box</h2>
+              <p className="eyebrow">{editingId === null ? "START WITH A SPACE" : "UPDATE YOUR SPACE"}</p>
+              <h2>{editingId === null ? "Create a new Box" : "Edit your Box"}</h2>
             </div>
-            <span className="create-box-icon">＋</span>
+            <span className="create-box-icon">{editingId === null ? "＋" : "✎"}</span>
           </div>
-          <form className="create-box-form" onSubmit={createBox}>
+          <form className="create-box-form" onSubmit={saveBox}>
             <label>
               <span>Box name</span>
               <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. University, Personal projects..." maxLength={100} required />
@@ -122,10 +136,12 @@ export default function BoxesWorkspace() {
               <span>Description <small>Optional</small></span>
               <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What would you like to keep here?" maxLength={500} />
             </label>
-            <button type="submit" disabled={saving || !name.trim()}>{saving ? "Creating..." : "Create Box"} <span>→</span></button>
+            <div className="box-form-actions">
+              <button type="submit" disabled={saving || !name.trim()}>{saving ? "Saving..." : editingId === null ? "Create Box" : "Save changes"} <span>→</span></button>
+              {editingId !== null && <button className="box-cancel-button" type="button" onClick={resetForm}>Cancel</button>}
+            </div>
           </form>
         </section>
-
         <section className="your-boxes-section">
           <div className="boxes-section-title">
             <div>
@@ -152,7 +168,10 @@ export default function BoxesWorkspace() {
                     <p>{box.description || "A space ready for your content."}</p>
                     <small>Updated {new Date(box.updated_at).toLocaleDateString()}</small>
                   </div>
-                  <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Delete ${box.name}`}>Delete</button>
+                  <div className="box-item-actions">
+                    <button className="box-edit-button" type="button" onClick={() => startEditing(box)}>Edit</button>
+                    <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Delete ${box.name}`}>Delete</button>
+                  </div>
                 </article>
               ))}
             </div>
