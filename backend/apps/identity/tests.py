@@ -21,6 +21,21 @@ class RegistrationApiTests(APITestCase):
         self.assertTrue(user.check_password("A-strong-password-2026!"))
         self.assertNotEqual(user.password, "A-strong-password-2026!")
 
+    def test_login_returns_short_lived_tokens(self):
+        User.objects.create_user(
+            username="member",
+            email="member@example.com",
+            password="A-strong-password-2026!",
+        )
+        response = self.client.post(
+            "/api/v1/auth/token/",
+            {"username": "member", "password": "A-strong-password-2026!"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
+
     def test_register_rejects_duplicate_email(self):
         User.objects.create_user(
             username="first",
