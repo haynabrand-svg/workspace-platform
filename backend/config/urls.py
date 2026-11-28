@@ -3,4 +3,5 @@ from django.urls import include, path
 urlpatterns = [
     path("api/v1/", include("apps.core.urls")),
     path("api/v1/boxes/", include("apps.boxes.urls")),
+    path("api/v1/notes/", include("apps.notes.urls")),
 ]
