@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 
 from .models import Box
 
@@ -52,8 +52,8 @@ class BoxApiTests(APITestCase):
         self.assertTrue(Box.objects.filter(pk=box.pk).exists())
 
     def test_unauthenticated_requests_are_rejected(self):
-        self.client.force_authenticate(user=None)
-        response = self.client.get("/api/v1/boxes/")
+        unauthenticated_client = APIClient()
+        response = unauthenticated_client.get("/api/v1/boxes/")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_create_box_rejects_unsupported_color(self):
