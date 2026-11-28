@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LogoutButton from "../../logout-button";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type BoxItem = {
@@ -138,7 +139,7 @@ export default function BoxDetail({ id }: { id: string }) {
     <main className="boxes-page">
       <header className="boxes-topbar">
         <Link className="brand" href="/">workspace<span>.</span></Link>
-        <Link className="back-link" href="/boxes">← All Boxes</Link>
+        <div className="topbar-actions"><Link className="back-link" href="/boxes">← All Boxes</Link><LogoutButton /></div>
       </header>
       <div className="boxes-content box-detail-content">
         {loading ? (
