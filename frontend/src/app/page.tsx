@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import LogoutButton from "./logout-button";
 
 type ApiStatus = {
   status: "connected" | "unavailable";
@@ -53,6 +56,8 @@ const modules = [
 ];
 
 export default async function HomePage() {
+  const cookieStore = await cookies();
+  if (!cookieStore.get("workspace_access") && !cookieStore.get("workspace_refresh")) redirect("/login");
   const api = await getApiStatus();
 
   return (
@@ -85,9 +90,12 @@ export default async function HomePage() {
             <p className="topbar-kicker">PERSONAL SPACE</p>
             <p className="topbar-title">Overview</p>
           </div>
+          <div className="topbar-actions">
           <div className={api.status === "connected" ? "connection-pill connected" : "connection-pill"}>
             <span className={api.status === "connected" ? "status-dot online" : "status-dot"} />
             {api.status === "connected" ? "All systems operational" : "Waiting for backend"}
+          </div>
+          <LogoutButton />
           </div>
         </header>
 
