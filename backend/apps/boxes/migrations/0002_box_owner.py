@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.auth.hashers import make_password
 from django.db import migrations, models
 import django.db.models.deletion
 
@@ -8,7 +9,7 @@ def assign_legacy_owner(apps, schema_editor):
     Box = apps.get_model("boxes", "Box")
     legacy_user, _ = User.objects.get_or_create(
         username="legacy-box-owner",
-        defaults={"email": "legacy-box-owner@invalid.local", "password": ""},
+        defaults={"email": "legacy-box-owner@invalid.local", "password": make_password(None)},
     )
     for box in Box.objects.filter(owner__isnull=True).iterator():
         box.owner_id = legacy_user.pk
