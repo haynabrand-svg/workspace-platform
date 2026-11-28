@@ -18,7 +18,10 @@ Deliver a small, coherent and reliable product before expanding its scope. Each 
 ## Phase 1 — MVP foundation
 
 ### Identity and spaces
-- Account registration and login.
+- [x] Account registration and login (prototype: username/email registration, password login, JWT sessions).
+- [x] Private Box ownership and per-user Notes isolation.
+- [ ] Email verification, password recovery, rate limiting and MFA.
+- [ ] Personal Space and Workspace membership.
 - Personal Space.
 - Workspace creation and membership.
 - Basic roles and invitations.
