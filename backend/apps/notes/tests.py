@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 
 from apps.boxes.models import Box
 from .models import Note
@@ -71,8 +71,8 @@ class NoteApiTests(APITestCase):
         self.assertTrue(Note.objects.filter(pk=note.pk).exists())
 
     def test_unauthenticated_requests_are_rejected(self):
-        self.client.force_authenticate(user=None)
-        response = self.client.get("/api/v1/notes/")
+        unauthenticated_client = APIClient()
+        response = unauthenticated_client.get("/api/v1/notes/")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_box_deletion_removes_its_notes(self):
