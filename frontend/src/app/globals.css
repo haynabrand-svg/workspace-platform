@@ -267,3 +267,29 @@ a { color: inherit; text-decoration: none; }
 .box-color-lavender { background: #f0edf7 !important; color: #786a98 !important; }
 .box-color-peach { background: #fbefe8 !important; color: #a66f53 !important; }
 .box-color-sand { background: #f3f0e8 !important; color: #8b7955 !important; }
+
+
+/* Pages & Notes */
+.note-editor { display: grid; gap: 15px; margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: #fcfdfb; }
+.note-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.note-editor-heading h3 { margin: 0; font-size: 15px; }
+.note-editor label { display: grid; gap: 7px; color: #60685d; font-size: 11px; font-weight: 700; }
+.note-editor input, .note-editor textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: #fff; color: var(--ink); font: inherit; font-size: 12px; resize: vertical; }
+.note-editor input:focus, .note-editor textarea:focus { border-color: #aab89e; box-shadow: 0 0 0 3px #edf1e9; }
+.note-save-button { justify-self: start; height: 38px; padding: 0 14px; border: 0; border-radius: 7px; background: var(--accent-dark); color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.note-save-button:disabled { opacity: .55; cursor: not-allowed; }
+.note-save-button span { margin-left: 8px; }
+.note-text-button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
+.notes-list-section { margin-top: 32px; }
+.notes-list { display: grid; gap: 10px; margin-top: 16px; }
+.note-card { display: flex; align-items: start; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.note-card-copy { min-width: 0; flex: 1; }
+.note-card-copy h3 { margin: 0 0 8px; font-size: 14px; overflow-wrap: anywhere; }
+.note-card-copy p { margin: 0 0 10px; color: #697166; font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-card-copy small { color: #9a9f96; font-size: 9px; }
+.note-card-actions { display: flex; flex: 0 0 auto; gap: 7px; }
+@media (max-width: 520px) {
+  .note-card { flex-direction: column; }
+  .note-card-actions { align-self: end; }
+  .note-editor { padding: 15px; }
+}
