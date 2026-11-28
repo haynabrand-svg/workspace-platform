@@ -1,11 +1,11 @@
-const API_BASE_URL = process.env.API_BASE_URL ?? "http://127.0.0.1:8000";
+import { backendFetch } from "@/lib/backend";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const query = searchParams.get("box");
     const suffix = query ? `?box=${encodeURIComponent(query)}` : "";
-    const response = await fetch(`${API_BASE_URL}/api/v1/notes/${suffix}`, { cache: "no-store" });
+    const response = await backendFetch(`/api/v1/notes/${suffix}`);
     return new Response(await response.text(), {
       status: response.status,
       headers: { "content-type": "application/json" },
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const payload = await request.json();
-    const response = await fetch(`${API_BASE_URL}/api/v1/notes/`, {
+    const response = await backendFetch("/api/v1/notes/", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
