@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LogoutButton from "../logout-button";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type BoxItem = {
@@ -111,7 +112,7 @@ export default function BoxesWorkspace() {
     <main className="boxes-page">
       <header className="boxes-topbar">
         <Link className="brand" href="/">workspace<span>.</span></Link>
-        <Link className="back-link" href="/">← Back to overview</Link>
+        <div className="topbar-actions"><Link className="back-link" href="/">← Back to overview</Link><LogoutButton /></div>
       </header>
       <div className="boxes-content">
         <p className="eyebrow">YOUR PERSONAL SPACE</p>
