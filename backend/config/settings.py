@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "apps.core",
     "apps.boxes",
+    "apps.notes",
 ]
 
 MIDDLEWARE = [
