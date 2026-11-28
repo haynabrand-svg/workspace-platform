@@ -28,6 +28,12 @@ Workspace Platform brings personal organization and team collaboration into one 
 
 AI services, full messenger, advanced integrations, advanced offline synchronization and automation are intentionally deferred.
 
+## Repository structure
+
+- `frontend/` — Next.js and TypeScript web application.
+- `backend/` — Django API.
+- `docs/` — product, architecture and development documentation.
+
 ## Documentation
 
 - [Project overview](docs/PROJECT_OVERVIEW.md)
@@ -36,11 +42,13 @@ AI services, full messenger, advanced integrations, advanced offline synchroniza
 - [Security and data governance](docs/SECURITY_AND_DATA_GOVERNANCE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Development guide](docs/DEVELOPMENT_GUIDE.md)
+- [Technical prototype setup](docs/TECHNICAL_PROTOTYPE.md)
 - [Architecture decisions](docs/decisions/0001-modular-monolith.md)
+- [Prototype stack decision](docs/decisions/0002-prototype-stack.md)
 
 ## Status
 
-This repository currently contains the initial product and technical documentation. Application code has not yet been scaffolded. Technology choices are proposed defaults and must be validated with a small technical proof of concept before being treated as permanent.
+The repository contains the initial product documentation and a technical prototype scaffold. The prototype is not considered runtime-verified until the documented local checks and tests have been executed.
 
 ## Development approach
 

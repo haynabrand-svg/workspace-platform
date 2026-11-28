@@ -17,6 +17,8 @@ Protect account access, personal information, shared resources and connected-pro
 
 ## 3. Authentication and sessions
 
+Prototype implementation (in progress): Django accounts with password hashing and short-lived JWT access tokens are being introduced. The frontend is intended to hold tokens only in HttpOnly cookies. These controls must be verified end-to-end before any public use; email verification, password recovery, rate limiting and MFA are not yet implemented.
+
 The implementation should support secure password handling and may add supported identity providers later.
 
 Requirements:

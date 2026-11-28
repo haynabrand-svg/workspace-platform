@@ -1,0 +1,229 @@
+"use client";
+
+import Link from "next/link";
+import LogoutButton from "../../logout-button";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+
+type BoxItem = {
+  id: number;
+  name: string;
+  description: string;
+  color: string;
+  created_at: string;
+  updated_at: string;
+};
+
+type NoteItem = {
+  id: number;
+  box: number;
+  title: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export default function BoxDetail({ id }: { id: string }) {
+  const [box, setBox] = useState<BoxItem | null>(null);
+  const [notes, setNotes] = useState<NoteItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notesLoading, setNotesLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [noteError, setNoteError] = useState("");
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
+
+  const loadNotes = useCallback(async () => {
+    try {
+      const response = await fetch(`/api/notes?box=${id}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load notes.");
+      setNotes(await response.json());
+    } catch {
+      setNoteError("We couldn't load the notes in this Box. Please try again.");
+    } finally {
+      setNotesLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadBox() {
+      try {
+        const response = await fetch(`/api/boxes/${id}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Box not found");
+        const data: BoxItem = await response.json();
+        if (active) setBox(data);
+      } catch {
+        if (active) setError("We couldn't find this Box. It may have been deleted or is temporarily unavailable.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void loadBox();
+    return () => { active = false; };
+  }, [id]);
+
+  useEffect(() => {
+    let active = true;
+    async function fetchNotes() {
+      try {
+        const response = await fetch(`/api/notes?box=${id}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load notes.");
+        const data: NoteItem[] = await response.json();
+        if (active) setNotes(data);
+      } catch {
+        if (active) setNoteError("We couldn't load the notes in this Box. Please try again.");
+      } finally {
+        if (active) setNotesLoading(false);
+      }
+    }
+    void fetchNotes();
+    return () => { active = false; };
+  }, [id]);
+
+  function resetNoteForm() {
+    setTitle("");
+    setContent("");
+    setEditingNoteId(null);
+    setNoteError("");
+  }
+
+  function editNote(note: NoteItem) {
+    setEditingNoteId(note.id);
+    setTitle(note.title);
+    setContent(note.content);
+    setNoteError("");
+    document.getElementById("note-editor")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  async function saveNote(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!title.trim()) return;
+    setSaving(true);
+    setNoteError("");
+    try {
+      const editing = editingNoteId !== null;
+      const response = await fetch(editing ? `/api/notes/${editingNoteId}` : "/api/notes", {
+        method: editing ? "PATCH" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          box: Number(id),
+          title: title.trim(),
+          content,
+        }),
+      });
+      if (!response.ok) throw new Error("Could not save note.");
+      resetNoteForm();
+      await loadNotes();
+    } catch {
+      setNoteError("Your note couldn't be saved. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteNote(noteId: number) {
+    if (!window.confirm("Delete this note? This action cannot be undone.")) return;
+    try {
+      const response = await fetch(`/api/notes/${noteId}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Could not delete note.");
+      setNotes((current) => current.filter((note) => note.id !== noteId));
+      if (editingNoteId === noteId) resetNoteForm();
+    } catch {
+      setNoteError("This note couldn't be deleted. Please try again.");
+    }
+  }
+
+  return (
+    <main className="boxes-page">
+      <header className="boxes-topbar">
+        <Link className="brand" href="/">workspace<span>.</span></Link>
+        <div className="topbar-actions"><Link className="back-link" href="/boxes">← All Boxes</Link><LogoutButton /></div>
+      </header>
+      <div className="boxes-content box-detail-content">
+        {loading ? (
+          <p className="boxes-empty">Loading your Box...</p>
+        ) : error ? (
+          <div className="boxes-empty">
+            <h2>Box unavailable</h2>
+            <p>{error}</p>
+            <Link className="box-detail-back" href="/boxes">Return to your Boxes</Link>
+          </div>
+        ) : box ? (
+          <>
+            <p className="eyebrow">YOUR PERSONAL SPACE / BOX</p>
+            <div className="box-detail-heading">
+              <div>
+                <h1>{box.name}<span>.</span></h1>
+                <p className="boxes-intro">{box.description || "A space ready for your content."}</p>
+              </div>
+              <Link className="box-detail-back" href="/boxes">All Boxes</Link>
+            </div>
+            <section className="box-content-panel">
+              <div className="boxes-section-title">
+                <div>
+                  <p className="eyebrow">INSIDE THIS BOX</p>
+                  <h2>Pages &amp; Notes</h2>
+                </div>
+                <span className={`create-box-icon box-color-${box.color || "sage"}`}>▤</span>
+              </div>
+
+              <form id="note-editor" className="note-editor" onSubmit={saveNote}>
+                <div className="note-editor-heading">
+                  <h3>{editingNoteId === null ? "Create a note" : "Edit note"}</h3>
+                  {editingNoteId !== null && <button className="note-text-button" type="button" onClick={resetNoteForm}>Cancel</button>}
+                </div>
+                <label>
+                  <span>Title</span>
+                  <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Give your note a title" maxLength={160} required />
+                </label>
+                <label>
+                  <span>Content</span>
+                  <textarea value={content} onChange={(event) => setContent(event.target.value)} placeholder="Start writing your thoughts..." rows={6} />
+                </label>
+                <button className="note-save-button" type="submit" disabled={saving || !title.trim()}>{saving ? "Saving..." : editingNoteId === null ? "Add note" : "Save changes"} <span>→</span></button>
+              </form>
+
+              {noteError && <p className="boxes-error" role="alert">{noteError}</p>}
+              <div className="notes-list-section">
+                <div className="boxes-section-title">
+                  <div>
+                    <p className="eyebrow">YOUR CONTENT</p>
+                    <h2>{notes.length} {notes.length === 1 ? "note" : "notes"}</h2>
+                  </div>
+                </div>
+                {notesLoading ? (
+                  <p className="boxes-empty">Loading notes...</p>
+                ) : notes.length === 0 ? (
+                  <div className="box-content-empty">
+                    <span className="empty-box-symbol">＋</span>
+                    <h3>Your first note starts here.</h3>
+                    <p>Create a note above to collect ideas, course notes, plans or anything you want to keep in this Box.</p>
+                  </div>
+                ) : (
+                  <div className="notes-list">
+                    {notes.map((note) => (
+                      <article className="note-card" key={note.id}>
+                        <div className="note-card-copy">
+                          <h3>{note.title}</h3>
+                          <p>{note.content || "No content yet."}</p>
+                          <small>Updated {new Date(note.updated_at).toLocaleDateString()}</small>
+                        </div>
+                        <div className="note-card-actions">
+                          <button className="box-edit-button" type="button" onClick={() => editNote(note)}>Edit</button>
+                          <button className="box-delete-button" type="button" onClick={() => void deleteNote(note.id)}>Delete</button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+            <p className="box-detail-meta">Created {new Date(box.created_at).toLocaleDateString()} · Updated {new Date(box.updated_at).toLocaleDateString()}</p>
+          </>
+        ) : null}
+      </div>
+    </main>
+  );
+}

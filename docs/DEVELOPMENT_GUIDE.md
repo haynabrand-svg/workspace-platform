@@ -2,7 +2,12 @@
 
 ## 1. Current repository status
 
-The repository begins as a documentation-first project. Application source folders will be added only when the initial technology proof of concept is ready.
+The repository contains the product documentation and a small technical prototype:
+- Next.js frontend with a basic landing page and backend connection indicator.
+- Django backend with a versioned health endpoint and a focused test.
+- Local environment examples and ignore rules.
+
+This is not yet the application MVP. Authentication, domain models, Boxes, file operations and production deployment are not implemented.
 
 ## 2. Working principles
 
@@ -15,34 +20,54 @@ The repository begins as a documentation-first project. Application source folde
 - Never commit secrets, tokens, private keys or production data.
 - Do not introduce AI services into the MVP.
 
-## 3. Proposed repository layout
+## 3. Repository layout
 
 ```text
 workspace-platform/
-├── frontend/
-├── backend/
-├── infrastructure/
+├── frontend/       # Next.js web application
+├── backend/        # Django API
+├── infrastructure/ # Deployment and service configuration, when needed
 ├── docs/
 │   └── decisions/
-├── tests/
-├── .gitignore
+├── tests/          # Cross-component and end-to-end tests, when introduced
 └── README.md
 ```
 
-The frontend and backend folders will be populated when their respective stacks are validated. Infrastructure configuration should remain minimal until a deployment target is selected.
+## 4. Local development
 
-## 4. Development sequence
+See [Technical Prototype](TECHNICAL_PROTOTYPE.md) for the exact setup commands.
 
-1. Confirm the stack with a minimal proof of concept.
-2. Establish formatting, linting and test commands.
-3. Configure local environment variables using an ignored example template.
+Backend checks:
+```bash
+cd backend
+python -m pip install -r requirements.txt
+python manage.py check
+python manage.py test
+```
+
+Frontend checks:
+```bash
+cd frontend
+npm install
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Run the backend on port 8000 and the frontend on port 3000 to test the API connection indicator.
+
+## 5. Development sequence
+
+1. Verify the technical prototype locally.
+2. Establish formatting, linting and repeatable test commands.
+3. Configure local environment variables using ignored files based on examples.
 4. Implement identity and ownership foundations.
 5. Implement server-side authorization and tests.
 6. Add one domain module at a time.
 7. Connect the UI to documented API endpoints.
 8. Run the full relevant test suite before merging.
 
-## 5. Quality gates
+## 6. Quality gates
 
 A change is ready when:
 - It has a clear purpose and bounded scope.
@@ -53,13 +78,13 @@ A change is ready when:
 - Documentation is updated where necessary.
 - No secret or personal data is included.
 
-## 6. Environment and secrets
+## 7. Environment and secrets
 
-Use environment variables for local configuration. Commit only a safe example file with placeholder values. Keep actual credentials in local ignored files or a secret manager.
+Use environment variables for local configuration. Commit only safe example files with placeholder values. Keep actual credentials in local ignored files or a secret manager.
 
 Never paste production credentials into source code, documentation, issues or chat logs.
 
-## 7. Git workflow
+## 8. Git workflow
 
 Use descriptive commit messages, for example:
 - `docs: define initial data model`
@@ -69,7 +94,7 @@ Use descriptive commit messages, for example:
 
 For larger features, use a feature branch and review the diff before merging into `main`. Avoid force-pushing shared branches.
 
-## 8. Testing strategy
+## 9. Testing strategy
 
 - Unit tests for domain logic and validation.
 - Integration tests for database and API behavior.
@@ -79,7 +104,7 @@ For larger features, use a feature branch and review the diff before merging int
 
 Critical tests should cover personal/Workspace separation, resource sharing, file access and destructive operations.
 
-## 9. Dependency policy
+## 10. Dependency policy
 
 Add a dependency only when:
 - A current requirement needs it.
@@ -89,6 +114,6 @@ Add a dependency only when:
 
 Do not install future-phase technologies in advance.
 
-## 10. Definition of done
+## 11. Definition of done
 
 A feature is not complete merely because its interface exists. It must have working backend behavior, permission checks, validation, error handling, tests and appropriate documentation.
