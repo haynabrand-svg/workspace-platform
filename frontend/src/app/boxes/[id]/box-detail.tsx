@@ -34,7 +34,6 @@ export default function BoxDetail({ id }: { id: string }) {
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
 
   const loadNotes = useCallback(async () => {
-    setNoteError("");
     try {
       const response = await fetch(`/api/notes?box=${id}`, { cache: "no-store" });
       if (!response.ok) throw new Error("Could not load notes.");
