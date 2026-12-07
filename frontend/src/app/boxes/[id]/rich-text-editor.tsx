@@ -19,11 +19,10 @@ function cleanEditorHtml(input: string) {
           child.replaceWith(...Array.from(child.childNodes));
           return;
         }
+        const rawHref = child.tagName === "A" ? (child as HTMLAnchorElement).getAttribute("href") : null;
         Array.from(child.attributes).forEach((attribute) => child.removeAttribute(attribute.name));
         if (child.tagName === "A") {
-          const rawHref = (child as HTMLAnchorElement).getAttribute("href");
           if (rawHref && /^https?:\/\//i.test(rawHref)) child.setAttribute("href", rawHref);
-          else child.removeAttribute("href");
           child.setAttribute("target", "_blank");
           child.setAttribute("rel", "noopener noreferrer");
         }
