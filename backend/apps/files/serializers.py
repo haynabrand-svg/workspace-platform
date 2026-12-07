@@ -1,3 +1,4 @@
+from django.db.models import Sum
 from rest_framework import serializers
 from apps.boxes.models import Box
 from apps.projects.models import Project
@@ -37,12 +38,12 @@ class FileAssetSerializer(serializers.ModelSerializer):
         if upload:
             if upload.size > FileAsset.MAX_FILE_SIZE:
                 raise serializers.ValidationError({"upload": "Each file must be 5 MB or smaller."})
-            used = FileAsset.objects.filter(owner=request.user).aggregate(total=__import__("django.db.models", fromlist=["Sum"]).Sum("size"))["total"] or 0
+            used = FileAsset.objects.filter(owner=request.user).aggregate(total=Sum("size"))["total"] or 0
             if used + upload.size > FileAsset.OWNER_QUOTA:
                 raise serializers.ValidationError({"upload": "Your Files storage limit is 25 MB per account."})
-        for field, model, label in [("folder", FileFolder, "folder"), ("box", Box, "Box"), ("project", Project, "Project")]:
+        for field, label in [("folder", "folder"), ("box", "Box"), ("project", "Project")]:
             obj = attrs.get(field)
-            if obj and obj.owner_id != request.user.id if field != "folder" else obj and obj.owner_id != request.user.id:
+            if obj and obj.owner_id != request.user.id:
                 raise serializers.ValidationError({field: f"You do not have access to this {label}."})
         return attrs
 
