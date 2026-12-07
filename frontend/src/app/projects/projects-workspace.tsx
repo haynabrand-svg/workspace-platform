@@ -1,0 +1,117 @@
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import LogoutButton from "../logout-button";
+
+type Task = { id: number; title: string; status: "todo" | "in_progress" | "done"; priority: string; due_date: string | null; parent: number | null };
+type Project = { id: number; name: string; description: string; status: string; priority: string; due_date: string | null; box: number | null; tasks: Task[]; task_count: number; completed_task_count: number };
+type Box = { id: number; name: string };
+
+export default function ProjectsWorkspace() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [boxes, setBoxes] = useState<Box[]>([]);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [status, setStatus] = useState("planning");
+  const [priority, setPriority] = useState("medium");
+  const [dueDate, setDueDate] = useState("");
+  const [box, setBox] = useState("");
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskProject, setTaskProject] = useState("");
+  const [taskDueDate, setTaskDueDate] = useState("");
+  const [taskPriority, setTaskPriority] = useState("medium");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const [p, b] = await Promise.all([fetch("/api/projects", { cache: "no-store" }), fetch("/api/boxes", { cache: "no-store" })]);
+      if (!p.ok || !b.ok) throw new Error();
+      const [pd, bd] = await Promise.all([p.json(), b.json()]);
+      setProjects(pd.results ?? pd);
+      setBoxes(bd.results ?? bd);
+    } catch { setError("Projects couldn't be loaded. Refresh the page and try again."); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function createProject(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setError("");
+    try {
+      const response = await fetch("/api/projects", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name.trim(), description, status, priority, due_date: dueDate || null, box: box ? Number(box) : null }) });
+      if (!response.ok) throw new Error();
+      setName(""); setDescription(""); setStatus("planning"); setPriority("medium"); setDueDate(""); setBox("");
+      await load();
+    } catch { setError("The project couldn't be created. Check the details and try again."); }
+    finally { setSaving(false); }
+  }
+
+  async function createTask(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!taskProject) return; setSaving(true); setError("");
+    try {
+      const response = await fetch("/api/projects/tasks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project: Number(taskProject), title: taskTitle.trim(), due_date: taskDueDate || null, priority: taskPriority }) });
+      if (!response.ok) throw new Error();
+      setTaskTitle(""); setTaskDueDate(""); await load();
+    } catch { setError("The task couldn't be created. Please try again."); }
+    finally { setSaving(false); }
+  }
+
+  async function updateTask(task: Task, status: Task["status"]) {
+    try {
+      const response = await fetch(`/api/projects/tasks/${task.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status }) });
+      if (!response.ok) throw new Error();
+      await load();
+    } catch { setError("The task status couldn't be updated."); }
+  }
+
+  async function deleteProject(id: number) {
+    if (!window.confirm("Delete this project and all its tasks?")) return;
+    try {
+      const response = await fetch(`/api/projects/${id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      await load();
+    } catch { setError("The project couldn't be deleted."); }
+  }
+
+  return <main className="boxes-page">
+    <header className="boxes-topbar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
+    <div className="boxes-content">
+      <p className="eyebrow">PLAN AND TRACK YOUR WORK</p>
+      <div className="boxes-heading"><div><h1>Projects<span>.</span></h1><p className="boxes-intro">Turn goals into organized work, milestones and tasks.</p></div><span className="boxes-count">{projects.length} PROJECTS</span></div>
+      <div className="box-content-panel"><form className="note-editor" onSubmit={createProject}>
+        <div className="note-editor-heading"><h3>Create a Project</h3></div>
+        <label><span>Project name</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Launch Sourcea" maxLength={160} required /></label>
+        <label><span>Description</span><textarea value={description} onChange={e=>setDescription(e.target.value)} placeholder="What are you working towards?" rows={3}/></label>
+        <div className="projects-fields">
+          <label><span>Status</span><select value={status} onChange={e=>setStatus(e.target.value)}><option value="planning">Planning</option><option value="active">Active</option><option value="on_hold">On hold</option><option value="completed">Completed</option></select></label>
+          <label><span>Priority</span><select value={priority} onChange={e=>setPriority(e.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <label><span>Due date</span><input type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)}/></label>
+          <label><span>Connect to a Box</span><select value={box} onChange={e=>setBox(e.target.value)}><option value="">No Box</option>{boxes.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        </div>
+        <button className="note-save-button" disabled={saving || !name.trim()}>{saving ? "Saving..." : "Create Project"} <span>→</span></button>
+      </form></div>
+      <div className="box-content-panel"><form className="note-editor" onSubmit={createTask}>
+        <div className="note-editor-heading"><h3>Add a Task</h3></div>
+        <label><span>Task</span><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="What needs to get done?" required/></label>
+        <div className="projects-fields">
+          <label><span>Project</span><select value={taskProject} onChange={e=>setTaskProject(e.target.value)} required><option value="">Choose a project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label><span>Priority</span><select value={taskPriority} onChange={e=>setTaskPriority(e.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <label><span>Due date</span><input type="date" value={taskDueDate} onChange={e=>setTaskDueDate(e.target.value)}/></label>
+        </div>
+        <button className="note-save-button" disabled={saving || !taskTitle.trim() || !taskProject}>Add Task <span>→</span></button>
+      </form></div>
+      {error && <p className="boxes-error" role="alert">{error}</p>}
+      <section className="notes-list-section"><div className="boxes-section-title"><div><p className="eyebrow">YOUR WORK</p><h2>Project overview</h2></div></div>
+        {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.map(project=><article className="note-card" key={project.id}>
+          <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "No description yet."}</p>
+          <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tasks completed</span><div className="project-progress-track"><span style={{width:`${project.tasks.length ? (project.tasks.filter(t=>t.status==="done").length/project.tasks.length)*100 : 0}%`}}/></div></div>
+          {project.tasks.map(task=><div className="project-task" key={task.id}><label><input type="checkbox" checked={task.status==="done"} onChange={e=>void updateTask(task,e.target.checked?"done":"todo")}/><span>{task.title}</span></label><small>{task.priority}</small></div>)}
+          </div><div className="note-card-actions"><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Delete</button></div>
+        </article>)}</div>}
+      </section>
+    </div>
+  </main>;
+}
