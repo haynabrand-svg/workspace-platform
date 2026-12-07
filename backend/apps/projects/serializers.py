@@ -4,16 +4,26 @@ from .models import Project, Task
 
 
 class TaskSerializer(serializers.ModelSerializer):
+    project = serializers.PrimaryKeyRelatedField(queryset=Project.objects.none(), required=True)
+
     class Meta:
         model = Task
         fields = ["id", "project", "parent", "title", "description", "status", "priority", "due_date", "position", "created_at", "updated_at"]
-        read_only_fields = ["id", "created_at", "updated_at", "project"]
+        read_only_fields = ["id", "created_at", "updated_at"]
 
-    def validate_parent(self, parent):
-        project = self.context.get("project")
-        if parent and project and parent.project_id != project.id:
-            raise serializers.ValidationError("A subtask must belong to the same project.")
-        return parent
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get("request")
+        if request and request.user.is_authenticated:
+            fields["project"].queryset = Project.objects.filter(owner=request.user)
+        return fields
+
+    def validate(self, attrs):
+        project = attrs.get("project") or (self.instance.project if self.instance else None)
+        parent = attrs.get("parent")
+        if parent and (project is None or parent.project_id != project.id):
+            raise serializers.ValidationError({"parent": "A subtask must belong to the same project."})
+        return attrs
 
 
 class ProjectSerializer(serializers.ModelSerializer):
