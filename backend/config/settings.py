@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.identity",
     "apps.boxes",
     "apps.notes",
+    "apps.meetings",
 ]
 
 MIDDLEWARE = [
