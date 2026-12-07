@@ -42,13 +42,14 @@ AI services, full messenger, advanced integrations, advanced offline synchroniza
 - [Security and data governance](docs/SECURITY_AND_DATA_GOVERNANCE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Development guide](docs/DEVELOPMENT_GUIDE.md)
+- [Contributing](CONTRIBUTING.md)
 - [Technical prototype setup](docs/TECHNICAL_PROTOTYPE.md)
 - [Architecture decisions](docs/decisions/0001-modular-monolith.md)
 - [Prototype stack decision](docs/decisions/0002-prototype-stack.md)
 
 ## Status
 
-The repository contains the initial product documentation and a technical prototype scaffold. The prototype is not considered runtime-verified until the documented local checks and tests have been executed.
+The repository now contains an early working web prototype: account registration and login, a personal dashboard, private Boxes, and Pages & Notes inside each Box. Files and Projects are visible as upcoming modules, not yet functional. The prototype is still under active development and has not yet been verified through a complete browser-based user journey.
 
 ## Development approach
 
