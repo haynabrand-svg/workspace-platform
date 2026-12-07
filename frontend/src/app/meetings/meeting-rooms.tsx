@@ -14,19 +14,18 @@ export default function MeetingRooms() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
 
-  async function loadMeetings() {
-    try {
-      const response = await fetch("/api/meetings", { cache: "no-store" });
-      if (!response.ok) throw new Error("Could not load meetings.");
-      setMeetings(await response.json());
-    } catch {
-      setError("We couldn't load your meeting rooms. Please refresh and try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => { void loadMeetings(); }, []);
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/meetings", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not load meetings.");
+        return response.json() as Promise<Meeting[]>;
+      })
+      .then((data) => { if (active) setMeetings(data); })
+      .catch(() => { if (active) setError("We couldn't load your meeting rooms. Please refresh and try again."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   async function createMeeting(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
