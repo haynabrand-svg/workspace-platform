@@ -159,7 +159,7 @@ export default async function HomePage() {
           </section>
 
           <section className="bottom-grid">
-            <article className="empty-panel" id="notes">
+            <article className="empty-panel" id="notes-overview">
               <div className="panel-heading">
                 <div>
                   <p className="eyebrow">YOUR CONTENT</p>
