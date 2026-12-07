@@ -1,0 +1,46 @@
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework.test import APITestCase
+from .models import FileAsset, FileFolder
+
+
+class FilesAPITests(APITestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(username="files-owner", password="test-pass-123")
+        self.other = User.objects.create_user(username="files-other", password="test-pass-123")
+        self.client.force_authenticate(self.user)
+
+    def test_upload_and_download_file(self):
+        upload = SimpleUploadedFile("brief.txt", b"hello workspace", content_type="text/plain")
+        created = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
+        self.assertEqual(created.status_code, 201)
+        asset = FileAsset.objects.get(id=created.data["id"])
+        self.assertEqual(asset.owner, self.user)
+        downloaded = self.client.get(f"/api/v1/files/{asset.id}/download/")
+        self.assertEqual(downloaded.status_code, 200)
+        self.assertEqual(b"".join(downloaded.streaming_content) if hasattr(downloaded, "streaming_content") else downloaded.content, b"hello workspace")
+
+    def test_create_folder_and_upload_into_it(self):
+        folder = self.client.post("/api/v1/files/folders/", {"name": "Research"}, format="json")
+        self.assertEqual(folder.status_code, 201)
+        upload = SimpleUploadedFile("notes.txt", b"notes", content_type="text/plain")
+        created = self.client.post("/api/v1/files/", {"upload": upload, "folder": folder.data["id"]}, format="multipart")
+        self.assertEqual(created.status_code, 201)
+
+    def test_cannot_use_another_users_folder(self):
+        foreign = FileFolder.objects.create(owner=self.other, name="Private")
+        upload = SimpleUploadedFile("notes.txt", b"notes", content_type="text/plain")
+        response = self.client.post("/api/v1/files/", {"upload": upload, "folder": foreign.id}, format="multipart")
+        self.assertEqual(response.status_code, 400)
+
+    def test_users_only_see_their_files(self):
+        FileAsset.objects.create(owner=self.other, original_name="secret.txt", size=1, data=b"x")
+        response = self.client.get("/api/v1/files/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 0)
+
+    def test_upload_size_is_limited(self):
+        upload = SimpleUploadedFile("large.bin", b"x" * (FileAsset.MAX_FILE_SIZE + 1))
+        response = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
+        self.assertEqual(response.status_code, 400)
