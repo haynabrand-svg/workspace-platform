@@ -1,4 +1,5 @@
 from django.http import FileResponse
+import mimetypes
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
@@ -33,11 +34,13 @@ class FileAssetViewSet(ModelViewSet):
 
     def _file_response(self, asset, attachment):
         inline_types = {
-            "text/html", "text/plain", "text/css", "text/csv", "application/pdf",
+            "text/html", "text/plain", "text/css", "text/csv", "text/markdown", "text/xml", "application/xml", "application/json", "application/pdf",
             "image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml",
             "audio/mpeg", "audio/mp4", "audio/wav", "video/mp4", "video/webm",
         }
-        content_type = asset.content_type if asset.content_type in inline_types else "application/octet-stream"
+        detected_type = mimetypes.guess_type(asset.original_name)[0]
+        supplied_type = asset.content_type if asset.content_type and asset.content_type != "application/octet-stream" else detected_type
+        content_type = supplied_type if supplied_type in inline_types else "application/octet-stream"
         as_attachment = attachment or content_type == "application/octet-stream"
         response = FileResponse(
             __import__("io").BytesIO(bytes(asset.data)),
