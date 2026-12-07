@@ -35,3 +35,15 @@ class ProjectAPITests(APITestCase):
         task = Task.objects.create(project=project, title="Secret")
         response = self.client.get(f"/api/v1/projects/tasks/{task.id}/")
         self.assertEqual(response.status_code, 404)
+
+    def test_cannot_assign_task_to_another_users_project(self):
+        foreign_project = Project.objects.create(owner=self.other, name="Private")
+        response = self.client.post("/api/v1/projects/tasks/", {"project": foreign_project.id, "title": "Forbidden"}, format="json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_subtask_must_belong_to_same_project(self):
+        first = Project.objects.create(owner=self.user, name="First")
+        second = Project.objects.create(owner=self.user, name="Second")
+        parent = Task.objects.create(project=second, title="Parent")
+        response = self.client.post("/api/v1/projects/tasks/", {"project": first.id, "parent": parent.id, "title": "Invalid child"}, format="json")
+        self.assertEqual(response.status_code, 400)
