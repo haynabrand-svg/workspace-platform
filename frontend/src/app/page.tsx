@@ -36,22 +36,41 @@ const modules = [
     id: "boxes",
     number: "01",
     name: "Boxes",
+    status: "AVAILABLE",
     description: "Create focused spaces for different parts of your work.",
-    detail: "Customizable spaces for projects, study, planning and more.",
+    detail: "Create, customize, edit and organize your personal spaces.",
+    href: "/boxes",
+    action: "Open Boxes",
+  },
+  {
+    id: "notes",
+    number: "02",
+    name: "Pages & Notes",
+    status: "AVAILABLE",
+    description: "Capture ideas and keep useful information close to each space.",
+    detail: "Create, edit and delete notes inside your Boxes.",
+    href: "/boxes",
+    action: "Open your notes",
   },
   {
     id: "files",
-    number: "02",
+    number: "03",
     name: "Files",
+    status: "IN DEVELOPMENT",
     description: "Keep documents and resources organized in one place.",
-    detail: "Folders, uploads and clear ownership are planned for this module.",
+    detail: "File uploads, folders and previews are part of the next build.",
+    href: null,
+    action: null,
   },
   {
     id: "projects",
-    number: "03",
+    number: "04",
     name: "Projects",
+    status: "PLANNED",
     description: "Turn your plans into manageable tasks and milestones.",
-    detail: "Projects, tasks, priorities and due dates are planned next.",
+    detail: "Projects, tasks, priorities and due dates will follow.",
+    href: null,
+    action: null,
   },
 ];
 
@@ -91,11 +110,11 @@ export default async function HomePage() {
             <p className="topbar-title">Overview</p>
           </div>
           <div className="topbar-actions">
-          <div className={api.status === "connected" ? "connection-pill connected" : "connection-pill"}>
-            <span className={api.status === "connected" ? "status-dot online" : "status-dot"} />
-            {api.status === "connected" ? "All systems operational" : "Waiting for backend"}
-          </div>
-          <LogoutButton />
+            <div className={api.status === "connected" ? "connection-pill connected" : "connection-pill"}>
+              <span className={api.status === "connected" ? "status-dot online" : "status-dot"} />
+              {api.status === "connected" ? "All systems operational" : "Waiting for backend"}
+            </div>
+            <LogoutButton />
           </div>
         </header>
 
@@ -118,7 +137,7 @@ export default async function HomePage() {
                 <p className="eyebrow">BUILT AROUND YOUR WORK</p>
                 <h2 id="modules-heading">Your workspace, at a glance</h2>
               </div>
-              <span className="section-note">The foundation is taking shape</span>
+              <span className="section-note">Your first working modules</span>
             </div>
 
             <div className="module-grid">
@@ -126,12 +145,14 @@ export default async function HomePage() {
                 <article className="module-card" id={module.id} key={module.id}>
                   <div className="module-card-top">
                     <span className="module-number">{module.number}</span>
-                    <span className="module-status">COMING NEXT</span>
+                    <span className="module-status">{module.status}</span>
                   </div>
                   <h3>{module.name}</h3>
-                  {module.id === "boxes" && <Link className="module-open-link" href="/boxes">Open Boxes <span>→</span></Link>}
                   <p className="module-description">{module.description}</p>
                   <p className="module-detail">{module.detail}</p>
+                  {module.href && module.action && (
+                    <Link className="module-open-link" href={module.href}>{module.action} <span>→</span></Link>
+                  )}
                 </article>
               ))}
             </div>
@@ -146,8 +167,9 @@ export default async function HomePage() {
                 </div>
                 <span className="panel-symbol">✎</span>
               </div>
-              <p className="empty-message">A place for thoughts worth keeping.</p>
-              <p className="panel-footnote">Notes and structured pages will live here.</p>
+              <p className="empty-message">Your ideas have a place to land.</p>
+              <p className="panel-footnote">Notes currently live inside each Box, keeping information connected to its context.</p>
+              <Link className="module-open-link" href="/boxes">Go to your Boxes <span>→</span></Link>
             </article>
 
             <article className="system-panel" id="activity">
