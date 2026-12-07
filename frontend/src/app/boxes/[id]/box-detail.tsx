@@ -208,7 +208,7 @@ export default function BoxDetail({ id }: { id: string }) {
                       <article className="note-card" key={note.id}>
                         <div className="note-card-copy">
                           <h3>{note.title}</h3>
-                          <p>{note.content ? note.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim() : "No content yet."}</p>
+                          <p>{note.content ? note.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "No content yet."}</p>
                           <small>Updated {new Date(note.updated_at).toLocaleDateString()}</small>
                         </div>
                         <div className="note-card-actions">
