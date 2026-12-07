@@ -36,10 +36,11 @@ export default async function HomePage() {
         <nav className="side-nav" aria-label="Workspace navigation">
           <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Overview</Link>
           <Link className="nav-link" href="/boxes"><span className="nav-icon">▦</span>Boxes</Link>
-          <Link className="nav-link" href="/notes"><span className="nav-icon">▧</span>Pages &amp; notes</Link>
+          <Link className="nav-link" href="/pages"><span className="nav-icon">▤</span>Pages</Link>
+          <Link className="nav-link" href="/notes"><span className="nav-icon">▧</span>Notes</Link>
           <Link className="nav-link" href="/meetings"><span className="nav-icon">◉</span>Meeting Rooms</Link>
-          <a className="nav-link" href="#files"><span className="nav-icon">▤</span>Files</a>
-          <a className="nav-link" href="#projects"><span className="nav-icon">◷</span>Projects</a>
+          <Link className="nav-link" href="/files"><span className="nav-icon">▤</span>Files</Link>
+          <Link className="nav-link" href="/projects"><span className="nav-icon">◷</span>Projects</Link>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-label">WORKSPACE STATUS</div>
@@ -65,7 +66,7 @@ export default async function HomePage() {
 
           <section className="stats-grid" aria-label="Workspace summary">
             <article className="stat-card"><span className="stat-label">YOUR BOXES</span><strong>{data.boxes.length}</strong><Link href="/boxes">View all spaces →</Link></article>
-            <article className="stat-card"><span className="stat-label">PAGES &amp; NOTES</span><strong>{data.notes.length}</strong><Link href="/notes">Browse your notes →</Link></article>
+            <article className="stat-card"><span className="stat-label">NOTES</span><strong>{data.notes.length}</strong><Link href="/notes">Browse your notes →</Link></article>
             <article className="stat-card"><span className="stat-label">MEETING ROOMS</span><strong>—</strong><Link href="/meetings">Explore meetings →</Link></article>
           </section>
 
