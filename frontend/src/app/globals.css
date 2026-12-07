@@ -438,3 +438,11 @@ a { color: inherit; text-decoration: none; }
 .project-task input { accent-color:var(--accent); }
 .project-task small { color:var(--muted); font-size:9px; }
 @media(max-width:600px) { .projects-fields { grid-template-columns:1fr; } }
+
+
+/* Files workspace */
+.files-limit-note { margin:0 0 8px; color:var(--muted); font-size:10px; line-height:1.7; }
+.files-library-filter { margin:10px 0 18px; }
+.files-empty-state { padding:25px; border:1px dashed var(--line); border-radius:10px; color:var(--muted); font-size:12px; }
+.files-file-actions { display:flex; align-items:center; gap:8px; }
+.files-file-actions a { white-space:nowrap; }
