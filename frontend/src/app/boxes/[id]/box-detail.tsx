@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import LogoutButton from "../../logout-button";
+import RichTextEditor from "./rich-text-editor";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type BoxItem = {
@@ -178,10 +179,10 @@ export default function BoxDetail({ id }: { id: string }) {
                   <span>Title</span>
                   <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Give your note a title" maxLength={160} required />
                 </label>
-                <label>
+                <div className="note-editor-field">
                   <span>Content</span>
-                  <textarea value={content} onChange={(event) => setContent(event.target.value)} placeholder="Start writing your thoughts..." rows={6} />
-                </label>
+                  <RichTextEditor key={editingNoteId ?? "new-note"} value={content} onChange={setContent} placeholder="Start writing your thoughts..." />
+                </div>
                 <button className="note-save-button" type="submit" disabled={saving || !title.trim()}>{saving ? "Saving..." : editingNoteId === null ? "Add note" : "Save changes"} <span>→</span></button>
               </form>
 
@@ -207,7 +208,7 @@ export default function BoxDetail({ id }: { id: string }) {
                       <article className="note-card" key={note.id}>
                         <div className="note-card-copy">
                           <h3>{note.title}</h3>
-                          <p>{note.content || "No content yet."}</p>
+                          <p>{note.content ? note.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim() : "No content yet."}</p>
                           <small>Updated {new Date(note.updated_at).toLocaleDateString()}</small>
                         </div>
                         <div className="note-card-actions">
