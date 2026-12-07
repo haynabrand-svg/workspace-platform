@@ -25,7 +25,9 @@ class FileAssetViewSet(ModelViewSet):
     def get_queryset(self):
         queryset = FileAsset.objects.filter(owner=self.request.user).select_related("folder", "box", "project")
         folder_id = self.request.query_params.get("folder")
-        if folder_id:
+        if folder_id == "root":
+            queryset = queryset.filter(folder__isnull=True)
+        elif folder_id:
             queryset = queryset.filter(folder_id=folder_id)
         return queryset
 
