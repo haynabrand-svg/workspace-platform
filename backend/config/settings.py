@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.boxes",
     "apps.notes",
     "apps.pages",
+    "apps.projects",
     "apps.meetings",
 ]
 
