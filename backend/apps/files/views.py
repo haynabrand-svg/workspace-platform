@@ -1,5 +1,4 @@
 from django.http import FileResponse
-from django.utils.http import content_disposition_header
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
@@ -21,7 +20,7 @@ class FileFolderViewSet(ModelViewSet):
 class FileAssetViewSet(ModelViewSet):
     serializer_class = FileAssetSerializer
     permission_classes = [IsAuthenticated]
-    http_method_names = ["get", "post", "delete", "head", "options]
+    http_method_names = ["get", "post", "delete", "head", "options"]
 
     def get_queryset(self):
         queryset = FileAsset.objects.filter(owner=self.request.user).select_related("folder", "box", "project")
