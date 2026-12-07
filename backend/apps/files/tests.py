@@ -40,6 +40,40 @@ class FilesAPITests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 0)
 
+    def test_html_download_preserves_filename_and_attachment_header(self):
+        asset = FileAsset.objects.create(
+            owner=self.user,
+            original_name="prototype.html",
+            content_type="text/html",
+            size=28,
+            data=b"<html><body>Hello</body></html>",
+        )
+        response = self.client.get(f"/api/v1/files/{asset.id}/download/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("attachment", response["Content-Disposition"])
+        self.assertIn("prototype.html", response["Content-Disposition"])
+        self.assertEqual(response["Content-Type"], "text/html")
+
+    def test_preview_is_inline_but_sandboxed(self):
+        asset = FileAsset.objects.create(
+            owner=self.user,
+            original_name="preview.html",
+            content_type="text/html",
+            size=28,
+            data=b"<html><body>Hello</body></html>",
+        )
+        response = self.client.get(f"/api/v1/files/{asset.id}/preview/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("inline", response["Content-Disposition"])
+        self.assertIn("sandbox", response["Content-Security-Policy"])
+        self.assertEqual(b"".join(response.streaming_content), b"<html><body>Hello</body></html>")
+
+    def test_nested_folder_can_be_created(self):
+        parent = FileFolder.objects.create(owner=self.user, name="Projects")
+        response = self.client.post("/api/v1/files/folders/", {"name": "Website", "parent": parent.id}, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["parent"], parent.id)
+
     def test_upload_size_is_limited(self):
         upload = SimpleUploadedFile("large.bin", b"x" * (FileAsset.MAX_FILE_SIZE + 1))
         response = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
