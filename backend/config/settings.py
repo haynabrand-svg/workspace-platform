@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.notes",
     "apps.pages",
     "apps.projects",
+    "apps.files",
     "apps.meetings",
 ]
 
