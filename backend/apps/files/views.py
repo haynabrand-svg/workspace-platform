@@ -1,8 +1,7 @@
-from django.http import HttpResponse
-from django.utils.text import get_valid_filename
+from django.http import FileResponse
+from django.utils.http import content_disposition_header
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 from .models import FileAsset, FileFolder
 from .serializers import FileAssetSerializer, FileFolderSerializer
@@ -22,7 +21,7 @@ class FileFolderViewSet(ModelViewSet):
 class FileAssetViewSet(ModelViewSet):
     serializer_class = FileAssetSerializer
     permission_classes = [IsAuthenticated]
-    http_method_names = ["get", "post", "delete", "head", "options"]
+    http_method_names = ["get", "post", "delete", "head", "options]
 
     def get_queryset(self):
         queryset = FileAsset.objects.filter(owner=self.request.user).select_related("folder", "box", "project")
@@ -31,15 +30,32 @@ class FileAssetViewSet(ModelViewSet):
             queryset = queryset.filter(folder_id=folder_id)
         return queryset
 
+    def _file_response(self, asset, attachment):
+        inline_types = {
+            "text/html", "text/plain", "text/css", "text/csv", "application/pdf",
+            "image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml",
+            "audio/mpeg", "audio/mp4", "audio/wav", "video/mp4", "video/webm",
+        }
+        content_type = asset.content_type if asset.content_type in inline_types else "application/octet-stream"
+        as_attachment = attachment or content_type == "application/octet-stream"
+        response = FileResponse(
+            __import__("io").BytesIO(bytes(asset.data)),
+            as_attachment=as_attachment,
+            filename=asset.original_name,
+            content_type=content_type,
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"
+        response["Cache-Control"] = "private, no-store"
+        return response
+
     @action(detail=True, methods=["get"])
     def download(self, request, pk=None):
-        asset = self.get_object()
-        filename = get_valid_filename(asset.original_name) or "download"
-        response = HttpResponse(bytes(asset.data), content_type="application/octet-stream")
-        response["Content-Disposition"] = f'attachment; filename="{filename}"'
-        response["Content-Length"] = str(asset.size)
-        response["X-Content-Type-Options"] = "nosniff"
-        return response
+        return self._file_response(self.get_object(), attachment=True)
+
+    @action(detail=True, methods=["get"])
+    def preview(self, request, pk=None):
+        return self._file_response(self.get_object(), attachment=False)
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
