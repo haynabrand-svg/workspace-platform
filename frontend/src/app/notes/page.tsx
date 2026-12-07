@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 type BoxItem = { id: number; name: string; color: string };
 type NoteItem = { id: number; box: number; title: string; content: string; created_at: string; updated_at: string };
 
-export default function PagesNotesPage() {
+export default function NotesPage() {
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [filter, setFilter] = useState("all");
@@ -52,9 +52,9 @@ export default function PagesNotesPage() {
         <div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div>
       </header>
       <div className="boxes-content">
-        <p className="eyebrow">YOUR CONTENT LIBRARY</p>
+        <p className="eyebrow">YOUR NOTES LIBRARY</p>
         <div className="boxes-heading">
-          <div><h1>Pages &amp; Notes<span>.</span></h1><p className="boxes-intro">All your notes, gathered in one place and kept connected to their Boxes.</p></div>
+          <div><h1>Notes<span>.</span></h1><p className="boxes-intro">Quick thoughts, reminders and working notes, gathered in one place and kept connected to their Boxes.</p></div>
           <span className="boxes-count">{notes.length} {notes.length === 1 ? "NOTE" : "NOTES"}</span>
         </div>
         <section className="library-toolbar" aria-label="Filter notes">
