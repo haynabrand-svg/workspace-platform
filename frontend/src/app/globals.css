@@ -317,3 +317,45 @@ a { color: inherit; text-decoration: none; }
 .logout-button { padding: 8px 11px; border: 1px solid var(--line); border-radius: 30px; background: #fff; color: var(--muted); font: inherit; font-size: 10px; cursor: pointer; }
 .logout-button:hover { border-color: #cfd8c8; color: var(--accent-dark); }
 @media (max-width: 480px) { .auth-card { padding: 27px 22px; } .auth-card > .brand { margin-bottom: 38px; } .topbar-actions { gap: 7px; } }
+
+
+/* Dashboard overview */
+.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; padding: 25px 0 4px; }
+.stat-card { display: grid; gap: 9px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.stat-label { color: #899184; font-size: 8px; font-weight: 700; letter-spacing: 1.3px; }
+.stat-card strong { font-size: 29px; font-weight: 600; letter-spacing: -1px; }
+.stat-card a, .panel-link, .dashboard-empty a { color: var(--accent-dark); font-size: 10px; font-weight: 700; }
+.dashboard-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 28px 0 12px; }
+.dashboard-panel { min-width: 0; padding: 21px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+.dashboard-panel .panel-heading { align-items: center; }
+.dashboard-panel .panel-heading h2 { font-size: 17px; }
+.dashboard-panel .panel-heading .eyebrow { margin-bottom: 8px; font-size: 8px; }
+.dashboard-list { display: grid; gap: 4px; margin-top: 17px; }
+.dashboard-list-item { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid #f0f1ed; }
+.dashboard-list-copy { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.dashboard-list-copy strong, .dashboard-note-item strong { font-size: 12px; }
+.dashboard-list-copy small, .dashboard-note-item small { overflow: hidden; color: #92998e; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.list-arrow { color: #92998e; }
+.dashboard-note-item { display: grid; gap: 5px; padding: 12px 0; border-top: 1px solid #f0f1ed; }
+.dashboard-empty { display: grid; gap: 5px; min-height: 110px; align-content: center; color: var(--muted); font-size: 11px; }
+.dashboard-empty p { margin: 0; }
+.library-toolbar { display: grid; grid-template-columns: 1fr 220px; gap: 13px; margin: 8px 0 22px; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.library-toolbar label { display: grid; gap: 7px; color: #60685d; font-size: 10px; font-weight: 700; }
+.library-toolbar input, .library-toolbar select { width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: #fdfefc; color: var(--ink); font: inherit; font-size: 12px; }
+.library-toolbar input:focus, .library-toolbar select:focus { border-color: #aab89e; box-shadow: 0 0 0 3px #edf1e9; }
+.library-notes { margin-top: 0; }
+.library-note-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--accent-dark); font-size: 9px; font-weight: 700; }
+.library-note-meta small { color: #9a9f96; font-size: 9px; font-weight: 400; }
+.meeting-intro-panel { padding: 32px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.meeting-room-symbol { display: grid; width: 48px; height: 48px; margin-bottom: 27px; place-items: center; border-radius: 12px; background: var(--soft); color: var(--accent-dark); font-size: 25px; }
+.meeting-intro-panel h2 { max-width: 520px; margin: 0; font-size: clamp(25px, 4vw, 36px); letter-spacing: -1.2px; }
+.meeting-intro-panel > p:not(.eyebrow) { max-width: 650px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.meeting-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 30px; }
+.meeting-stages > div { display: grid; gap: 9px; padding: 17px; border: 1px solid var(--line); border-radius: 9px; }
+.meeting-stages span { color: var(--accent); font-size: 10px; font-weight: 700; }
+.meeting-stages strong { font-size: 12px; }
+.meeting-stages small { color: var(--muted); font-size: 10px; line-height: 1.6; }
+.meeting-note { margin-top: 25px !important; padding-top: 17px; border-top: 1px solid var(--line); font-size: 11px !important; }
+@media (max-width: 900px) { .dashboard-columns { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .stats-grid { grid-template-columns: 1fr 1fr; } .meeting-stages { grid-template-columns: 1fr; } .library-toolbar { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .stats-grid { grid-template-columns: 1fr; } .meeting-intro-panel { padding: 21px; } }
