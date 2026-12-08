@@ -5,7 +5,11 @@ from .models import Note
 
 
 class NoteSerializer(serializers.ModelSerializer):
-    box = serializers.PrimaryKeyRelatedField(queryset=Box.objects.all())
+    box = serializers.PrimaryKeyRelatedField(
+        queryset=Box.objects.all(),
+        required=False,
+        allow_null=True,
+    )
 
     class Meta:
         model = Note
@@ -14,6 +18,6 @@ class NoteSerializer(serializers.ModelSerializer):
 
     def validate_box(self, box):
         request = self.context.get("request")
-        if request and box.owner_id != request.user.id:
+        if box and request and box.owner_id != request.user.id:
             raise serializers.ValidationError("You do not have access to this Box.")
         return box
