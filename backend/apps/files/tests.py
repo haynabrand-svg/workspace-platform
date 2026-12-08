@@ -38,7 +38,7 @@ class FilesAPITests(APITestCase):
         FileAsset.objects.create(owner=self.other, original_name="secret.txt", size=1, data=b"x")
         response = self.client.get("/api/v1/files/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["count"], 0)
+        self.assertEqual(len(response.data), 0)
 
     def test_html_download_preserves_filename_and_attachment_header(self):
         asset = FileAsset.objects.create(
