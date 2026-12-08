@@ -36,7 +36,7 @@ export default function ProjectsWorkspace() {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
   async function createProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError("");
