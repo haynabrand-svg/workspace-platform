@@ -36,7 +36,7 @@ export default function PagesWorkspace() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
   function reset() {
     setEditing(null); setTitle(""); setContent(""); setBox(""); setError("");
