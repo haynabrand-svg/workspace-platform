@@ -47,3 +47,71 @@ class ProjectAPITests(APITestCase):
         parent = Task.objects.create(project=second, title="Parent")
         response = self.client.post("/api/v1/projects/tasks/", {"project": first.id, "parent": parent.id, "title": "Invalid child"}, format="json")
         self.assertEqual(response.status_code, 400)
+
+    def test_owner_can_update_and_delete_project(self):
+        project = Project.objects.create(owner=self.user, name="Draft")
+        updated = self.client.patch(
+            f"/api/v1/projects/{project.id}/",
+            {"name": "Final", "status": "active"},
+            format="json",
+        )
+        self.assertEqual(updated.status_code, 200)
+        project.refresh_from_db()
+        self.assertEqual(project.name, "Final")
+        self.assertEqual(project.status, "active")
+
+        deleted = self.client.delete(f"/api/v1/projects/{project.id}/")
+        self.assertEqual(deleted.status_code, 204)
+        self.assertFalse(Project.objects.filter(id=project.id).exists())
+
+    def test_owner_can_update_and_delete_task(self):
+        project = Project.objects.create(owner=self.user, name="Project")
+        task = Task.objects.create(project=project, title="Research")
+        updated = self.client.patch(
+            f"/api/v1/projects/tasks/{task.id}/",
+            {"status": "in_progress"},
+            format="json",
+        )
+        self.assertEqual(updated.status_code, 200)
+        task.refresh_from_db()
+        self.assertEqual(task.status, "in_progress")
+
+        deleted = self.client.delete(f"/api/v1/projects/tasks/{task.id}/")
+        self.assertEqual(deleted.status_code, 204)
+        self.assertFalse(Task.objects.filter(id=task.id).exists())
+
+    def test_cannot_update_another_users_project(self):
+        project = Project.objects.create(owner=self.other, name="Private")
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/",
+            {"name": "Changed"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 404)
+        project.refresh_from_db()
+        self.assertEqual(project.name, "Private")
+
+    def test_cannot_delete_another_users_project(self):
+        project = Project.objects.create(owner=self.other, name="Private")
+        response = self.client.delete(f"/api/v1/projects/{project.id}/")
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Project.objects.filter(id=project.id).exists())
+
+    def test_cannot_update_another_users_task(self):
+        project = Project.objects.create(owner=self.other, name="Private")
+        task = Task.objects.create(project=project, title="Secret")
+        response = self.client.patch(
+            f"/api/v1/projects/tasks/{task.id}/",
+            {"status": "done"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 404)
+        task.refresh_from_db()
+        self.assertEqual(task.status, "todo")
+
+    def test_cannot_delete_another_users_task(self):
+        project = Project.objects.create(owner=self.other, name="Private")
+        task = Task.objects.create(project=project, title="Secret")
+        response = self.client.delete(f"/api/v1/projects/tasks/{task.id}/")
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Task.objects.filter(id=task.id).exists())
