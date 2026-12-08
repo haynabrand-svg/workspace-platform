@@ -10,8 +10,11 @@ class NoteViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        queryset = Note.objects.select_related("box").filter(box__owner=self.request.user)
+        queryset = Note.objects.select_related("box").filter(owner=self.request.user)
         box_id = self.request.query_params.get("box")
         if box_id:
             queryset = queryset.filter(box_id=box_id)
         return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
