@@ -28,7 +28,7 @@ class ProjectAPITests(APITestCase):
         Project.objects.create(owner=self.other, name="Private project")
         response = self.client.get("/api/v1/projects/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["count"], 0)
+        self.assertEqual(len(response.data), 0)
 
     def test_cannot_access_another_users_task(self):
         project = Project.objects.create(owner=self.other, name="Private")
