@@ -81,6 +81,10 @@ export default async function HomePage() {
               <div className="panel-heading"><div><p className="eyebrow">RECENT WRITING</p><h2>Latest notes</h2></div><Link className="panel-link" href="/notes">All notes →</Link></div>
               {recentNotes.length ? <div className="dashboard-list">{recentNotes.map((note) => <Link className="dashboard-note-item" href={note.box ? `/boxes/${note.box}` : "/notes"} key={note.id}><strong>{note.title}</strong><small>{note.content ? note.content.slice(0, 92) : "No content yet."}</small></Link>)}</div> : <div className="dashboard-empty"><p>Your notes will appear here.</p><Link href="/notes">Create your first Note →</Link></div>}
             </article>
+            <article className="dashboard-panel">
+              <div className="panel-heading"><div><p className="eyebrow">LONG-FORM WRITING</p><h2>Recently updated Pages</h2></div><Link className="panel-link" href="/pages">All Pages →</Link></div>
+              {recentPages.length ? <div className="dashboard-list">{recentPages.map((page) => <Link className="dashboard-note-item" href={page.box ? `/boxes/${page.box}` : "/pages"} key={page.id}><strong>{page.title}</strong><small>{page.content ? page.content.replace(/<[^>]*>/g, " ").slice(0, 92) : "No content yet."}</small></Link>)}</div> : <div className="dashboard-empty"><p>Your documents will appear here.</p><Link href="/pages">Create your first Page →</Link></div>}
+            </article>
           </section>
 
           <section className="overview-section" aria-labelledby="modules-heading">
