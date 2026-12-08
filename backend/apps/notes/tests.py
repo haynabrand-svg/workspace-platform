@@ -65,7 +65,7 @@ class NoteApiTests(APITestCase):
         self.assertEqual(note.title, "Private")
 
     def test_user_cannot_delete_another_users_note(self):
-        note = Note.objects.create(box=self.other_box, title="Private")
+        note = Note.objects.create(owner=self.other_user, box=self.other_box, title="Private")
         response = self.client.delete(f"/api/v1/notes/{note.id}/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertTrue(Note.objects.filter(pk=note.pk).exists())
