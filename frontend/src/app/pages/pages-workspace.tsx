@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
 import RichTextEditor from "../boxes/[id]/rich-text-editor";
 
