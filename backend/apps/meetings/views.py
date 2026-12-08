@@ -1,4 +1,5 @@
 import os
+import uuid
 from datetime import timedelta
 
 from livekit import api
@@ -42,7 +43,7 @@ class MeetingTokenView(APIView):
             )
 
         is_host = room.owner_id == request.user.id
-        identity = f"member-{request.user.pk}"
+        identity = f"member-{request.user.pk}-{uuid.uuid4().hex}"
         display_name = (request.user.get_full_name() or request.user.get_username())[:64]
         token = (
             api.AccessToken(api_key, api_secret)
