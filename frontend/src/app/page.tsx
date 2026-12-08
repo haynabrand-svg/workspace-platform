@@ -5,7 +5,7 @@ import LogoutButton from "./logout-button";
 import { backendFetch } from "@/lib/backend";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
-type NoteItem = { id: number; box: number; title: string; content: string; updated_at: string };
+type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 
 async function getWorkspaceData() {
   try {
@@ -77,7 +77,7 @@ export default async function HomePage() {
             </article>
             <article className="dashboard-panel">
               <div className="panel-heading"><div><p className="eyebrow">RECENT WRITING</p><h2>Latest notes</h2></div><Link className="panel-link" href="/notes">All notes →</Link></div>
-              {recentNotes.length ? <div className="dashboard-list">{recentNotes.map((note) => <Link className="dashboard-note-item" href={`/boxes/${note.box}`} key={note.id}><strong>{note.title}</strong><small>{note.content ? note.content.slice(0, 92) : "No content yet."}</small></Link>)}</div> : <div className="dashboard-empty"><p>Your notes will appear here.</p><Link href="/boxes">Open a Box to write →</Link></div>}
+              {recentNotes.length ? <div className="dashboard-list">{recentNotes.map((note) => <Link className="dashboard-note-item" href={note.box ? `/boxes/${note.box}` : "/notes"} key={note.id}><strong>{note.title}</strong><small>{note.content ? note.content.slice(0, 92) : "No content yet."}</small></Link>)}</div> : <div className="dashboard-empty"><p>Your notes will appear here.</p><Link href="/notes">Create your first Note →</Link></div>}
             </article>
           </section>
 
