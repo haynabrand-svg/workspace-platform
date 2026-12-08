@@ -14,18 +14,14 @@ type BoxItem = {
   updated_at: string;
 };
 
-type NoteItem = {
-  id: number;
-  box: number;
-  title: string;
-  content: string;
-  created_at: string;
-  updated_at: string;
-};
+type NoteItem = { id: number; box: number; title: string; content: string; created_at: string; updated_at: string };
+type PageItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 
 export default function BoxDetail({ id }: { id: string }) {
   const [box, setBox] = useState<BoxItem | null>(null);
   const [notes, setNotes] = useState<NoteItem[]>([]);
+  const [pages, setPages] = useState<PageItem[]>([]);
+  const [pagesLoading, setPagesLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [notesLoading, setNotesLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -45,6 +41,24 @@ export default function BoxDetail({ id }: { id: string }) {
     } finally {
       setNotesLoading(false);
     }
+  }, [id]);
+
+  useEffect(() => {
+    let active = true;
+    async function fetchPages() {
+      try {
+        const response = await fetch(`/api/pages?box=${id}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load Pages.");
+        const data: PageItem[] = await response.json();
+        if (active) setPages(data);
+      } catch {
+        if (active) setError("We couldn't load the Pages in this Box. Please try again.");
+      } finally {
+        if (active) setPagesLoading(false);
+      }
+    }
+    void fetchPages();
+    return () => { active = false; };
   }, [id]);
 
   useEffect(() => {
@@ -162,6 +176,11 @@ export default function BoxDetail({ id }: { id: string }) {
               <Link className="box-detail-back" href="/boxes">All Boxes</Link>
             </div>
             <section className="box-content-panel">
+              <div className="boxes-section-title">
+                <div><p className="eyebrow">DOCUMENTS IN THIS BOX</p><h2>{pages.length} {pages.length === 1 ? "Page" : "Pages"}</h2></div>
+                <Link className="box-detail-back" href="/pages">Manage Pages →</Link>
+              </div>
+              {pagesLoading ? <p className="boxes-empty">Loading Pages...</p> : pages.length === 0 ? <div className="box-content-empty"><span className="empty-box-symbol">▤</span><h3>No Pages in this Box yet.</h3><p>Create a Page in the Pages library and select this Box to keep your long-form documents together.</p><Link className="box-detail-back" href="/pages">Create a Page →</Link></div> : <div className="notes-list">{pages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><h3>{page.title}</h3><p>{page.content ? page.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "No content yet."}</p><small>Updated {new Date(page.updated_at).toLocaleDateString()}</small></div><Link className="box-edit-button" href="/pages">Open in Pages →</Link></article>)}</div>}
               <div className="boxes-section-title">
                 <div>
                   <p className="eyebrow">INSIDE THIS BOX</p>
