@@ -10,6 +10,7 @@ type Box = { id: number; name: string };
 
 export default function ProjectsWorkspace() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
   const [boxes, setBoxes] = useState<Box[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -38,12 +39,19 @@ export default function ProjectsWorkspace() {
 
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
+  function resetProjectForm() { setEditingProjectId(null); setName(""); setDescription(""); setStatus("planning"); setPriority("medium"); setDueDate(""); setBox(""); }
+
+  function editProject(project: Project) {
+    setEditingProjectId(project.id); setName(project.name); setDescription(project.description); setStatus(project.status); setPriority(project.priority); setDueDate(project.due_date || ""); setBox(project.box ? String(project.box) : "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function createProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError("");
     try {
-      const response = await fetch("/api/projects", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name.trim(), description, status, priority, due_date: dueDate || null, box: box ? Number(box) : null }) });
+      const response = await fetch(editingProjectId ? `/api/projects/${editingProjectId}` : "/api/projects", { method: editingProjectId ? "PATCH" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: name.trim(), description, status, priority, due_date: dueDate || null, box: box ? Number(box) : null }) });
       if (!response.ok) throw new Error();
-      setName(""); setDescription(""); setStatus("planning"); setPriority("medium"); setDueDate(""); setBox("");
+      resetProjectForm();
       await load();
     } catch { setError("The project couldn't be created. Check the details and try again."); }
     finally { setSaving(false); }
@@ -67,6 +75,15 @@ export default function ProjectsWorkspace() {
     } catch { setError("The task status couldn't be updated."); }
   }
 
+  async function deleteTask(id: number) {
+    if (!window.confirm("Delete this task?")) return;
+    try {
+      const response = await fetch(`/api/projects/tasks/${id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      await load();
+    } catch { setError("The task couldn't be deleted."); }
+  }
+
   async function deleteProject(id: number) {
     if (!window.confirm("Delete this project and all its tasks?")) return;
     try {
@@ -82,7 +99,7 @@ export default function ProjectsWorkspace() {
       <p className="eyebrow">PLAN AND TRACK YOUR WORK</p>
       <div className="boxes-heading"><div><h1>Projects<span>.</span></h1><p className="boxes-intro">Turn goals into organized work, milestones and tasks.</p></div><span className="boxes-count">{projects.length} PROJECTS</span></div>
       <div className="box-content-panel"><form className="note-editor" onSubmit={createProject}>
-        <div className="note-editor-heading"><h3>Create a Project</h3></div>
+        <div className="note-editor-heading"><h3>{editingProjectId ? "Edit Project" : "Create a Project"}</h3>{editingProjectId && <button className="note-text-button" type="button" onClick={resetProjectForm}>Cancel</button>}</div>
         <label><span>Project name</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Launch Sourcea" maxLength={160} required /></label>
         <label><span>Description</span><textarea value={description} onChange={e=>setDescription(e.target.value)} placeholder="What are you working towards?" rows={3}/></label>
         <div className="projects-fields">
@@ -91,7 +108,7 @@ export default function ProjectsWorkspace() {
           <label><span>Due date</span><input type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)}/></label>
           <label><span>Connect to a Box</span><select value={box} onChange={e=>setBox(e.target.value)}><option value="">No Box</option>{boxes.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         </div>
-        <button className="note-save-button" disabled={saving || !name.trim()}>{saving ? "Saving..." : "Create Project"} <span>→</span></button>
+        <button className="note-save-button" disabled={saving || !name.trim()}>{saving ? "Saving..." : editingProjectId ? "Save changes" : "Create Project"} <span>→</span></button>
       </form></div>
       <div className="box-content-panel"><form className="note-editor" onSubmit={createTask}>
         <div className="note-editor-heading"><h3>Add a Task</h3></div>
@@ -107,9 +124,9 @@ export default function ProjectsWorkspace() {
       <section className="notes-list-section"><div className="boxes-section-title"><div><p className="eyebrow">YOUR WORK</p><h2>Project overview</h2></div></div>
         {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.map(project=><article className="note-card" key={project.id}>
           <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "No description yet."}</p>
-          <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tasks completed</span><div className="project-progress-track"><span style={{width:`${project.tasks.length ? (project.tasks.filter(t=>t.status==="done").length/project.tasks.length)*100 : 0}%`}}/></div></div>
-          {project.tasks.map(task=><div className="project-task" key={task.id}><label><input type="checkbox" checked={task.status==="done"} onChange={e=>void updateTask(task,e.target.checked?"done":"todo")}/><span>{task.title}</span></label><small>{task.priority}</small></div>)}
-          </div><div className="note-card-actions"><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Delete</button></div>
+          <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tasks completed</span><div className="project-progress-track"><span style={{width:`${(project.task_count ?? project.tasks.length) ? ((project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length)/(project.task_count ?? project.tasks.length))*100 : 0}%`}}/></div></div>
+          {project.tasks.map(task=><div className="project-task" key={task.id}><span>{task.title}</span><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select><small>{task.priority}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Delete ${task.title}`}>×</button></div>)}
+          </div><div className="note-card-actions"><button className="box-edit-button" type="button" onClick={()=>editProject(project)}>Edit</button><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Delete</button></div>
         </article>)}</div>}
       </section>
     </div>
