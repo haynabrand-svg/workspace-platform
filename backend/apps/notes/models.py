@@ -1,10 +1,18 @@
+from django.conf import settings
 from django.db import models
 
 from apps.boxes.models import Box
 
 
 class Note(models.Model):
-    box = models.ForeignKey(Box, on_delete=models.CASCADE, related_name="notes")
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="workspace_notes")
+    box = models.ForeignKey(
+        Box,
+        on_delete=models.SET_NULL,
+        related_name="notes",
+        null=True,
+        blank=True,
+    )
     title = models.CharField(max_length=160, default="Untitled note")
     content = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
