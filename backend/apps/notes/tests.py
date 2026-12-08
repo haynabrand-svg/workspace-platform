@@ -37,8 +37,8 @@ class NoteApiTests(APITestCase):
         self.assertFalse(Note.objects.exists())
 
     def test_list_notes_only_returns_notes_from_owned_boxes(self):
-        Note.objects.create(box=self.box, title="Revision")
-        Note.objects.create(box=self.other_box, title="Private journal")
+        Note.objects.create(owner=self.user, box=self.box, title="Revision")
+        Note.objects.create(owner=self.other_user, box=self.other_box, title="Private journal")
         response = self.client.get("/api/v1/notes/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual([item["title"] for item in response.data], ["Revision"])
@@ -51,7 +51,7 @@ class NoteApiTests(APITestCase):
         self.assertEqual([item["title"] for item in response.data], ["Revision"])
 
     def test_user_cannot_read_another_users_note(self):
-        note = Note.objects.create(box=self.other_box, title="Private")
+        note = Note.objects.create(owner=self.other_user, box=self.other_box, title="Private")
         response = self.client.get(f"/api/v1/notes/{note.id}/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
@@ -75,7 +75,35 @@ class NoteApiTests(APITestCase):
         response = unauthenticated_client.get("/api/v1/notes/")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_box_deletion_removes_its_notes(self):
-        Note.objects.create(box=self.box, title="Attached note")
+    def test_box_deletion_keeps_note_as_standalone(self):
+        note = Note.objects.create(owner=self.user, box=self.box, title="Attached note")
         self.box.delete()
-        self.assertFalse(Note.objects.exists())
+        note.refresh_from_db()
+        self.assertIsNone(note.box_id)
+        self.assertEqual(note.owner_id, self.user.id)
+
+    def test_create_standalone_note(self):
+        response = self.client.post(
+            "/api/v1/notes/",
+            {"title": "Quick thought", "content": "Remember this"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertIsNone(response.data["box"])
+        note = Note.objects.get(pk=response.data["id"])
+        self.assertEqual(note.owner_id, self.user.id)
+
+    def test_cannot_attach_note_to_another_users_box(self):
+        response = self.client.post(
+            "/api/v1/notes/",
+            {"box": self.other_box.id, "title": "No access"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_standalone_notes_are_included_in_owner_library(self):
+        Note.objects.create(owner=self.user, title="Standalone")
+        Note.objects.create(owner=self.other_user, title="Other standalone")
+        response = self.client.get("/api/v1/notes/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual([item["title"] for item in response.data], ["Standalone"])
