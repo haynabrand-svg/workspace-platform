@@ -67,7 +67,7 @@ export default async function HomePage() {
           <section className="stats-grid" aria-label="Workspace summary">
             <article className="stat-card"><span className="stat-label">YOUR BOXES</span><strong>{data.boxes.length}</strong><Link href="/boxes">View all spaces →</Link></article>
             <article className="stat-card"><span className="stat-label">NOTES</span><strong>{data.notes.length}</strong><Link href="/notes">Browse your notes →</Link></article>
-            <article className="stat-card"><span className="stat-label">MEETING ROOMS</span><strong>—</strong><Link href="/meetings">Explore meetings →</Link></article>
+            <article className="stat-card"><span className="stat-label">PAGES</span><strong>—</strong><Link href="/pages">Open your Pages →</Link></article>
           </section>
 
           <section className="dashboard-columns">
@@ -82,11 +82,11 @@ export default async function HomePage() {
           </section>
 
           <section className="overview-section" aria-labelledby="modules-heading">
-            <div className="section-heading"><div><p className="eyebrow">THE WORKSPACE</p><h2>More tools for your work</h2></div><span className="section-note">Available and upcoming modules</span></div>
+            <div className="section-heading"><div><p className="eyebrow">YOUR TOOLS</p><h2>Open a workspace module</h2></div><span className="section-note">Module pages are available; feature verification is ongoing.</span></div>
             <div className="module-grid">
-              <article className="module-card"><div className="module-card-top"><span className="module-number">03</span><span className="module-status">IN DEVELOPMENT</span></div><h3 id="files">Files</h3><p className="module-description">Keep documents and resources organized in one place.</p><p className="module-detail">Uploads, folders and previews are being developed.</p></article>
-              <article className="module-card"><div className="module-card-top"><span className="module-number">04</span><span className="module-status">PLANNED</span></div><h3 id="projects">Projects</h3><p className="module-description">Turn your plans into manageable tasks and milestones.</p><p className="module-detail">Projects, tasks, priorities and due dates will follow.</p></article>
-              <article className="module-card"><div className="module-card-top"><span className="module-number">05</span><span className="module-status">FOUNDATION ADDED</span></div><h3>Meeting Rooms</h3><p className="module-description">Meet and collaborate directly from your workspace.</p><p className="module-detail"><Link className="module-open-link" href="/meetings">View the development plan →</Link></p></article>
+              <Link className="module-card" href="/files"><div className="module-card-top"><span className="module-number">03</span><span className="module-status">OPEN MODULE</span></div><h3>Files</h3><p className="module-description">Upload, preview, download and organize resources in folders.</p><p className="module-detail">Open Files →</p></Link>
+              <Link className="module-card" href="/projects"><div className="module-card-top"><span className="module-number">04</span><span className="module-status">OPEN MODULE</span></div><h3>Projects</h3><p className="module-description">Organize projects, tasks, priorities and due dates.</p><p className="module-detail">Open Projects →</p></Link>
+              <Link className="module-card" href="/meetings"><div className="module-card-top"><span className="module-number">05</span><span className="module-status">OPEN MODULE</span></div><h3>Meeting Rooms</h3><p className="module-description">Create rooms and invite Workspace members to join.</p><p className="module-detail">Open Meeting Rooms →</p></Link>
             </div>
           </section>
 
