@@ -6,10 +6,11 @@ import { backendFetch } from "@/lib/backend";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
 type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
+type PageItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 
 async function getWorkspaceData() {
   try {
-    const [boxResponse, noteResponse] = await Promise.all([
+    const [boxResponse, noteResponse, pageResponse] = await Promise.all([
       backendFetch("/api/v1/boxes/"),
       backendFetch("/api/v1/notes/"),
     ]);
@@ -26,7 +27,7 @@ export default async function HomePage() {
   if (!cookieStore.get("workspace_access") && !cookieStore.get("workspace_refresh")) redirect("/login");
   const data = await getWorkspaceData();
   const recentNotes = data.notes.slice(0, 4);
-  const recentBoxes = data.boxes.slice(0, 3);
+  const recentBoxes = data.boxes.slice(0, 3);\n  const recentPages = data.pages.slice(0, 4);
 
   return (
     <div className="workspace-app">
@@ -67,7 +68,7 @@ export default async function HomePage() {
           <section className="stats-grid" aria-label="Workspace summary">
             <article className="stat-card"><span className="stat-label">YOUR BOXES</span><strong>{data.boxes.length}</strong><Link href="/boxes">View all spaces →</Link></article>
             <article className="stat-card"><span className="stat-label">NOTES</span><strong>{data.notes.length}</strong><Link href="/notes">Browse your notes →</Link></article>
-            <article className="stat-card"><span className="stat-label">PAGES</span><strong>—</strong><Link href="/pages">Open your Pages →</Link></article>
+            <article className="stat-card"><span className="stat-label">PAGES</span><strong>{data.pages.length}</strong><Link href="/pages">Browse your Pages →</Link></article>
           </section>
 
           <section className="dashboard-columns">
