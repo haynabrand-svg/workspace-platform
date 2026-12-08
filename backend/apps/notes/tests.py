@@ -44,8 +44,8 @@ class NoteApiTests(APITestCase):
         self.assertEqual([item["title"] for item in response.data], ["Revision"])
 
     def test_list_notes_can_be_filtered_by_owned_box(self):
-        Note.objects.create(box=self.box, title="Revision")
-        Note.objects.create(box=self.other_box, title="Private journal")
+        Note.objects.create(owner=self.user, box=self.box, title="Revision")
+        Note.objects.create(owner=self.other_user, box=self.other_box, title="Private journal")
         response = self.client.get(f"/api/v1/notes/?box={self.box.id}")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual([item["title"] for item in response.data], ["Revision"])
@@ -56,7 +56,7 @@ class NoteApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_user_cannot_update_another_users_note(self):
-        note = Note.objects.create(box=self.other_box, title="Private")
+        note = Note.objects.create(owner=self.other_user, box=self.other_box, title="Private")
         response = self.client.patch(
             f"/api/v1/notes/{note.id}/", {"title": "Stolen"}, format="json"
         )
