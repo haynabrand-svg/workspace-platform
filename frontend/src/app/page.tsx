@@ -13,21 +13,22 @@ async function getWorkspaceData() {
     const [boxResponse, noteResponse, pageResponse] = await Promise.all([
       backendFetch("/api/v1/boxes/"),
       backendFetch("/api/v1/notes/"),
+      backendFetch("/api/v1/pages/"),
     ]);
-    if (!boxResponse.ok || !noteResponse.ok) throw new Error("Workspace data unavailable");
-    const [boxes, notes] = await Promise.all([boxResponse.json(), noteResponse.json()]);
-    return { boxes: boxes as BoxItem[], notes: notes as NoteItem[], connected: true };
+    if (!boxResponse.ok || !noteResponse.ok || !pageResponse.ok) throw new Error("Workspace data unavailable");
+    const [boxes, notes, pages] = await Promise.all([boxResponse.json(), noteResponse.json(), pageResponse.json()]);
+    return { boxes: boxes as BoxItem[], notes: notes as NoteItem[], pages: pages as PageItem[], connected: true };
   } catch {
-    return { boxes: [] as BoxItem[], notes: [] as NoteItem[], connected: false };
+    return { boxes: [] as BoxItem[], notes: [] as NoteItem[], pages: [] as PageItem[], connected: false };
   }
 }
-
 export default async function HomePage() {
   const cookieStore = await cookies();
   if (!cookieStore.get("workspace_access") && !cookieStore.get("workspace_refresh")) redirect("/login");
   const data = await getWorkspaceData();
   const recentNotes = data.notes.slice(0, 4);
-  const recentBoxes = data.boxes.slice(0, 3);\n  const recentPages = data.pages.slice(0, 4);
+  const recentBoxes = data.boxes.slice(0, 3);
+  const recentPages = data.pages.slice(0, 4);
 
   return (
     <div className="workspace-app">
