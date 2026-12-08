@@ -83,6 +83,13 @@ export default function PagesWorkspace() {
 
   const plainText = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
+  const visiblePages = pages.filter((page) => {
+    const matchesBox = filter === "all" || (filter === "standalone" ? page.box === null : String(page.box) === filter);
+    const term = search.trim().toLowerCase();
+    const matchesSearch = !term || page.title.toLowerCase().includes(term) || plainText(page.content).toLowerCase().includes(term);
+    return matchesBox && matchesSearch;
+  });
+
   return (
     <main className="boxes-page">
       <header className="boxes-topbar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
@@ -99,9 +106,13 @@ export default function PagesWorkspace() {
           </form>
         </section>
         {error && <p className="boxes-error" role="alert">{error}</p>}
+        <section className="library-toolbar" aria-label="Filter Pages">
+          <label className="library-search"><span>Search Pages</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search titles or content..." /></label>
+          <label className="library-filter"><span>Box</span><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All Pages</option><option value="standalone">Standalone Pages</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
+        </section>
         <section className="notes-list-section pages-list-section">
-          <div className="boxes-section-title"><div><p className="eyebrow">YOUR DOCUMENTS</p><h2>{pages.length} {pages.length === 1 ? "Page" : "Pages"}</h2></div></div>
-          {loading ? <p className="boxes-empty">Loading your Pages...</p> : pages.length === 0 ? <div className="boxes-empty"><span className="empty-box-symbol">▤</span><h3>Your first Page starts here.</h3><p>Create a document above. You can keep it standalone or connect it to one of your Boxes.</p></div> : <div className="notes-list">{pages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><div className="library-note-meta"><span>{page.box ? boxes.find((item) => item.id === page.box)?.name ?? "Box" : "Standalone"}</span><small>Updated {new Date(page.updated_at).toLocaleDateString()}</small></div><h3>{page.title}</h3><p>{plainText(page.content) || "No content yet."}</p></div><div className="note-card-actions"><button className="box-edit-button" type="button" onClick={() => editPage(page)}>Edit</button><button className="box-delete-button" type="button" onClick={() => void remove(page.id)}>Delete</button></div></article>)}</div>}
+          <div className="boxes-section-title"><div><p className="eyebrow">YOUR DOCUMENTS</p><h2>{visiblePages.length} {visiblePages.length === 1 ? "Page" : "Pages"}</h2></div></div>
+          {loading ? <p className="boxes-empty">Loading your Pages...</p> : pages.length === 0 ? <div className="boxes-empty"><span className="empty-box-symbol">▤</span><h3>Your first Page starts here.</h3><p>Create a document above. You can keep it standalone or connect it to one of your Boxes.</p></div> : visiblePages.length === 0 ? <div className="boxes-empty"><h3>No Pages match this view.</h3><p>Try another search or filter.</p></div> : <div className="notes-list">{visiblePages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><div className="library-note-meta"><span>{page.box ? boxes.find((item) => item.id === page.box)?.name ?? "Box" : "Standalone"}</span><small>Updated {new Date(page.updated_at).toLocaleDateString()}</small></div><h3>{page.title}</h3><p>{plainText(page.content) || "No content yet."}</p></div><div className="note-card-actions">{page.box && <Link className="box-open-button" href={`/boxes/${page.box}`}>Open Box</Link>}<button className="box-edit-button" type="button" onClick={() => editPage(page)}>Edit</button><button className="box-delete-button" type="button" onClick={() => void remove(page.id)}>Delete</button></div></article>)}</div>}
         </section>
       </div>
     </main>
