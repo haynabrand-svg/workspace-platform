@@ -22,6 +22,7 @@ export default function BoxDetail({ id }: { id: string }) {
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [pages, setPages] = useState<PageItem[]>([]);
   const [pagesLoading, setPagesLoading] = useState(true);
+  const [pagesError, setPagesError] = useState("");
   const [loading, setLoading] = useState(true);
   const [notesLoading, setNotesLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -52,7 +53,7 @@ export default function BoxDetail({ id }: { id: string }) {
         const data: PageItem[] = await response.json();
         if (active) setPages(data);
       } catch {
-        if (active) setError("We couldn't load the Pages in this Box. Please try again.");
+        if (active) setPagesError("We couldn't load the Pages in this Box. Please try again.");
       } finally {
         if (active) setPagesLoading(false);
       }
@@ -180,7 +181,7 @@ export default function BoxDetail({ id }: { id: string }) {
                 <div><p className="eyebrow">DOCUMENTS IN THIS BOX</p><h2>{pages.length} {pages.length === 1 ? "Page" : "Pages"}</h2></div>
                 <Link className="box-detail-back" href="/pages">Manage Pages →</Link>
               </div>
-              {pagesLoading ? <p className="boxes-empty">Loading Pages...</p> : pages.length === 0 ? <div className="box-content-empty"><span className="empty-box-symbol">▤</span><h3>No Pages in this Box yet.</h3><p>Create a Page in the Pages library and select this Box to keep your long-form documents together.</p><Link className="box-detail-back" href="/pages">Create a Page →</Link></div> : <div className="notes-list">{pages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><h3>{page.title}</h3><p>{page.content ? page.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "No content yet."}</p><small>Updated {new Date(page.updated_at).toLocaleDateString()}</small></div><Link className="box-edit-button" href="/pages">Open in Pages →</Link></article>)}</div>}
+              {pagesError ? <p className="boxes-error" role="alert">{pagesError}</p> : pagesLoading ? <p className="boxes-empty">Loading Pages...</p> : pages.length === 0 ? <div className="box-content-empty"><span className="empty-box-symbol">▤</span><h3>No Pages in this Box yet.</h3><p>Create a Page in the Pages library and select this Box to keep your long-form documents together.</p><Link className="box-detail-back" href="/pages">Create a Page →</Link></div> : <div className="notes-list">{pages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><h3>{page.title}</h3><p>{page.content ? page.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "No content yet."}</p><small>Updated {new Date(page.updated_at).toLocaleDateString()}</small></div><Link className="box-edit-button" href="/pages">Open in Pages →</Link></article>)}</div>}
               <div className="boxes-section-title">
                 <div>
                   <p className="eyebrow">INSIDE THIS BOX</p>
