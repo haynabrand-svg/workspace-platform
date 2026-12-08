@@ -39,7 +39,7 @@ export default function FilesWorkspace() {
     }
   }, [currentFolder]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
   const breadcrumbs = useMemo(() => {
     const path: Folder[] = [];
