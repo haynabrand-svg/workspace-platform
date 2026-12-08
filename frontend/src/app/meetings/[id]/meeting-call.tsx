@@ -93,7 +93,11 @@ export default function MeetingCall({ id }: { id: string }) {
               token={details.participant_token}
               connect={true}
               video={true}
-              audio={true}
+              audio={{
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+              }}
               onError={(reason) => setError(reason.message || "The connection to the meeting was interrupted.")}
             >
               <VideoConference />
