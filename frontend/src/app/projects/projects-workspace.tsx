@@ -53,7 +53,7 @@ export default function ProjectsWorkspace() {
       if (!response.ok) throw new Error();
       resetProjectForm();
       await load();
-    } catch { setError("The project couldn't be created. Check the details and try again."); }
+    } catch { setError("The project couldn't be saved. Check the details and try again."); }
     finally { setSaving(false); }
   }
 
