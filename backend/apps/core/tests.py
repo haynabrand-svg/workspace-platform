@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 
 from apps.boxes.models import Box
 from apps.notes.models import Note
@@ -59,8 +59,8 @@ class OverviewEndpointTests(APITestCase):
         self.assertEqual(response.json()["pages"], [])
 
     def test_overview_requires_authentication(self):
-        self.client.force_authenticate(user=None)
+        unauthenticated_client = APIClient()
 
-        response = self.client.get("/api/v1/overview/")
+        response = unauthenticated_client.get("/api/v1/overview/")
 
         self.assertEqual(response.status_code, 401)
