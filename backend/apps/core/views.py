@@ -1,4 +1,5 @@
 from django.db.models.functions import Substr
+from django.http import JsonResponse
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -6,6 +7,10 @@ from rest_framework.views import APIView
 from apps.boxes.models import Box
 from apps.notes.models import Note
 from apps.pages.models import Page
+
+
+def health_check(request):
+    return JsonResponse({"status": "ok", "service": "workspace-platform-api"})
 
 
 class OverviewView(APIView):
