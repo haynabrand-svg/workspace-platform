@@ -1,6 +1,7 @@
 import uuid
 from datetime import timedelta
 from unittest.mock import patch
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.utils import timezone
