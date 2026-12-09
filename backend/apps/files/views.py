@@ -24,7 +24,11 @@ class FileAssetViewSet(ModelViewSet):
     http_method_names = ["get", "post", "delete", "head", "options"]
 
     def get_queryset(self):
-        queryset = FileAsset.objects.filter(owner=self.request.user).select_related("folder", "box", "project")
+        # File bytes live in PostgreSQL. Exclude this large column from library
+        # listings and fetch it lazily only when previewing or downloading.
+        queryset = FileAsset.objects.filter(owner=self.request.user).select_related(
+            "folder", "box", "project"
+        ).defer("data")
         folder_id = self.request.query_params.get("folder")
         if folder_id == "root":
             queryset = queryset.filter(folder__isnull=True)
