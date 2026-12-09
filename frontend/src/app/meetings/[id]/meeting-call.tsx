@@ -29,9 +29,11 @@ export default function MeetingCall({ id }: { id: string }) {
     let active = true;
     async function connect() {
       try {
+        const invitationToken = new URLSearchParams(window.location.hash.slice(1)).get("invite") || "";
         const response = await fetch(`/api/meetings/${encodeURIComponent(id)}/token`, {
           method: "POST",
           headers: { "content-type": "application/json" },
+          body: JSON.stringify(invitationToken ? { invitation_token: invitationToken } : {}),
         });
         const data = await response.json();
         if (!response.ok) {
@@ -40,7 +42,10 @@ export default function MeetingCall({ id }: { id: string }) {
         if (!data.server_url || !data.participant_token || !data.room_title) {
           throw new Error("The meeting service returned incomplete connection details. Please try again.");
         }
-        if (active) setDetails(data);
+        if (active) {
+          setDetails(data);
+          if (invitationToken) window.history.replaceState(null, "", window.location.pathname);
+        }
       } catch (reason) {
         if (active) {
           setError(reason instanceof Error ? reason.message : "We couldn't connect to this meeting.");
