@@ -7,19 +7,16 @@ import { backendFetch } from "@/lib/backend";
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
 type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 type PageItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
+type OverviewData = { counts: { boxes: number; notes: number; pages: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; connected: boolean };
 
-async function getWorkspaceData() {
+async function getWorkspaceData(): Promise<OverviewData> {
   try {
-    const [boxResponse, noteResponse, pageResponse] = await Promise.all([
-      backendFetch("/api/v1/boxes/"),
-      backendFetch("/api/v1/notes/"),
-      backendFetch("/api/v1/pages/"),
-    ]);
-    if (!boxResponse.ok || !noteResponse.ok || !pageResponse.ok) throw new Error("Workspace data unavailable");
-    const [boxes, notes, pages] = await Promise.all([boxResponse.json(), noteResponse.json(), pageResponse.json()]);
-    return { boxes: boxes as BoxItem[], notes: notes as NoteItem[], pages: pages as PageItem[], connected: true };
+    const response = await backendFetch("/api/v1/overview/");
+    if (!response.ok) throw new Error("Workspace data unavailable");
+    const overview = await response.json();
+    return { ...overview, connected: true } as OverviewData;
   } catch {
-    return { boxes: [] as BoxItem[], notes: [] as NoteItem[], pages: [] as PageItem[], connected: false };
+    return { counts: { boxes: 0, notes: 0, pages: 0 }, boxes: [], notes: [], pages: [], connected: false };
   }
 }
 export default async function HomePage() {
@@ -67,9 +64,9 @@ export default async function HomePage() {
           </section>
 
           <section className="stats-grid" aria-label="Workspace summary">
-            <article className="stat-card"><span className="stat-label">YOUR BOXES</span><strong>{data.boxes.length}</strong><Link href="/boxes">View all spaces →</Link></article>
-            <article className="stat-card"><span className="stat-label">NOTES</span><strong>{data.notes.length}</strong><Link href="/notes">Browse your notes →</Link></article>
-            <article className="stat-card"><span className="stat-label">PAGES</span><strong>{data.pages.length}</strong><Link href="/pages">Browse your Pages →</Link></article>
+            <article className="stat-card"><span className="stat-label">YOUR BOXES</span><strong>{data.counts.boxes}</strong><Link href="/boxes">View all spaces →</Link></article>
+            <article className="stat-card"><span className="stat-label">NOTES</span><strong>{data.counts.notes}</strong><Link href="/notes">Browse your notes →</Link></article>
+            <article className="stat-card"><span className="stat-label">PAGES</span><strong>{data.counts.pages}</strong><Link href="/pages">Browse your Pages →</Link></article>
           </section>
 
           <section className="dashboard-columns">
