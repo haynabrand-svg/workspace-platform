@@ -1,5 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APITestCase
 from .models import FileAsset, FileFolder
 
@@ -39,6 +41,21 @@ class FilesAPITests(APITestCase):
         response = self.client.get("/api/v1/files/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 0)
+
+    def test_file_listing_does_not_select_binary_content(self):
+        FileAsset.objects.create(
+            owner=self.user, original_name="large.pdf", content_type="application/pdf",
+            size=1024, data=b"x" * 1024,
+        )
+        with CaptureQueriesContext(connection) as captured:
+            response = self.client.get("/api/v1/files/")
+        self.assertEqual(response.status_code, 200)
+        asset_queries = [
+            query["sql"].lower() for query in captured
+            if "fileasset" in query["sql"].lower() and query["sql"].lstrip().lower().startswith("select")
+        ]
+        self.assertTrue(asset_queries)
+        self.assertTrue(all('"data"' not in query and ', data' not in query for query in asset_queries))
 
     def test_html_download_preserves_filename_and_attachment_header(self):
         asset = FileAsset.objects.create(
