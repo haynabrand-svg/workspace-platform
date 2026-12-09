@@ -1,5 +1,6 @@
 from django.db.models.functions import Substr
 from django.http import JsonResponse
+from django.views.decorators.http import require_GET
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,6 +10,7 @@ from apps.notes.models import Note
 from apps.pages.models import Page
 
 
+@require_GET
 def health_check(request):
     return JsonResponse({"status": "ok", "service": "workspace-platform-api"})
 
