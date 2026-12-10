@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";\nimport { useSyncedPreference } from "@/lib/use-synced-preference";
+import { useEffect, useSyncExternalStore } from "react";
+import { useSyncedPreference } from "@/lib/use-synced-preference";
 
 const STORAGE_KEY = "workspace-focus-mode";
 const CHANGE_EVENT = "workspace-focus-mode-change";
@@ -15,7 +16,14 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot() {
-  return window.localStorage.getItem(STORAGE_KEY) === "true";
+  const raw = window.localStorage.getItem(STORAGE_KEY);
+  if (!raw) return false;
+  try {
+    const value = JSON.parse(raw) as { enabled?: boolean; value?: boolean };
+    return value.enabled ?? value.value ?? false;
+  } catch {
+    return raw === "true";
+  }
 }
 
 function getServerSnapshot() {
@@ -23,15 +31,15 @@ function getServerSnapshot() {
 }
 
 export default function FocusMode() {
-  const enabled = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);\n  const { savePreference } = useSyncedPreference(STORAGE_KEY, CHANGE_EVENT);
+  const enabled = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const { savePreference } = useSyncedPreference(STORAGE_KEY, CHANGE_EVENT);
 
   useEffect(() => {
     document.documentElement.classList.toggle("focus-mode", enabled);
   }, [enabled]);
 
   function toggleFocusMode() {
-    window.localStorage.setItem(STORAGE_KEY, String(!enabled));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    savePreference({ enabled: !enabled });
   }
 
   return (
