@@ -97,6 +97,10 @@ export default function MeetingCall({ id }: { id: string }) {
               serverUrl={details.server_url}
               token={details.participant_token}
               connect={true}
+              options={{
+                adaptiveStream: true,
+                dynacast: true,
+              }}
               video={true}
               audio={{
                 echoCancellation: true,
