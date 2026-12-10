@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
+import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 
 type Task = { id: number; title: string; status: "todo" | "in_progress" | "done"; priority: string; due_date: string | null; parent: number | null };
 type Project = { id: number; name: string; description: string; status: string; priority: string; due_date: string | null; box: number | null; tasks: Task[]; task_count: number; completed_task_count: number };
@@ -110,10 +111,11 @@ export default function ProjectsWorkspace() {
 
   return <main className="boxes-page">
     <header className="boxes-topbar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
-    <div className="boxes-content">
+    <div className="boxes-content" id="projects-layout-container">
+      <WorkspaceLayoutCustomizer storageKey="workspace-projects-layout" pageLabel="PROJECTS PAGE" containerId="projects-layout-container" sections={[{ id: "project-form", label: "Project editor" }, { id: "task-form", label: "Quick task form" }, { id: "project-overview", label: "Project overview" }]} />
       <p className="eyebrow">PLAN AND TRACK YOUR WORK</p>
       <div className="boxes-heading"><div><h1>Projects<span>.</span></h1><p className="boxes-intro">Turn goals into organized work, milestones and tasks.</p></div><span className="boxes-count">{projects.length} PROJECTS</span></div>
-      <div className="box-content-panel"><form className="note-editor" onSubmit={createProject}>
+      <div className="box-content-panel" data-workspace-layout-section="project-form"><form className="note-editor" onSubmit={createProject}>
         <div className="note-editor-heading"><h3>{editingProjectId ? "Edit Project" : "Create a Project"}</h3>{editingProjectId && <button className="note-text-button" type="button" onClick={resetProjectForm}>Cancel</button>}</div>
         <label><span>Project name</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Launch Sourcea" maxLength={160} required /></label>
         <label><span>Description</span><textarea value={description} onChange={e=>setDescription(e.target.value)} placeholder="What are you working towards?" rows={3}/></label>
@@ -125,7 +127,7 @@ export default function ProjectsWorkspace() {
         </div>
         <button className="note-save-button" disabled={saving || !name.trim()}>{saving ? "Saving..." : editingProjectId ? "Save changes" : "Create Project"} <span>→</span></button>
       </form></div>
-      <div className="box-content-panel"><form className="note-editor" onSubmit={createTask}>
+      <div className="box-content-panel" data-workspace-layout-section="task-form"><form className="note-editor" onSubmit={createTask}>
         <div className="note-editor-heading"><h3>Add a Task</h3></div>
         <label><span>Task</span><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="What needs to get done?" required/></label>
         <div className="projects-fields">
@@ -136,7 +138,7 @@ export default function ProjectsWorkspace() {
         <button className="note-save-button" disabled={saving || !taskTitle.trim() || !taskProject}>Add Task <span>→</span></button>
       </form></div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
-      <section className="notes-list-section"><div className="boxes-section-title"><div><p className="eyebrow">YOUR WORK</p><h2>Project overview</h2></div></div>
+      <section className="notes-list-section" data-workspace-layout-section="project-overview"><div className="boxes-section-title"><div><p className="eyebrow">YOUR WORK</p><h2>Project overview</h2></div></div>
         {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article className="note-card" id={`project-${project.id}`} key={project.id}>
           <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "No description yet."}</p>
           <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tasks completed</span><div className="project-progress-track"><span style={{width:`${(project.task_count ?? project.tasks.length) ? ((project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length)/(project.task_count ?? project.tasks.length))*100 : 0}%`}}/></div></div>
