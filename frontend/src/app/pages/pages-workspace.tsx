@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
 import RichTextEditor from "../boxes/[id]/rich-text-editor";
+import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 
 type PageItem = { id: number; box: number | null; title: string; content: string; created_at: string; updated_at: string };
 type BoxItem = { id: number; name: string };
@@ -99,10 +100,11 @@ export default function PagesWorkspace() {
   return (
     <main className="boxes-page">
       <header className="boxes-topbar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
-      <div className="boxes-content">
+      <div className="boxes-content" id="pages-layout-container">
+        <WorkspaceLayoutCustomizer storageKey="workspace-pages-layout" pageLabel="PAGES PAGE" containerId="pages-layout-container" sections={[{ id: "page-editor", label: "Page editor" }, { id: "page-filters", label: "Search and filters" }, { id: "pages-library", label: "Pages library" }]} />
         <p className="eyebrow">YOUR DOCUMENT LIBRARY</p>
         <div className="boxes-heading"><div><h1>Pages<span>.</span></h1><p className="boxes-intro">Long-form documents for writing, planning and developing ideas.</p></div><span className="boxes-count">{pages.length} {pages.length === 1 ? "PAGE" : "PAGES"}</span></div>
-        <section className="box-content-panel pages-editor-panel">
+        <section className="box-content-panel pages-editor-panel" data-workspace-layout-section="page-editor">
           <form className="note-editor" onSubmit={save}>
             <div className="note-editor-heading"><h3>{editing ? "Edit Page" : "Create a Page"}</h3>{editing && <button className="note-text-button" type="button" onClick={reset}>Cancel</button>}</div>
             <label><span>Document title</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Give your Page a title" maxLength={200} required /></label>
@@ -112,11 +114,11 @@ export default function PagesWorkspace() {
           </form>
         </section>
         {error && <p className="boxes-error" role="alert">{error}</p>}
-        <section className="library-toolbar" aria-label="Filter Pages">
+        <section className="library-toolbar" aria-label="Filter Pages" data-workspace-layout-section="page-filters">
           <label className="library-search"><span>Search Pages</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search titles or content..." /></label>
           <label className="library-filter"><span>Box</span><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All Pages</option><option value="standalone">Standalone Pages</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
         </section>
-        <section className="notes-list-section pages-list-section">
+        <section className="notes-list-section pages-list-section" data-workspace-layout-section="pages-library">
           <div className="boxes-section-title"><div><p className="eyebrow">YOUR DOCUMENTS</p><h2>{visiblePages.length} {visiblePages.length === 1 ? "Page" : "Pages"}</h2></div></div>
           {loading ? <p className="boxes-empty">Loading your Pages...</p> : pages.length === 0 ? <div className="boxes-empty"><span className="empty-box-symbol">▤</span><h3>Your first Page starts here.</h3><p>Create a document above. You can keep it standalone or connect it to one of your Boxes.</p></div> : visiblePages.length === 0 ? <div className="boxes-empty"><h3>No Pages match this view.</h3><p>Try another search or filter.</p></div> : <div className="notes-list">{visiblePages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><div className="library-note-meta"><span>{page.box ? boxes.find((item) => item.id === page.box)?.name ?? "Box" : "Standalone"}</span><small>Updated {new Date(page.updated_at).toLocaleDateString()}</small></div><h3>{page.title}</h3><p>{plainText(page.content) || "No content yet."}</p></div><div className="note-card-actions">{page.box && <Link className="box-open-button" href={`/boxes/${page.box}`}>Open Box</Link>}<button className="box-edit-button" type="button" onClick={() => editPage(page)}>Edit</button><button className="box-delete-button" type="button" onClick={() => void remove(page.id)}>Delete</button></div></article>)}</div>}
         </section>
