@@ -30,10 +30,16 @@ class FileAssetViewSet(ModelViewSet):
             "folder", "box", "project"
         ).defer("data")
         folder_id = self.request.query_params.get("folder")
+        project_id = self.request.query_params.get("project")
+        box_id = self.request.query_params.get("box")
         if folder_id == "root":
             queryset = queryset.filter(folder__isnull=True)
         elif folder_id:
             queryset = queryset.filter(folder_id=folder_id)
+        if project_id:
+            queryset = queryset.filter(project_id=project_id)
+        if box_id:
+            queryset = queryset.filter(box_id=box_id)
         return queryset
 
     def _file_response(self, asset, attachment):
