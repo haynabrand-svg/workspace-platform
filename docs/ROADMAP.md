@@ -8,7 +8,7 @@ Deliver a small, coherent and reliable product before expanding its scope. Each 
 
 This is the working sequence for improving the existing prototype. It complements the broader release phases below; it does not replace their security and MVP requirements.
 
-1. [x] **Overview as a control center** — show useful counts, recent content, activity and clear entry points. Dashboard widgets (welcome, each summary metric, recent Boxes, Notes, Pages, activity, and each module shortcut) can be independently shown, hidden and reordered; preferences persist locally. Older saved grouped-layout choices are migrated to the corresponding new widgets.
+1. [x] **Overview as a control center** — show useful counts, recent content, activity and clear entry points. Dashboard widgets (welcome, each summary metric, recent Boxes, Notes, Pages, activity, and each module shortcut) can be independently shown, hidden and reordered; preferences persist locally and sync to the signed-in account across devices. Older saved grouped-layout choices are migrated to the corresponding new widgets.
 2. [ ] **Cross-module connections** — make relationships between Boxes, Projects, Pages, Notes and Files visible and navigable in both directions. Reuse existing relationships where possible; add new relationships only when a real workflow requires them.
 
    - [x] Attach Files to a Box and/or Project during upload.
@@ -20,7 +20,7 @@ This is the working sequence for improving the existing prototype. It complement
 4. [x] **Quick Capture** — global floating action available on authenticated pages; create Notes (optionally linked to a Box) or Tasks (linked to a Project, with priority and due date).
 5. [x] **Activity Timeline (first version)** — record create, update and delete events for Boxes, Projects, Tasks, Notes, Pages, Files and folders; show the latest 12 owner-scoped events on Overview with contextual links. History starts when this feature is deployed; older actions are not reconstructed.
 6. [x] **Focus Mode (first version)** — provide a persistent, accessible toggle across authenticated pages that hides the sidebar and expands the current work area. The preference is stored locally in the browser.
-7. [x] **Personalization (appearance, first version)** — let users customize each authenticated page independently with color presets, custom background/accent colors and an optional HTTPS background image. Preferences persist locally per page and can be reset. Overview widgets and module-page sections can be independently shown/hidden and reordered with local device preferences; account-synced preferences remain future work.
+7. [x] **Personalization (appearance, first version)** — let users customize each authenticated page independently with color presets, custom background/accent colors and an optional HTTPS background image. Preferences persist locally per page and can be reset. Overview widgets and module-page sections can be independently shown/hidden and reordered with account-synced preferences. Pointer-based drag controls support touch, pen and mouse, with keyboard and arrow alternatives.
 8. [ ] **Intelligent drag-and-drop** — make moving or linking resources between modules clear, preserve relationships, and confirm destructive actions.
 
 ### Collaboration follow-through (currently parked)
