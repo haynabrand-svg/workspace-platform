@@ -195,7 +195,7 @@ export default function FilesWorkspace() {
                 <h3>▤ {asset.original_name}</h3>
                 {(asset.box || asset.project) && <div className="library-note-meta">
                   {asset.box && <Link href={`/boxes/${asset.box}`}>Box: {boxName ?? "Open Box"}</Link>}
-                  {asset.project && <Link href="/projects">Project: {projectName ?? "View Project"}</Link>}
+                  {asset.project && <Link href={`/projects?project=${asset.project}`}>Project: {projectName ?? "View Project"}</Link>}
                 </div>}
               </div>
               <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Open</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Download</a><button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Delete</button></div>
