@@ -26,7 +26,7 @@ export function useSyncedPreference(storageKey: string, changeEvent: string) {
             await fetch(endpoint, {
               method: "PUT",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ value: JSON.parse(local) }),
+              body: JSON.stringify({ value: (() => { const parsed = JSON.parse(local); return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : { value: parsed }; })() }),
             });
           }
         }
