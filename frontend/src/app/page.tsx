@@ -63,50 +63,44 @@ export default async function HomePage() {
 
         <div className="dashboard-content">
           <OverviewCustomizer panels={[
-            { id: "welcome", label: "Welcome", content: <><section className="welcome-section">
-            <div><p className="eyebrow">YOUR WORKSPACE</p><h1>A little more room<br /><span>for what matters.</span></h1><p className="welcome-copy">A home for your ideas, resources and projects. Start with one space, then shape it around the way you work.</p></div>
-            <div className="welcome-aside"><span className="welcome-mark">w.</span><span className="welcome-aside-caption">YOUR SPACE<br />YOUR PACE</span></div>
-          </section></> },
-            { id: "stats", label: "Workspace summary", content: <><section className="stats-grid" aria-label="Workspace summary">
-            <article className="stat-card"><span className="stat-label">YOUR BOXES</span><strong>{data.counts.boxes}</strong><Link href="/boxes">View all spaces →</Link></article>
-            <article className="stat-card"><span className="stat-label">NOTES</span><strong>{data.counts.notes}</strong><Link href="/notes">Browse your notes →</Link></article>
-            <article className="stat-card"><span className="stat-label">PAGES</span><strong>{data.counts.pages}</strong><Link href="/pages">Browse your Pages →</Link></article>
-          </section></> },
-            { id: "recent-content", label: "Recent Boxes, Notes and Pages", content: <><section className="dashboard-columns">
-            <article className="dashboard-panel">
+            { id: "welcome", label: "Welcome", content: <section className="welcome-section">
+              <div><p className="eyebrow">YOUR WORKSPACE</p><h1>A little more room<br /><span>for what matters.</span></h1><p className="welcome-copy">A home for your ideas, resources and projects. Start with one space, then shape it around the way you work.</p></div>
+              <div className="welcome-aside"><span className="welcome-mark">w.</span><span className="welcome-aside-caption">YOUR SPACE<br />YOUR PACE</span></div>
+            </section> },
+            { id: "stats", label: "Workspace summary", content: <section className="stats-grid" aria-label="Workspace summary">
+              <article className="stat-card"><span className="stat-label">YOUR BOXES</span><strong>{data.counts.boxes}</strong><Link href="/boxes">View all spaces →</Link></article>
+              <article className="stat-card"><span className="stat-label">NOTES</span><strong>{data.counts.notes}</strong><Link href="/notes">Browse your notes →</Link></article>
+              <article className="stat-card"><span className="stat-label">PAGES</span><strong>{data.counts.pages}</strong><Link href="/pages">Browse your Pages →</Link></article>
+            </section> },
+            { id: "recent-boxes", label: "Recently updated Boxes", content: <article className="dashboard-panel">
               <div className="panel-heading"><div><p className="eyebrow">YOUR SPACES</p><h2>Recently updated Boxes</h2></div><Link className="panel-link" href="/boxes">All Boxes →</Link></div>
               {recentBoxes.length ? <div className="dashboard-list">{recentBoxes.map((box) => <Link className="dashboard-list-item" href={`/boxes/${box.id}`} key={box.id}><span className={`box-item-icon box-color-${box.color || "sage"}`}>▦</span><span className="dashboard-list-copy"><strong>{box.name}</strong><small>{box.description || "Your personal space"}</small></span><span className="list-arrow">→</span></Link>)}</div> : <div className="dashboard-empty"><p>No Boxes yet.</p><Link href="/boxes">Create your first Box →</Link></div>}
-            </article>
-            <article className="dashboard-panel">
+            </article> },
+            { id: "recent-notes", label: "Latest notes", content: <article className="dashboard-panel">
               <div className="panel-heading"><div><p className="eyebrow">RECENT WRITING</p><h2>Latest notes</h2></div><Link className="panel-link" href="/notes">All notes →</Link></div>
               {recentNotes.length ? <div className="dashboard-list">{recentNotes.map((note) => <Link className="dashboard-note-item" href={note.box ? `/boxes/${note.box}` : "/notes"} key={note.id}><strong>{note.title}</strong><small>{note.content ? note.content.slice(0, 92) : "No content yet."}</small></Link>)}</div> : <div className="dashboard-empty"><p>Your notes will appear here.</p><Link href="/notes">Create your first Note →</Link></div>}
-            </article>
-            <article className="dashboard-panel">
+            </article> },
+            { id: "recent-pages", label: "Recently updated Pages", content: <article className="dashboard-panel">
               <div className="panel-heading"><div><p className="eyebrow">LONG-FORM WRITING</p><h2>Recently updated Pages</h2></div><Link className="panel-link" href="/pages">All Pages →</Link></div>
               {recentPages.length ? <div className="dashboard-list">{recentPages.map((page) => <Link className="dashboard-note-item" href={page.box ? `/boxes/${page.box}` : "/pages"} key={page.id}><strong>{page.title}</strong><small>{page.content ? page.content.replace(/<[^>]*>/g, " ").slice(0, 92) : "No content yet."}</small></Link>)}</div> : <div className="dashboard-empty"><p>Your documents will appear here.</p><Link href="/pages">Create your first Page →</Link></div>}
-            </article>
-            <article className="dashboard-panel activity-panel">
+            </article> },
+            { id: "activity", label: "Recent activity", content: <article className="dashboard-panel activity-panel">
               <div className="panel-heading"><div><p className="eyebrow">ACTIVITY TIMELINE</p><h2>Recent activity</h2></div><span className="activity-count">{data.activity.length} recent</span></div>
-              {recentActivity.length ? (
-                <div className="activity-list">
-                  {recentActivity.map((event) => {
-                    const action = event.event_type === "created" ? "Created" : event.event_type === "updated" ? "Updated" : "Deleted";
-                    const label = `${action} ${event.object_type}`;
-                    const content = <><span className={`activity-marker activity-${event.event_type}`} /><span className="activity-copy"><strong>{event.title}</strong><small>{label}</small></span><time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</time></>;
-                    return event.event_type === "deleted" ? <div className="activity-item" key={event.id}>{content}</div> : <Link className="activity-item" href={event.url} key={event.id}>{content}</Link>;
-                  })}
-                </div>
-              ) : <div className="dashboard-empty"><p>No activity recorded yet.</p><small>New changes will appear here as you work.</small></div>}
-            </article>
-          </section></> },
-            { id: "modules", label: "Workspace modules", content: <><section className="overview-section" aria-labelledby="modules-heading">
-            <div className="section-heading"><div><p className="eyebrow">YOUR TOOLS</p><h2>Open a workspace module</h2></div><span className="section-note">Module pages are available; feature verification is ongoing.</span></div>
-            <div className="module-grid">
-              <Link className="module-card" href="/files"><div className="module-card-top"><span className="module-number">03</span><span className="module-status">OPEN MODULE</span></div><h3>Files</h3><p className="module-description">Upload, preview, download and organize resources in folders.</p><p className="module-detail">Open Files →</p></Link>
-              <Link className="module-card" href="/projects"><div className="module-card-top"><span className="module-number">04</span><span className="module-status">OPEN MODULE</span></div><h3>Projects</h3><p className="module-description">Organize projects, tasks, priorities and due dates.</p><p className="module-detail">Open Projects →</p></Link>
-              <Link className="module-card" href="/meetings"><div className="module-card-top"><span className="module-number">05</span><span className="module-status">OPEN MODULE</span></div><h3>Meeting Rooms</h3><p className="module-description">Create rooms and invite Workspace members to join.</p><p className="module-detail">Open Meeting Rooms →</p></Link>
-            </div>
-          </section></> },
+              {recentActivity.length ? <div className="activity-list">{recentActivity.map((event) => {
+                const action = event.event_type === "created" ? "Created" : event.event_type === "updated" ? "Updated" : "Deleted";
+                const label = `${action} ${event.object_type}`;
+                const content = <><span className={`activity-marker activity-${event.event_type}`} /><span className="activity-copy"><strong>{event.title}</strong><small>{label}</small></span><time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</time></>;
+                return event.event_type === "deleted" ? <div className="activity-item" key={event.id}>{content}</div> : <Link className="activity-item" href={event.url} key={event.id}>{content}</Link>;
+              })}</div> : <div className="dashboard-empty"><p>No activity recorded yet.</p><small>New changes will appear here as you work.</small></div>}
+            </article> },
+            { id: "modules", label: "Workspace modules", content: <section className="overview-section" aria-labelledby="modules-heading">
+              <div className="section-heading"><div><p className="eyebrow">YOUR TOOLS</p><h2 id="modules-heading">Open a workspace module</h2></div><span className="section-note">Module pages are available; feature verification is ongoing.</span></div>
+              <div className="module-grid">
+                <Link className="module-card" href="/files"><div className="module-card-top"><span className="module-number">03</span><span className="module-status">OPEN MODULE</span></div><h3>Files</h3><p className="module-description">Upload, preview, download and organize resources in folders.</p><p className="module-detail">Open Files →</p></Link>
+                <Link className="module-card" href="/projects"><div className="module-card-top"><span className="module-number">04</span><span className="module-status">OPEN MODULE</span></div><h3>Projects</h3><p className="module-description">Organize projects, tasks, priorities and due dates.</p><p className="module-detail">Open Projects →</p></Link>
+                <Link className="module-card" href="/meetings"><div className="module-card-top"><span className="module-number">05</span><span className="module-status">OPEN MODULE</span></div><h3>Meeting Rooms</h3><p className="module-description">Create rooms and invite Workspace members to join.</p><p className="module-detail">Open Meeting Rooms →</p></Link>
+              </div>
+            </section> },
           ]} />
 
           <footer className="dashboard-footer"><span>WORKSPACE PLATFORM</span><span>Built carefully, one reliable feature at a time.</span></footer>
