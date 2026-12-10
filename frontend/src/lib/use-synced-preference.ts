@@ -23,11 +23,14 @@ export function useSyncedPreference(storageKey: string, changeEvent: string) {
         } else {
           const local = window.localStorage.getItem(storageKey);
           if (local) {
-            await fetch(endpoint, {
+            const parsed = JSON.parse(local);
+            const value = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : { value: parsed };
+            const saved = await fetch(endpoint, {
               method: "PUT",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ value: (() => { const parsed = JSON.parse(local); return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : { value: parsed }; })() }),
+              body: JSON.stringify({ value }),
             });
+            if (!saved.ok) throw new Error("Preference sync unavailable");
           }
         }
         if (active) setStatus("synced");
