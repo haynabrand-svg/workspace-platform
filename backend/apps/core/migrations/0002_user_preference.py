@@ -24,8 +24,4 @@ class Migration(migrations.Migration):
             model_name="userpreference",
             constraint=models.UniqueConstraint(fields=("owner", "key"), name="unique_user_preference_key"),
         ),
-        migrations.AddIndex(
-            model_name="userpreference",
-            index=models.Index(fields=["owner", "key"], name="preference_owner_key_idx"),
-        ),
     ]
