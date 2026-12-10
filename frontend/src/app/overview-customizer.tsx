@@ -35,14 +35,21 @@ export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
     catch { return null; }
   }, [raw]);
   const ids = panels.map((panel) => panel.id);
-  const legacyOrder = saved?.order?.map((id) => id === "recent-content" ? "recent-boxes" : id) || [];
+  const legacyOrder = saved?.order?.map((id) => {
+    if (id === "recent-content") return "recent-boxes";
+    if (id === "stats") return "stat-boxes";
+    if (id === "modules") return "module-files";
+    return id;
+  }) || [];
   const order = legacyOrder.filter((id) => ids.includes(id));
   const orderedPanels = [...order, ...ids.filter((id) => !order.includes(id))]
     .map((id) => panels.find((panel) => panel.id === id)!)
     .filter(Boolean);
-  const legacyHidden = saved?.hidden?.includes("recent-content")
-    ? ["recent-boxes", "recent-notes", "recent-pages", "activity"]
-    : [];
+  const legacyHidden = [
+    ...(saved?.hidden?.includes("recent-content") ? ["recent-boxes", "recent-notes", "recent-pages", "activity"] : []),
+    ...(saved?.hidden?.includes("stats") ? ["stat-boxes", "stat-notes", "stat-pages"] : []),
+    ...(saved?.hidden?.includes("modules") ? ["module-files", "module-projects", "module-meetings"] : []),
+  ];
   const hidden = new Set([...(saved?.hidden || []), ...legacyHidden].filter((id) => ids.includes(id)));
 
   function save(next: Preferences) {
