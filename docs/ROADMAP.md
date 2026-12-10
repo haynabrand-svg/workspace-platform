@@ -4,6 +4,24 @@
 
 Deliver a small, coherent and reliable product before expanding its scope. Each phase must have working acceptance criteria. Future ideas are not commitments to implement immediately.
 
+## Current product experience backlog
+
+This is the working sequence for improving the existing prototype. It complements the broader release phases below; it does not replace their security and MVP requirements.
+
+1. [x] **Overview as a control center** — show useful counts, recent content and clear entry points. The first lightweight overview API and dashboard are implemented; richer activity and next-step panels remain future improvements.
+2. [ ] **Cross-module connections** — make relationships between Boxes, Projects, Pages, Notes and Files visible and navigable in both directions. Reuse existing relationships where possible; add new relationships only when a real workflow requires them.
+3. [ ] **Global search** — search accessible content across modules, with useful filters and keyboard-friendly shortcuts. Enforce permissions on the server.
+4. [ ] **Quick Capture** — create a note or task quickly from anywhere, then optionally attach it to a Box or Project.
+5. [ ] **Activity Timeline** — provide a chronological view of meaningful changes and recent work, with privacy-aware visibility.
+6. [ ] **Focus Mode** — offer a distraction-reduced view centered on the current task, project or work area.
+7. [ ] **Personalization** — allow users to arrange their Overview, choose useful widgets and adapt the workspace without making the interface harder to understand.
+8. [ ] **Intelligent drag-and-drop** — make moving or linking resources between modules clear, preserve relationships, and confirm destructive actions.
+
+### Collaboration follow-through (currently parked)
+
+- [ ] **Meeting follow-through** — once Meetings can be tested with a second device, connect meeting outcomes to Notes, Tasks, Projects and Files. A meeting should be able to produce follow-up work without duplicating information.
+- [ ] Resume end-to-end invitation, audio, video and device testing before adding more meeting features.
+
 ## Phase 0 — Product and technical foundations
 
 - Product overview and architecture documentation.
@@ -55,14 +73,14 @@ Deliver a small, coherent and reliable product before expanding its scope. Each 
 ## Phase 2 — Usability, specialized spaces and collaboration improvements
 
 - Specialized Box templates and layouts built on the same core Box model, rather than separate products:
-  - Study Space: assignments, courses, revision plans and deadlines.
-  - Creative Studio: design, painting, sketches, references and creative projects.
-  - Business Space: structured data, sales, inventory, customers and simple dashboards.
-  - Personal planning and other reusable layouts.
+  - **Study Space:** assignments, courses, revision plans, deadlines and study resources.
+  - **Creative Studio:** design, painting, sketches, inspiration boards and creative project resources.
+  - **Business Space:** structured data, sales, inventory, customers and simple dashboards.
+  - **Personal / Project Space:** adaptable organization for personal goals and ongoing projects.
 - Keep templates optional: users can still start with a blank Box and customize it.
 - Validate each template with real user workflows before adding specialized features or complex data models.
 - Full Messenger: direct messages, group conversations and channels.
-- More complete calendar and reminders.
+- More complete calendar, reminders and recurring planning.
 - Advanced activity and notification preferences.
 - Better file previews and version history.
 - Improved real-time updates.
