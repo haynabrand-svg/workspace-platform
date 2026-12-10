@@ -7,11 +7,13 @@ import LogoutButton from "../logout-button";
 type Task = { id: number; title: string; status: "todo" | "in_progress" | "done"; priority: string; due_date: string | null; parent: number | null };
 type Project = { id: number; name: string; description: string; status: string; priority: string; due_date: string | null; box: number | null; tasks: Task[]; task_count: number; completed_task_count: number };
 type Box = { id: number; name: string };
+type ProjectFile = { id: number; project: number | null; original_name: string; content_type: string; size: number; created_at: string };
 
 export default function ProjectsWorkspace() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
   const [boxes, setBoxes] = useState<Box[]>([]);
+  const [files, setFiles] = useState<ProjectFile[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState("planning");
@@ -28,11 +30,12 @@ export default function ProjectsWorkspace() {
 
   const load = useCallback(async () => {
     try {
-      const [p, b] = await Promise.all([fetch("/api/projects", { cache: "no-store" }), fetch("/api/boxes", { cache: "no-store" })]);
-      if (!p.ok || !b.ok) throw new Error();
-      const [pd, bd] = await Promise.all([p.json(), b.json()]);
+      const [p, b, f] = await Promise.all([fetch("/api/projects", { cache: "no-store" }), fetch("/api/boxes", { cache: "no-store" }), fetch("/api/files", { cache: "no-store" })]);
+      if (!p.ok || !b.ok || !f.ok) throw new Error();
+      const [pd, bd, fd] = await Promise.all([p.json(), b.json(), f.json()]);
       setProjects(pd.results ?? pd);
       setBoxes(bd.results ?? bd);
+      setFiles(fd.results ?? fd);
     } catch { setError("Projects couldn't be loaded. Refresh the page and try again."); }
     finally { setLoading(false); }
   }, []);
@@ -125,6 +128,10 @@ export default function ProjectsWorkspace() {
         {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.map(project=><article className="note-card" key={project.id}>
           <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "No description yet."}</p>
           <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tasks completed</span><div className="project-progress-track"><span style={{width:`${(project.task_count ?? project.tasks.length) ? ((project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length)/(project.task_count ?? project.tasks.length))*100 : 0}%`}}/></div></div>
+          {project.box && <p className="library-note-meta">Box: {boxes.find(item=>item.id===project.box)?.name ?? "Linked Box"}</p>}
+          <div className="project-linked-files"><div className="library-note-meta"><strong>Project files</strong><span>{files.filter(file=>file.project===project.id).length} attached</span></div>
+            {files.filter(file=>file.project===project.id).length > 0 ? files.filter(file=>file.project===project.id).map(file=><div className="project-task" key={file.id}><span>▤ {file.original_name}</span><small>{file.size < 1024 ? `${file.size} B` : `${(file.size/1024).toFixed(1)} KB`}</small><a className="box-open-button" href={`/api/files/${file.id}/download`}>Download</a></div>) : <p className="files-limit-note">No files linked yet. Upload a file from Files and select this Project.</p>}
+          </div>
           {project.tasks.map(task=><div className="project-task" key={task.id}><span>{task.title}</span><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select><small>{task.priority}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Delete ${task.title}`}>×</button></div>)}
           </div><div className="note-card-actions"><button className="box-edit-button" type="button" onClick={()=>editProject(project)}>Edit</button><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Delete</button></div>
         </article>)}</div>}
