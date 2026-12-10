@@ -21,6 +21,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
   containerId: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const getSnapshot = useCallback(() => window.localStorage.getItem(storageKey) || "", [storageKey]);
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "");
   const saved = useMemo(() => {
@@ -76,6 +77,17 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
     apply({ order: ordered, hidden: [...nextHidden] });
   }
 
+  function reorder(draggedId: string, targetId: string) {
+    if (draggedId === targetId) return;
+    const next = [...ordered];
+    const from = next.indexOf(draggedId);
+    const to = next.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    next.splice(from, 1);
+    next.splice(to, 0, draggedId);
+    apply({ order: next, hidden: [...hidden] });
+  }
+
   function move(id: string, direction: -1 | 1) {
     const next = [...ordered];
     const index = next.indexOf(id);
@@ -108,13 +120,33 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
       </button>
       {open && <section className="overview-customizer-panel" aria-label={`Customize ${pageLabel}`}>
         <header><div><p className="eyebrow">{pageLabel}</p><h2>Arrange sections</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close settings">×</button></header>
-        <p className="overview-customizer-help">Show, hide or reorder sections. Your choices are saved on this device.</p>
+        <p className="overview-customizer-help">Drag the grip to reorder sections, or use the arrow controls. Your choices are saved on this device.</p>
         <div className="overview-customizer-list">
           {ordered.map((id, index) => {
             const section = sections.find((item) => item.id === id)!;
-            return <div className="overview-customizer-row" key={id}>
+            return <div
+              className={"overview-customizer-row workspace-layout-row " + (draggingId === id ? "is-dragging" : "")}
+              key={id}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (draggingId) reorder(draggingId, id);
+                setDraggingId(null);
+              }}
+            >
+              <span className="workspace-layout-drag-handle" draggable
+                onDragStart={(event) => {
+                  setDraggingId(id);
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", id);
+                }}
+                onDragEnd={() => setDraggingId(null)}
+                aria-label={"Drag to move " + section.label} title="Drag to reorder">⠿</span>
               <label><input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} /><span>{section.label}</span></label>
-              <div><button type="button" onClick={() => move(id, -1)} disabled={index === 0} aria-label={`Move ${section.label} up`}>↑</button><button type="button" onClick={() => move(id, 1)} disabled={index === ordered.length - 1} aria-label={`Move ${section.label} down`}>↓</button></div>
+              <div className="workspace-layout-fallback-controls">
+                <button type="button" onClick={() => move(id, -1)} disabled={index === 0} aria-label={"Move " + section.label + " up"}>↑</button>
+                <button type="button" onClick={() => move(id, 1)} disabled={index === ordered.length - 1} aria-label={"Move " + section.label + " down"}>↓</button>
+              </div>
             </div>;
           })}
         </div>
