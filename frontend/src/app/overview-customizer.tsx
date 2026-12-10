@@ -1,0 +1,99 @@
+"use client";
+
+import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+
+type Panel = { id: string; label: string; content: ReactNode };
+type Preferences = { order: string[]; hidden: string[] };
+const STORAGE_KEY = "workspace-overview-layout";
+const CHANGE_EVENT = "workspace-overview-layout-change";
+
+function readPreferences(): Preferences | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) as Preferences : null;
+  } catch {
+    return null;
+  }
+}
+
+function subscribe(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(CHANGE_EVENT, callback);
+  };
+}
+
+export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
+  const [open, setOpen] = useState(false);
+  const getSnapshot = useCallback(() => window.localStorage.getItem(STORAGE_KEY) || "", []);
+  const raw = useSyncExternalStore(subscribe, getSnapshot, () => "");
+  const saved = useMemo(() => {
+    try { return raw ? JSON.parse(raw) as Preferences : null; }
+    catch { return null; }
+  }, [raw]);
+  const ids = panels.map((panel) => panel.id);
+  const order = saved?.order?.filter((id) => ids.includes(id)) || [];
+  const orderedPanels = [...order, ...ids.filter((id) => !order.includes(id))]
+    .map((id) => panels.find((panel) => panel.id === id)!)
+    .filter(Boolean);
+  const hidden = new Set(saved?.hidden?.filter((id) => ids.includes(id)) || []);
+
+  function save(next: Preferences) {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }
+
+  function togglePanel(id: string) {
+    const nextHidden = new Set(hidden);
+    if (nextHidden.has(id)) nextHidden.delete(id);
+    else nextHidden.add(id);
+    save({ order: orderedPanels.map((panel) => panel.id), hidden: [...nextHidden] });
+  }
+
+  function movePanel(id: string, direction: -1 | 1) {
+    const next = orderedPanels.map((panel) => panel.id);
+    const index = next.indexOf(id);
+    const target = index + direction;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    save({ order: next, hidden: [...hidden] });
+  }
+
+  function reset() {
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }
+
+  return (
+    <>
+      <div className="overview-customizer-toolbar">
+        <button type="button" className="overview-customizer-trigger" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="overview-customizer-panel">
+          <span aria-hidden="true">☷</span> Arrange home
+        </button>
+      </div>
+      {open ? (
+        <section className="overview-customizer-panel" id="overview-customizer-panel" aria-label="Customize home page">
+          <header><div><p className="eyebrow">YOUR HOME PAGE</p><h2>Arrange your dashboard</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close settings">×</button></header>
+          <p className="overview-customizer-help">Show or hide sections and change their order. Your choices are saved on this device.</p>
+          <div className="overview-customizer-list">
+            {orderedPanels.map((panel, index) => (
+              <div className="overview-customizer-row" key={panel.id}>
+                <label><input type="checkbox" checked={!hidden.has(panel.id)} onChange={() => togglePanel(panel.id)} /><span>{panel.label}</span></label>
+                <div>
+                  <button type="button" onClick={() => movePanel(panel.id, -1)} disabled={index === 0} aria-label={`Move ${panel.label} up`}>↑</button>
+                  <button type="button" onClick={() => movePanel(panel.id, 1)} disabled={index === orderedPanels.length - 1} aria-label={`Move ${panel.label} down`}>↓</button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <footer><span>{panels.length - hidden.size} of {panels.length} sections visible</span><button type="button" onClick={reset}>Reset layout</button></footer>
+        </section>
+      ) : null}
+      <div className="overview-customized-panels">
+        {orderedPanels.filter((panel) => !hidden.has(panel.id)).map((panel) => <div className="overview-customized-panel" key={panel.id}>{panel.content}</div>)}
+      </div>
+    </>
+  );
+}
