@@ -226,3 +226,17 @@ class UserPreferenceEndpointTests(APITestCase):
     def test_preferences_require_authentication(self):
         response = APIClient().get("/api/v1/preferences/overview-layout/")
         self.assertEqual(response.status_code, 401)
+
+    def test_theme_and_focus_preferences_are_supported(self):
+        theme = self.client.put(
+            "/api/v1/preferences/page-themes/",
+            {"value": {"overview": {"background": "#ffffff", "accent": "#000000", "image": ""}}},
+            format="json",
+        )
+        focus = self.client.put(
+            "/api/v1/preferences/focus-mode/",
+            {"value": {"enabled": True}},
+            format="json",
+        )
+        self.assertEqual(theme.status_code, 200)
+        self.assertEqual(focus.status_code, 200)
