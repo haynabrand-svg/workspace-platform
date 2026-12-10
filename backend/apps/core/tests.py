@@ -171,3 +171,58 @@ class ActivityTimelineTests(APITestCase):
     def test_activity_requires_authentication(self):
         response = APIClient().get("/api/v1/overview/")
         self.assertEqual(response.status_code, 401)
+
+
+class UserPreferenceEndpointTests(APITestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(username="preference-user", password="test-password-123")
+        self.other_user = user_model.objects.create_user(username="preference-other", password="test-password-123")
+        self.client.force_authenticate(self.user)
+
+    def test_user_can_save_and_read_own_layout_preference(self):
+        payload = {"order": ["welcome", "recent-notes"], "hidden": ["activity"]}
+        saved = self.client.put(
+            "/api/v1/preferences/overview-layout/",
+            {"value": payload},
+            format="json",
+        )
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json()["value"], payload)
+
+        loaded = self.client.get("/api/v1/preferences/overview-layout/")
+        self.assertEqual(loaded.status_code, 200)
+        self.assertEqual(loaded.json()["value"], payload)
+
+    def test_preferences_are_isolated_between_users(self):
+        self.client.put(
+            "/api/v1/preferences/overview-layout/",
+            {"value": {"hidden": ["activity"]}},
+            format="json",
+        )
+        self.client.force_authenticate(self.other_user)
+        response = self.client.get("/api/v1/preferences/overview-layout/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.json()["value"])
+
+    def test_unknown_key_and_invalid_value_are_rejected(self):
+        unknown = self.client.get("/api/v1/preferences/unknown/")
+        invalid = self.client.put(
+            "/api/v1/preferences/overview-layout/",
+            {"value": ["not", "an", "object"]},
+            format="json",
+        )
+        self.assertEqual(unknown.status_code, 404)
+        self.assertEqual(invalid.status_code, 400)
+
+    def test_oversized_preference_is_rejected(self):
+        response = self.client.put(
+            "/api/v1/preferences/overview-layout/",
+            {"value": {"data": "x" * (33 * 1024)}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 413)
+
+    def test_preferences_require_authentication(self):
+        response = APIClient().get("/api/v1/preferences/overview-layout/")
+        self.assertEqual(response.status_code, 401)
