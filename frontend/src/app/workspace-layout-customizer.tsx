@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 type Section = { id: string; label: string };
 type Preferences = { order: string[]; hidden: string[] };
@@ -31,6 +31,24 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
   const order = saved?.order?.filter((id) => ids.includes(id)) || [];
   const ordered = [...order, ...ids.filter((id) => !order.includes(id))];
   const hidden = new Set(saved?.hidden?.filter((id) => ids.includes(id)) || []);
+
+  useEffect(() => {
+    if (!saved) return;
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const nodes = new Map<string, HTMLElement>();
+    container.querySelectorAll<HTMLElement>("[data-workspace-layout-section]").forEach((node) => {
+      nodes.set(node.dataset.workspaceLayoutSection || "", node);
+    });
+    [...(saved.order || []), ...ids.filter((id) => !(saved.order || []).includes(id))].forEach((id) => {
+      const node = nodes.get(id);
+      if (node) container.appendChild(node);
+    });
+    sections.forEach((section) => {
+      const node = nodes.get(section.id);
+      if (node) node.hidden = (saved.hidden || []).includes(section.id);
+    });
+  }, [raw, containerId, ids.join("|")]);
 
   function apply(next: Preferences) {
     window.localStorage.setItem(storageKey, JSON.stringify(next));
