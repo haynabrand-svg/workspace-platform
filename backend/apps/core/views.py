@@ -160,7 +160,9 @@ class UserPreferenceView(APIView):
         "files-layout",
         "notes-layout",
         "pages-layout",
-        "projects-layout",\n        "page-themes",\n        "focus-mode",
+        "projects-layout",
+        "page-themes",
+        "focus-mode",
     }
     max_payload_bytes = 32 * 1024
 
