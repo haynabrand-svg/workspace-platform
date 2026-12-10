@@ -49,7 +49,25 @@ export default function FilesWorkspace() {
     }
   }, [currentFolder]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const folder = params.get("folder");
+    if (folder && folder !== "root" && /^\\d+$/.test(folder)) setCurrentFolder(Number(folder));
+  }, []);
+
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
+
+  useEffect(() => {
+    const fileId = new URLSearchParams(window.location.search).get("file");
+    if (!fileId || !assets.length) return;
+    const asset = assets.find((item) => String(item.id) === fileId);
+    if (asset) {
+      setPreview(asset);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("file");
+      window.history.replaceState({}, "", url.toString());
+    }
+  }, [assets]);
 
   const breadcrumbs = useMemo(() => {
     const path: Folder[] = [];
