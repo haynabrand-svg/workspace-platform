@@ -27,6 +27,8 @@ export default function ProjectsWorkspace() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [targetProjectId, setTargetProjectId] = useState<number | null>(null);
+  const [targetTaskId, setTargetTaskId] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -41,6 +43,19 @@ export default function ProjectsWorkspace() {
   }, []);
 
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const projectId = Number(params.get("project"));
+    const taskId = Number(params.get("task"));
+    if (Number.isInteger(projectId) && projectId > 0) setTargetProjectId(projectId);
+    if (Number.isInteger(taskId) && taskId > 0) setTargetTaskId(taskId);
+  }, []);
+
+  useEffect(() => {
+    if (targetTaskId) document.getElementById(`task-${targetTaskId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    else if (targetProjectId) document.getElementById(`project-${targetProjectId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [projects, targetProjectId, targetTaskId]);
 
   function resetProjectForm() { setEditingProjectId(null); setName(""); setDescription(""); setStatus("planning"); setPriority("medium"); setDueDate(""); setBox(""); }
 
@@ -125,14 +140,14 @@ export default function ProjectsWorkspace() {
       </form></div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
       <section className="notes-list-section"><div className="boxes-section-title"><div><p className="eyebrow">YOUR WORK</p><h2>Project overview</h2></div></div>
-        {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.map(project=><article className="note-card" key={project.id}>
+        {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article className="note-card" id={`project-${project.id}`} key={project.id}>
           <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "No description yet."}</p>
           <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tasks completed</span><div className="project-progress-track"><span style={{width:`${(project.task_count ?? project.tasks.length) ? ((project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length)/(project.task_count ?? project.tasks.length))*100 : 0}%`}}/></div></div>
           {project.box && <p className="library-note-meta">Box: {boxes.find(item=>item.id===project.box)?.name ?? "Linked Box"}</p>}
           <div className="project-linked-files"><div className="library-note-meta"><strong>Project files</strong><span>{files.filter(file=>file.project===project.id).length} attached</span></div>
             {files.filter(file=>file.project===project.id).length > 0 ? files.filter(file=>file.project===project.id).map(file=><div className="project-task" key={file.id}><span>▤ {file.original_name}</span><small>{file.size < 1024 ? `${file.size} B` : `${(file.size/1024).toFixed(1)} KB`}</small><a className="box-open-button" href={`/api/files/${file.id}/download`}>Download</a></div>) : <p className="files-limit-note">No files linked yet. Upload a file from Files and select this Project.</p>}
           </div>
-          {project.tasks.map(task=><div className="project-task" key={task.id}><span>{task.title}</span><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select><small>{task.priority}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Delete ${task.title}`}>×</button></div>)}
+          {project.tasks.map(task=><div className="project-task" id={`task-${task.id}`} key={task.id}><span>{task.title}</span><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select><small>{task.priority}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Delete ${task.title}`}>×</button></div>)}
           </div><div className="note-card-actions"><button className="box-edit-button" type="button" onClick={()=>editProject(project)}>Edit</button><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Delete</button></div>
         </article>)}</div>}
       </section>
