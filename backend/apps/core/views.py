@@ -111,7 +111,7 @@ class GlobalSearchView(APIView):
             items = Task.objects.filter(project__owner=user).filter(
                 Q(title__icontains=query) | Q(description__icontains=query)
             ).select_related("project").order_by("-updated_at")[:20]
-            add("task", items, "title", lambda x: f"Task · {x.project.name}", lambda x: f"/projects?project={x.project_id}")
+            add("task", items, "title", lambda x: f"Task · {x.project.name}", lambda x: f"/projects?project={x.project_id}&task={x.pk}")
         if enabled("page"):
             items = Page.objects.filter(owner=user).filter(
                 Q(title__icontains=query) | Q(content__icontains=query)
@@ -126,10 +126,10 @@ class GlobalSearchView(APIView):
             items = FileAsset.objects.filter(owner=user).filter(
                 original_name__icontains=query
             ).defer("data").order_by("-created_at")[:20]
-            add("file", items, "original_name", lambda x: f"File · {x.size} bytes", lambda x: "/files", "created_at")
+            add("file", items, "original_name", lambda x: f"File · {x.size} bytes", lambda x: f"/files?folder={x.folder_id or 'root'}&file={x.pk}", "created_at")
         if enabled("folder"):
             items = FileFolder.objects.filter(owner=user, name__icontains=query).order_by("name")[:20]
-            add("folder", items, "name", lambda x: "Folder", lambda x: "/files", "created_at")
+            add("folder", items, "name", lambda x: "Folder", lambda x: f"/files?folder={x.pk}", "created_at")
 
         results.sort(key=lambda item: item["updated_at"] or "", reverse=True)
         results = results[:60]
