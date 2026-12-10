@@ -132,12 +132,13 @@ class ActivityTimelineTests(APITestCase):
         box = Box.objects.create(owner=self.user, name="Research Box")
         box.name = "Updated Research Box"
         box.save()
+        box_id = box.pk
         box.delete()
 
         events = list(ActivityEvent.objects.filter(owner=self.user).order_by("created_at", "id"))
         self.assertEqual([event.event_type for event in events], ["created", "updated", "deleted"])
         self.assertEqual(events[-1].title, "Updated Research Box")
-        self.assertEqual(events[-1].url, f"/boxes/{box.pk}")
+        self.assertEqual(events[-1].url, f"/boxes/{box_id}")
 
     def test_overview_activity_is_owner_scoped_and_includes_deep_links(self):
         from apps.core.models import ActivityEvent
