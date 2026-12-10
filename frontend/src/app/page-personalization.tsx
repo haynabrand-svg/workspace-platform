@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";\nimport { useSyncedPreference } from "@/lib/use-synced-preference";
+import { usePathname } from "next/navigation";
+import { useSyncedPreference } from "@/lib/use-synced-preference";
 
 type PageTheme = { background: string; accent: string; image: string };
 type ThemeMap = Record<string, PageTheme>;
@@ -46,7 +47,8 @@ function pageLabel(key: string) {
 }
 
 export default function PagePersonalization() {
-  const pathname = usePathname();\n  const { savePreference, syncStatus } = useSyncedPreference(STORAGE_KEY, CHANGE_EVENT);
+  const pathname = usePathname();
+  const { savePreference, syncStatus } = useSyncedPreference(STORAGE_KEY, CHANGE_EVENT);
   const key = pageKey(pathname);
   const snapshot = useCallback(() => {
     const theme = readThemes()[key] || DEFAULT_THEME;
@@ -70,8 +72,7 @@ export default function PagePersonalization() {
   function save(next: PageTheme) {
     const themes = readThemes();
     themes[key] = next;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(themes));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    savePreference(themes);
   }
 
   function choosePreset(preset: typeof PRESETS[number]) {
