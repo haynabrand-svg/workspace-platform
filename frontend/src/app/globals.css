@@ -643,3 +643,11 @@ html.focus-mode .workspace-app .dashboard-content { max-width:1440px; margin:0 a
 }
 
 .overview-customized-panel > .module-card { display: block; }
+
+
+/* Pointer-based drag feedback for touch and mouse */
+.overview-customizer-drag,
+.workspace-layout-drag-handle { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.overview-customizer-drag:active,
+.workspace-layout-drag-handle:active { cursor: grabbing; }
+.overview-customizer-row.is-drop-target { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--soft); }
