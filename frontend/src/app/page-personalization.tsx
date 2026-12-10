@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 type PageTheme = { background: string; accent: string; image: string };
@@ -58,7 +58,7 @@ export default function PagePersonalization() {
     try { return { ...DEFAULT_THEME, ...JSON.parse(rawTheme) } as PageTheme; }
     catch { return DEFAULT_THEME; }
   }, [rawTheme]);
-  const [open, setOpen] = useState(false);
+  useEffect(() => {\n    const root = document.documentElement;\n    root.style.setProperty("--page-bg", theme.background);\n    root.style.setProperty("--page-accent", theme.accent);\n    root.style.setProperty("--page-bg-image", theme.image ? `url("${theme.image.replace(/["\\\\]/g, "\\\\  const [open, setOpen] = useState(false);")}")` : "none");\n  }, [theme]);\n  const [open, setOpen] = useState(false);
   const [imageDraft, setImageDraft] = useState("");
 
   function save(next: PageTheme) {
