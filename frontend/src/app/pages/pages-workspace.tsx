@@ -21,18 +21,6 @@ export default function PagesWorkspace() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    if (!pages.length) return;
-    const itemId = new URLSearchParams(window.location.search).get("item");
-    if (!itemId) return;
-    const page = pages.find((entry) => String(entry.id) === itemId);
-    if (page) {
-      setEditing(page.id); setTitle(page.title); setContent(page.content); setBox(page.box ? String(page.box) : "");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      window.history.replaceState({}, "", "/pages");
-    }
-  }, [pages]);
-
   const load = useCallback(async () => {
     try {
       const [pageResponse, boxResponse] = await Promise.all([
@@ -43,6 +31,12 @@ export default function PagesWorkspace() {
       const [pageData, boxData] = await Promise.all([pageResponse.json(), boxResponse.json()]);
       setPages(pageData);
       setBoxes(boxData);
+      const itemId = new URLSearchParams(window.location.search).get("item");
+      const requestedPage = pageData.find((entry: PageItem) => String(entry.id) === itemId);
+      if (requestedPage) {
+        setEditing(requestedPage.id); setTitle(requestedPage.title); setContent(requestedPage.content); setBox(requestedPage.box ? String(requestedPage.box) : "");
+        window.history.replaceState({}, "", "/pages");
+      }
     } catch {
       setError("We couldn't load your Pages. Please refresh and try again.");
     } finally {
