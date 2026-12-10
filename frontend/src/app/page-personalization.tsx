@@ -64,7 +64,7 @@ export default function PagePersonalization() {
     const safeImage = theme.image.replace(/["\\\\]/g, "\\\\$&");
     root.style.setProperty("--page-bg-image", theme.image ? `url("${safeImage}")` : "none");
   }, [theme]);
-  const [imageDraft, setImageDraft] = useState("");
+  const [open, setOpen] = useState(false);\n  const [imageDraft, setImageDraft] = useState("");
 
   function save(next: PageTheme) {
     const themes = readThemes();
