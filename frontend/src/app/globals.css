@@ -588,3 +588,25 @@ html.focus-mode .workspace-app .dashboard-content { max-width:1440px; margin:0 a
   .personalization-trigger { min-height:34px; padding:0 10px; font-size:9px; }
   .personalization-panel { bottom:42px; }
 }
+
+/* Overview layout customization */
+.overview-customizer-toolbar { display:flex; justify-content:flex-end; margin:22px 0 -8px; }
+.overview-customizer-trigger { display:inline-flex; min-height:36px; align-items:center; gap:8px; padding:0 13px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--accent-dark); font:inherit; font-size:10px; font-weight:700; cursor:pointer; }
+.overview-customizer-trigger span { font-size:15px; }
+.overview-customizer-panel { position:relative; z-index:5; margin:20px 0 8px auto; width:min(440px,100%); padding:20px; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 12px 36px rgba(32,37,31,.12); }
+.overview-customizer-panel > header { display:flex; align-items:start; justify-content:space-between; gap:15px; }
+.overview-customizer-panel > header .eyebrow { margin-bottom:7px; }
+.overview-customizer-panel h2 { margin:0; font-size:18px; letter-spacing:-.5px; }
+.overview-customizer-panel > header > button { width:29px; height:29px; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--muted); font-size:19px; cursor:pointer; }
+.overview-customizer-help { margin:12px 0 16px; color:var(--muted); font-size:10px; line-height:1.6; }
+.overview-customizer-list { display:grid; }
+.overview-customizer-row { display:flex; min-height:43px; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid #f0f1ed; }
+.overview-customizer-row label { display:flex; min-width:0; align-items:center; gap:9px; color:#4f594a; font-size:11px; cursor:pointer; }
+.overview-customizer-row input { width:15px; height:15px; accent-color:var(--accent-dark); }
+.overview-customizer-row > div { display:flex; gap:5px; }
+.overview-customizer-row > div button { width:27px; height:27px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--accent-dark); cursor:pointer; }
+.overview-customizer-row > div button:disabled { opacity:.3; cursor:not-allowed; }
+.overview-customizer-panel > footer { display:flex; justify-content:space-between; gap:12px; margin-top:13px; padding-top:13px; border-top:1px solid var(--line); color:#92998e; font-size:9px; }
+.overview-customizer-panel > footer button { border:0; background:transparent; color:var(--accent-dark); font:inherit; font-size:10px; font-weight:700; cursor:pointer; }
+.overview-customized-panels { display:grid; }
+.overview-customized-panel { min-width:0; }
