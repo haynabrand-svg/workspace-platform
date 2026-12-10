@@ -519,3 +519,19 @@ a { color: inherit; text-decoration: none; }
   .quick-capture-dialog { padding: 21px; }
   .quick-capture-fields { grid-template-columns: 1fr; }
 }
+
+
+/* Activity timeline */
+.activity-panel { grid-column: 1 / -1; }
+.activity-count { color: #92998e; font-size: 10px; }
+.activity-list { display: grid; margin-top: 14px; }
+.activity-item { display: flex; min-width: 0; align-items: center; gap: 12px; padding: 12px 2px; border-top: 1px solid #f0f1ed; }
+a.activity-item:hover .activity-copy strong { color: var(--accent-dark); }
+.activity-marker { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #9aab8d; }
+.activity-updated { background: #8b9eb3; }
+.activity-deleted { background: #c48c80; }
+.activity-copy { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.activity-copy strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.activity-copy small { color: #92998e; font-size: 10px; text-transform: capitalize; }
+.activity-item time { flex: 0 0 auto; color: #92998e; font-size: 9px; }
+@media (max-width: 520px) { .activity-item { gap: 9px; } .activity-item time { font-size: 8px; } }
