@@ -117,3 +117,56 @@ class GlobalSearchEndpointTests(APITestCase):
     def test_search_rejects_unknown_type(self):
         response = self.client.get("/api/v1/search/?q=solar&type=unknown")
         self.assertEqual(response.status_code, 400)
+
+
+class ActivityTimelineTests(APITestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(username="activity-user", password="test-password-123")
+        self.other_user = user_model.objects.create_user(username="activity-other", password="test-password-123")
+        self.client.force_authenticate(self.user)
+
+    def test_create_update_and_delete_are_recorded(self):
+        from apps.core.models import ActivityEvent
+
+        box = Box.objects.create(owner=self.user, name="Research Box")
+        box.name = "Updated Research Box"
+        box.save()
+        box.delete()
+
+        events = list(ActivityEvent.objects.filter(owner=self.user).order_by("created_at", "id"))
+        self.assertEqual([event.event_type for event in events], ["created", "updated", "deleted"])
+        self.assertEqual(events[-1].title, "Updated Research Box")
+        self.assertEqual(events[-1].url, f"/boxes/{box.pk}")
+
+    def test_overview_activity_is_owner_scoped_and_includes_deep_links(self):
+        from apps.core.models import ActivityEvent
+
+        own_box = Box.objects.create(owner=self.user, name="My Box")
+        other_box = Box.objects.create(owner=self.other_user, name="Private Box")
+        self.assertTrue(ActivityEvent.objects.filter(owner=self.user).exists())
+        self.assertTrue(ActivityEvent.objects.filter(owner=self.other_user).exists())
+
+        response = self.client.get("/api/v1/overview/")
+
+        self.assertEqual(response.status_code, 200)
+        activity = response.json()["activity"]
+        self.assertEqual(len(activity), 1)
+        self.assertEqual(activity[0]["title"], own_box.name)
+        self.assertEqual(activity[0]["url"], f"/boxes/{own_box.pk}")
+        self.assertNotIn(other_box.name, [event["title"] for event in activity])
+
+    def test_activity_is_limited_to_twelve_latest_events(self):
+        from apps.core.models import ActivityEvent
+
+        for index in range(15):
+            Box.objects.create(owner=self.user, name=f"Box {index}")
+
+        response = self.client.get("/api/v1/overview/")
+
+        self.assertEqual(len(response.json()["activity"]), 12)
+        self.assertEqual(response.json()["activity"][0]["title"], "Box 14")
+
+    def test_activity_requires_authentication(self):
+        response = APIClient().get("/api/v1/overview/")
+        self.assertEqual(response.status_code, 401)
