@@ -3,8 +3,12 @@ import { backendFetch } from "@/lib/backend";
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const folder = searchParams.get("folder");
-    const suffix = folder ? `?folder=${encodeURIComponent(folder)}` : "";
+    const query = new URLSearchParams();
+    for (const key of ["folder", "project", "box"]) {
+      const value = searchParams.get(key);
+      if (value) query.set(key, value);
+    }
+    const suffix = query.size ? `?${query.toString()}` : "";
     const response = await backendFetch(`/api/v1/files/${suffix}`);
     return new Response(await response.text(), { status: response.status, headers: { "content-type": "application/json" } });
   } catch {
