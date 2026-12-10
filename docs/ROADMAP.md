@@ -10,6 +10,12 @@ This is the working sequence for improving the existing prototype. It complement
 
 1. [x] **Overview as a control center** — show useful counts, recent content and clear entry points. The first lightweight overview API and dashboard are implemented; richer activity and next-step panels remain future improvements.
 2. [ ] **Cross-module connections** — make relationships between Boxes, Projects, Pages, Notes and Files visible and navigable in both directions. Reuse existing relationships where possible; add new relationships only when a real workflow requires them.
+
+   - [x] Attach Files to a Box and/or Project during upload.
+   - [x] Show Project-linked Files in the Projects workspace.
+   - [x] Show Box-linked Projects and Files in the Box detail view.
+   - [ ] Add direct, contextual navigation to the exact linked Project and Page.
+   - [ ] Review whether Notes and Pages need direct Project relationships, rather than relying on their Box association.
 3. [ ] **Global search** — search accessible content across modules, with useful filters and keyboard-friendly shortcuts. Enforce permissions on the server.
 4. [ ] **Quick Capture** — create a note or task quickly from anywhere, then optionally attach it to a Box or Project.
 5. [ ] **Activity Timeline** — provide a chronological view of meaningful changes and recent work, with privacy-aware visibility.
