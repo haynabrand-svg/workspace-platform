@@ -16,11 +16,17 @@ type BoxItem = {
 
 type NoteItem = { id: number; box: number; title: string; content: string; created_at: string; updated_at: string };
 type PageItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
+type ProjectItem = { id: number; box: number | null; name: string; status: string; priority: string; due_date: string | null };
+type FileItem = { id: number; box: number | null; original_name: string; content_type: string; size: number; created_at: string };
 
 export default function BoxDetail({ id }: { id: string }) {
   const [box, setBox] = useState<BoxItem | null>(null);
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [pages, setPages] = useState<PageItem[]>([]);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [files, setFiles] = useState<FileItem[]>([]);
+  const [relatedLoading, setRelatedLoading] = useState(true);
+  const [relatedError, setRelatedError] = useState("");
   const [pagesLoading, setPagesLoading] = useState(true);
   const [pagesError, setPagesError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -59,6 +65,31 @@ export default function BoxDetail({ id }: { id: string }) {
       }
     }
     void fetchPages();
+    return () => { active = false; };
+  }, [id]);
+
+  useEffect(() => {
+    let active = true;
+    async function fetchRelatedResources() {
+      try {
+        const [projectResponse, fileResponse] = await Promise.all([
+          fetch("/api/projects", { cache: "no-store" }),
+          fetch(`/api/files?box=${encodeURIComponent(id)}`, { cache: "no-store" }),
+        ]);
+        if (!projectResponse.ok || !fileResponse.ok) throw new Error();
+        const [projectData, fileData] = await Promise.all([projectResponse.json(), fileResponse.json()]);
+        if (active) {
+          const projectList: ProjectItem[] = projectData.results ?? projectData;
+          setProjects(projectList.filter((project) => project.box === Number(id)));
+          setFiles(fileData.results ?? fileData);
+        }
+      } catch {
+        if (active) setRelatedError("We couldn't load the Projects and Files linked to this Box.");
+      } finally {
+        if (active) setRelatedLoading(false);
+      }
+    }
+    void fetchRelatedResources();
     return () => { active = false; };
   }, [id]);
 
@@ -182,6 +213,20 @@ export default function BoxDetail({ id }: { id: string }) {
                 <Link className="box-detail-back" href="/pages">Manage Pages →</Link>
               </div>
               {pagesError ? <p className="boxes-error" role="alert">{pagesError}</p> : pagesLoading ? <p className="boxes-empty">Loading Pages...</p> : pages.length === 0 ? <div className="box-content-empty"><span className="empty-box-symbol">▤</span><h3>No Pages in this Box yet.</h3><p>Create a Page in the Pages library and select this Box to keep your long-form documents together.</p><Link className="box-detail-back" href="/pages">Create a Page →</Link></div> : <div className="notes-list">{pages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><h3>{page.title}</h3><p>{page.content ? page.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "No content yet."}</p><small>Updated {new Date(page.updated_at).toLocaleDateString()}</small></div><Link className="box-edit-button" href="/pages">Open in Pages →</Link></article>)}</div>}
+              <section className="notes-list-section">
+                <div className="boxes-section-title">
+                  <div><p className="eyebrow">CONNECTED WORK</p><h2>Projects &amp; Files</h2></div>
+                </div>
+                {relatedError && <p className="boxes-error" role="alert">{relatedError}</p>}
+                {relatedLoading ? <p className="boxes-empty">Loading connected resources...</p> : (
+                  <>
+                    <div className="boxes-section-title"><div><p className="eyebrow">PROJECTS</p><h3>{projects.length} linked {projects.length === 1 ? "Project" : "Projects"}</h3></div><Link className="box-detail-back" href="/projects">Manage Projects →</Link></div>
+                    {projects.length ? <div className="notes-list">{projects.map((project) => <article className="note-card" key={project.id}><div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_", " ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3></div><Link className="box-edit-button" href="/projects">View Projects →</Link></article>)}</div> : <p className="files-limit-note">No Projects are connected to this Box yet. You can link one when creating or editing a Project.</p>}
+                    <div className="boxes-section-title"><div><p className="eyebrow">FILES</p><h3>{files.length} linked {files.length === 1 ? "file" : "files"}</h3></div><Link className="box-detail-back" href="/files">Open Files →</Link></div>
+                    {files.length ? <div className="notes-list">{files.map((file) => <article className="note-card" key={file.id}><div className="note-card-copy"><div className="library-note-meta"><span>{file.content_type}</span><small>{file.size < 1024 ? `${file.size} B` : `${(file.size / 1024).toFixed(1)} KB`}</small></div><h3>{file.original_name}</h3></div><a className="box-open-button" href={`/api/files/${file.id}/download`}>Download</a></article>)}</div> : <p className="files-limit-note">No Files are connected to this Box yet. Upload a file from Files and select this Box.</p>}
+                  </>
+                )}
+              </section>
               <div className="boxes-section-title">
                 <div>
                   <p className="eyebrow">INSIDE THIS BOX</p>
