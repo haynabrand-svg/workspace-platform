@@ -62,7 +62,7 @@ export default function FilesWorkspace() {
     if (!fileId || !assets.length) return;
     const asset = assets.find((item) => String(item.id) === fileId);
     if (asset) {
-      setPreview(asset);
+      void Promise.resolve().then(() => setPreview(asset));
       const url = new URL(window.location.href);
       url.searchParams.delete("file");
       window.history.replaceState({}, "", url.toString());
