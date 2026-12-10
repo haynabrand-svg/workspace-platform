@@ -18,7 +18,7 @@ This is the working sequence for improving the existing prototype. It complement
    - [ ] Review whether Notes and Pages need direct Project relationships, rather than relying on their Box association.
 3. [x] **Global search** — authenticated search across Boxes, Projects, tasks, Pages, Notes, Files and folders, with content-type filters, owner-scoped server queries and contextual links that open the exact Box, Project, task, Page, Note, file preview or folder. Keyboard shortcuts and richer result previews remain future refinements.
 4. [x] **Quick Capture** — global floating action available on authenticated pages; create Notes (optionally linked to a Box) or Tasks (linked to a Project, with priority and due date).
-5. [ ] **Activity Timeline** — provide a chronological view of meaningful changes and recent work, with privacy-aware visibility.
+5. [x] **Activity Timeline (first version)** — record create, update and delete events for Boxes, Projects, Tasks, Notes, Pages, Files and folders; show the latest 12 owner-scoped events on Overview with contextual links. History starts when this feature is deployed; older actions are not reconstructed.
 6. [ ] **Focus Mode** — offer a distraction-reduced view centered on the current task, project or work area.
 7. [ ] **Personalization** — allow users to arrange their Overview, choose useful widgets and adapt the workspace without making the interface harder to understand.
 8. [ ] **Intelligent drag-and-drop** — make moving or linking resources between modules clear, preserve relationships, and confirm destructive actions.
