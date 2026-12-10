@@ -8,7 +8,7 @@ Deliver a small, coherent and reliable product before expanding its scope. Each 
 
 This is the working sequence for improving the existing prototype. It complements the broader release phases below; it does not replace their security and MVP requirements.
 
-1. [x] **Overview as a control center** — show useful counts, recent content, activity and clear entry points. Dashboard widgets (welcome, summary, recent Boxes, Notes, Pages, activity and module links) can be independently shown, hidden and reordered; preferences persist locally.
+1. [x] **Overview as a control center** — show useful counts, recent content, activity and clear entry points. Dashboard widgets (welcome, each summary metric, recent Boxes, Notes, Pages, activity, and each module shortcut) can be independently shown, hidden and reordered; preferences persist locally. Older saved grouped-layout choices are migrated to the corresponding new widgets.
 2. [ ] **Cross-module connections** — make relationships between Boxes, Projects, Pages, Notes and Files visible and navigable in both directions. Reuse existing relationships where possible; add new relationships only when a real workflow requires them.
 
    - [x] Attach Files to a Box and/or Project during upload.
