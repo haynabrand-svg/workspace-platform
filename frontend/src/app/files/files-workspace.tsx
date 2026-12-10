@@ -29,9 +29,11 @@ export default function FilesWorkspace() {
     setLoading(true);
     try {
       const folderQuery = currentFolder === null ? "root" : String(currentFolder);
+      const requestedFile = new URLSearchParams(window.location.search).get("file");
+      const fileLibraryUrl = requestedFile ? "/api/files" : `/api/files?folder=${encodeURIComponent(folderQuery)}`;
       const [f, a, b, p] = await Promise.all([
         fetch("/api/files/folders", { cache: "no-store" }),
-        fetch(`/api/files?folder=${encodeURIComponent(folderQuery)}`, { cache: "no-store" }),
+        fetch(fileLibraryUrl, { cache: "no-store" }),
         fetch("/api/boxes", { cache: "no-store" }),
         fetch("/api/projects", { cache: "no-store" }),
       ]);
@@ -62,7 +64,7 @@ export default function FilesWorkspace() {
     if (!fileId || !assets.length) return;
     const asset = assets.find((item) => String(item.id) === fileId);
     if (asset) {
-      void Promise.resolve().then(() => setPreview(asset));
+      void Promise.resolve().then(() => { setCurrentFolder(asset.folder); setPreview(asset); });
       const url = new URL(window.location.href);
       url.searchParams.delete("file");
       window.history.replaceState({}, "", url.toString());
