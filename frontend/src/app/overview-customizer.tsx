@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useSyncedPreference } from "@/lib/use-synced-preference";
 
 type Panel = { id: string; label: string; content: ReactNode };
 type Preferences = { order: string[]; hidden: string[] };
@@ -29,6 +30,7 @@ export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
   const [open, setOpen] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragTargetId, setDragTargetId] = useState<string | null>(null);
+  const { savePreference, resetPreference, syncStatus } = useSyncedPreference(STORAGE_KEY, CHANGE_EVENT);
   const getSnapshot = useCallback(() => window.localStorage.getItem(STORAGE_KEY) || "", []);
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "");
   const saved = useMemo(() => {
@@ -54,8 +56,7 @@ export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
   const hidden = new Set([...(saved?.hidden || []), ...legacyHidden].filter((id) => ids.includes(id)));
 
   function save(next: Preferences) {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    savePreference(next);
   }
 
   function togglePanel(id: string) {
@@ -86,8 +87,7 @@ export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
   }
 
   function reset() {
-    window.localStorage.removeItem(STORAGE_KEY);
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    resetPreference();
   }
 
   return (
@@ -119,7 +119,7 @@ export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
               </div>
             ))}
           </div>
-          <footer><span>{panels.length - hidden.size} of {panels.length} sections visible</span><button type="button" onClick={reset}>Reset layout</button></footer>
+          <footer><span>{panels.length - hidden.size} of {panels.length} widgets visible · {syncStatus === "loading" ? "Syncing…" : syncStatus === "synced" ? "Synced to your account" : "Saved on this device"}</span><button type="button" onClick={reset}>Reset layout</button></footer>
         </section>
       ) : null}
       <div className="overview-customized-panels">
