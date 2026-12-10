@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useSyncedPreference } from "@/lib/use-synced-preference";
 
 type Section = { id: string; label: string };
 type Preferences = { order: string[]; hidden: string[] };
@@ -23,6 +24,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
   const [open, setOpen] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragTargetId, setDragTargetId] = useState<string | null>(null);
+  const { savePreference, resetPreference, syncStatus } = useSyncedPreference(storageKey, "workspace-page-layout-change");
   const getSnapshot = useCallback(() => window.localStorage.getItem(storageKey) || "", [storageKey]);
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "");
   const saved = useMemo(() => {
@@ -53,8 +55,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
   }, [raw, containerId, ids]);
 
   function apply(next: Preferences) {
-    window.localStorage.setItem(storageKey, JSON.stringify(next));
-    window.dispatchEvent(new Event("workspace-page-layout-change"));
+    savePreference(next);
     const container = document.getElementById(containerId);
     if (!container) return;
     const nodes = new Map<string, HTMLElement>();
@@ -99,8 +100,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
   }
 
   function reset() {
-    window.localStorage.removeItem(storageKey);
-    window.dispatchEvent(new Event("workspace-page-layout-change"));
+    resetPreference();
     const container = document.getElementById(containerId);
     if (!container) return;
     const nodes = new Map<string, HTMLElement>();
@@ -145,7 +145,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
             </div>;
           })}
         </div>
-        <footer><span>{sections.length - hidden.size} of {sections.length} visible</span><button type="button" onClick={reset}>Reset layout</button></footer>
+        <footer><span>{sections.length - hidden.size} of {sections.length} visible · {syncStatus === "loading" ? "Syncing…" : syncStatus === "synced" ? "Synced to your account" : "Saved on this device"}</span><button type="button" onClick={reset}>Reset layout</button></footer>
       </section>}
     </div>
   );
