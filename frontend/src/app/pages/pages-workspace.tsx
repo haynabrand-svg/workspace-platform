@@ -27,7 +27,8 @@ export default function PagesWorkspace() {
     if (!itemId) return;
     const page = pages.find((entry) => String(entry.id) === itemId);
     if (page) {
-      editPage(page);
+      setEditing(page.id); setTitle(page.title); setContent(page.content); setBox(page.box ? String(page.box) : "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       window.history.replaceState({}, "", "/pages");
     }
   }, [pages]);
