@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import LogoutButton from "../logout-button";
+import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type BoxItem = {
@@ -114,7 +115,8 @@ export default function BoxesWorkspace() {
         <Link className="brand" href="/">workspace<span>.</span></Link>
         <div className="topbar-actions"><Link className="back-link" href="/">← Back to overview</Link><LogoutButton /></div>
       </header>
-      <div className="boxes-content">
+      <div className="boxes-content" id="boxes-layout-container">
+        <WorkspaceLayoutCustomizer storageKey="workspace-boxes-layout" pageLabel="BOXES PAGE" containerId="boxes-layout-container" sections={[{ id: "create-box", label: "Create a Box" }, { id: "box-library", label: "Your Boxes" }]} />
         <p className="eyebrow">YOUR PERSONAL SPACE</p>
         <div className="boxes-heading">
           <div>
@@ -123,7 +125,7 @@ export default function BoxesWorkspace() {
           </div>
           <span className="boxes-count">{boxes.length} {boxes.length === 1 ? "BOX" : "BOXES"}</span>
         </div>
-        <section className="create-box-panel">
+        <section className="create-box-panel" data-workspace-layout-section="create-box">
           <div className="create-box-heading">
             <div>
               <p className="eyebrow">{editingId === null ? "START WITH A SPACE" : "UPDATE YOUR SPACE"}</p>
@@ -156,7 +158,7 @@ export default function BoxesWorkspace() {
             </div>
           </form>
         </section>
-        <section className="your-boxes-section">
+        <section className="your-boxes-section" data-workspace-layout-section="box-library">
           <div className="boxes-section-title">
             <div>
               <p className="eyebrow">ALL YOUR SPACES</p>
