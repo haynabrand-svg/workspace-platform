@@ -1,4 +1,4 @@
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_save, pre_delete
 from django.dispatch import receiver
 
 from apps.boxes.models import Box
@@ -53,7 +53,7 @@ def record_saved_activity(sender, instance, created, raw=False, **kwargs):
     )
 
 
-@receiver(post_delete, sender=Box, dispatch_uid="activity_box_deleted")
+@receiver(pre_delete, sender=Box, dispatch_uid="activity_box_deleted")
 @receiver(post_delete, sender=Project, dispatch_uid="activity_project_deleted")
 @receiver(post_delete, sender=Task, dispatch_uid="activity_task_deleted")
 @receiver(post_delete, sender=Note, dispatch_uid="activity_note_deleted")
