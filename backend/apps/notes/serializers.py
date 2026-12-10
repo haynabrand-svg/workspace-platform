@@ -1,0 +1,23 @@
+from rest_framework import serializers
+
+from apps.boxes.models import Box
+from .models import Note
+
+
+class NoteSerializer(serializers.ModelSerializer):
+    box = serializers.PrimaryKeyRelatedField(
+        queryset=Box.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = Note
+        fields = ["id", "box", "title", "content", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+    def validate_box(self, box):
+        request = self.context.get("request")
+        if box and request and box.owner_id != request.user.id:
+            raise serializers.ValidationError("You do not have access to this Box.")
+        return box

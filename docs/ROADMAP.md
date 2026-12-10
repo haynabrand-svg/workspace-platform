@@ -4,6 +4,30 @@
 
 Deliver a small, coherent and reliable product before expanding its scope. Each phase must have working acceptance criteria. Future ideas are not commitments to implement immediately.
 
+## Current product experience backlog
+
+This is the working sequence for improving the existing prototype. It complements the broader release phases below; it does not replace their security and MVP requirements.
+
+1. [x] **Overview as a control center** — show useful counts, recent content, activity and clear entry points. Dashboard widgets (welcome, each summary metric, recent Boxes, Notes, Pages, activity, and each module shortcut) can be independently shown, hidden and reordered; preferences persist locally and sync to the signed-in account across devices. Older saved grouped-layout choices are migrated to the corresponding new widgets.
+2. [ ] **Cross-module connections** — make relationships between Boxes, Projects, Pages, Notes and Files visible and navigable in both directions. Reuse existing relationships where possible; add new relationships only when a real workflow requires them.
+
+   - [x] Attach Files to a Box and/or Project during upload.
+   - [x] Show Project-linked Files in the Projects workspace.
+   - [x] Show Box-linked Projects and Files in the Box detail view.
+   - [x] Add direct, contextual navigation to the exact linked Project, Page, Note and File preview, including files nested in folders.
+   - [x] Show a Project’s Box-linked Pages and Notes directly in the Project overview, with exact links. Keep the Box as the shared organizing relationship for now; add direct Project links only if a distinct workflow requires them.
+3. [x] **Global search** — authenticated search across Boxes, Projects, tasks, Pages, Notes, Files and folders, with content-type filters, owner-scoped server queries and contextual links that open the exact Box, Project, task, Page, Note, file preview or folder. Keyboard shortcuts and richer result previews remain future refinements.
+4. [x] **Quick Capture** — global floating action available on authenticated pages; create Notes (optionally linked to a Box) or Tasks (linked to a Project, with priority and due date).
+5. [x] **Activity Timeline (first version)** — record create, update and delete events for Boxes, Projects, Tasks, Notes, Pages, Files and folders; show the latest 12 owner-scoped events on Overview with contextual links. History starts when this feature is deployed; older actions are not reconstructed.
+6. [x] **Focus Mode (first version)** — provide a persistent, accessible toggle across authenticated pages that hides the sidebar and expands the current work area. The preference is stored locally and syncs to the signed-in account.
+7. [x] **Personalization (appearance, first version)** — let users customize each authenticated page independently with color presets, custom background/accent colors and an optional HTTPS background image. Preferences persist locally per page, sync to the signed-in account and can be reset. Overview widgets and module-page sections can be independently shown/hidden and reordered with account-synced preferences. Pointer-based drag controls support touch, pen and mouse, with keyboard and arrow alternatives.
+8. [ ] **Intelligent drag-and-drop** — make moving or linking resources between modules clear, preserve relationships, and confirm destructive actions.
+
+### Collaboration follow-through (currently parked)
+
+- [ ] **Meeting follow-through** — once Meetings can be tested with a second device, connect meeting outcomes to Notes, Tasks, Projects and Files. A meeting should be able to produce follow-up work without duplicating information.
+- [ ] Resume end-to-end invitation, audio, video and device testing before adding more meeting features.
+
 ## Phase 0 — Product and technical foundations
 
 - Product overview and architecture documentation.
@@ -18,7 +42,10 @@ Deliver a small, coherent and reliable product before expanding its scope. Each 
 ## Phase 1 — MVP foundation
 
 ### Identity and spaces
-- Account registration and login.
+- [x] Account registration and login (prototype: username/email registration, password login, JWT sessions).
+- [x] Private Box ownership and per-user Notes isolation.
+- [ ] Email verification, password recovery, rate limiting and MFA.
+- [ ] Personal Space and Workspace membership.
 - Personal Space.
 - Workspace creation and membership.
 - Basic roles and invitations.
@@ -49,10 +76,17 @@ Deliver a small, coherent and reliable product before expanding its scope. Each 
 
 **Exit criteria:** an individual can organize personal work; a small team can collaborate in a Workspace; private data remains isolated; critical workflows have automated tests.
 
-## Phase 2 — Usability and collaboration improvements
+## Phase 2 — Usability, specialized spaces and collaboration improvements
 
+- Specialized Box templates and layouts built on the same core Box model, rather than separate products:
+  - **Study Space:** assignments, courses, revision plans, deadlines and study resources.
+  - **Creative Studio:** design, painting, sketches, inspiration boards and creative project resources.
+  - **Business Space:** structured data, sales, inventory, customers and simple dashboards.
+  - **Personal / Project Space:** adaptable organization for personal goals and ongoing projects.
+- Keep templates optional: users can still start with a blank Box and customize it.
+- Validate each template with real user workflows before adding specialized features or complex data models.
 - Full Messenger: direct messages, group conversations and channels.
-- More complete calendar and reminders.
+- More complete calendar, reminders and recurring planning.
 - Advanced activity and notification preferences.
 - Better file previews and version history.
 - Improved real-time updates.

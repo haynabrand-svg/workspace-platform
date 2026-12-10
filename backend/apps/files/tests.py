@@ -1,0 +1,112 @@
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from rest_framework.test import APITestCase
+from apps.projects.models import Project
+from .models import FileAsset, FileFolder
+
+
+class FilesAPITests(APITestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(username="files-owner", password="test-pass-123")
+        self.other = User.objects.create_user(username="files-other", password="test-pass-123")
+        self.client.force_authenticate(self.user)
+
+    def test_upload_and_download_file(self):
+        upload = SimpleUploadedFile("brief.txt", b"hello workspace", content_type="text/plain")
+        created = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
+        self.assertEqual(created.status_code, 201)
+        asset = FileAsset.objects.get(id=created.data["id"])
+        self.assertEqual(asset.owner, self.user)
+        downloaded = self.client.get(f"/api/v1/files/{asset.id}/download/")
+        self.assertEqual(downloaded.status_code, 200)
+        self.assertEqual(b"".join(downloaded.streaming_content) if hasattr(downloaded, "streaming_content") else downloaded.content, b"hello workspace")
+
+    def test_create_folder_and_upload_into_it(self):
+        folder = self.client.post("/api/v1/files/folders/", {"name": "Research"}, format="json")
+        self.assertEqual(folder.status_code, 201)
+        upload = SimpleUploadedFile("notes.txt", b"notes", content_type="text/plain")
+        created = self.client.post("/api/v1/files/", {"upload": upload, "folder": folder.data["id"]}, format="multipart")
+        self.assertEqual(created.status_code, 201)
+
+    def test_cannot_use_another_users_folder(self):
+        foreign = FileFolder.objects.create(owner=self.other, name="Private")
+        upload = SimpleUploadedFile("notes.txt", b"notes", content_type="text/plain")
+        response = self.client.post("/api/v1/files/", {"upload": upload, "folder": foreign.id}, format="multipart")
+        self.assertEqual(response.status_code, 400)
+
+    def test_users_only_see_their_files(self):
+        FileAsset.objects.create(owner=self.other, original_name="secret.txt", size=1, data=b"x")
+        response = self.client.get("/api/v1/files/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 0)
+
+    def test_file_listing_does_not_select_binary_content(self):
+        FileAsset.objects.create(
+            owner=self.user, original_name="large.pdf", content_type="application/pdf",
+            size=1024, data=b"x" * 1024,
+        )
+        with CaptureQueriesContext(connection) as captured:
+            response = self.client.get("/api/v1/files/")
+        self.assertEqual(response.status_code, 200)
+        asset_queries = [
+            query["sql"].lower() for query in captured
+            if "fileasset" in query["sql"].lower() and query["sql"].lstrip().lower().startswith("select")
+        ]
+        self.assertTrue(asset_queries)
+        self.assertTrue(all('"data"' not in query and ', data' not in query for query in asset_queries))
+
+    def test_project_filter_returns_only_current_users_files(self):
+        own_project = Project.objects.create(owner=self.user, name="Own project")
+        foreign_project = Project.objects.create(owner=self.other, name="Foreign project")
+        own_file = FileAsset.objects.create(
+            owner=self.user, project=own_project, original_name="own.txt", size=1, data=b"x",
+        )
+        FileAsset.objects.create(
+            owner=self.other, project=foreign_project, original_name="private.txt", size=1, data=b"x",
+        )
+        response = self.client.get(f"/api/v1/files/?project={own_project.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["id"] for item in response.data], [own_file.id])
+        self.assertEqual(self.client.get(f"/api/v1/files/?project={foreign_project.id}").data, [])
+
+    def test_html_download_preserves_filename_and_attachment_header(self):
+        asset = FileAsset.objects.create(
+            owner=self.user,
+            original_name="prototype.html",
+            content_type="text/html",
+            size=28,
+            data=b"<html><body>Hello</body></html>",
+        )
+        response = self.client.get(f"/api/v1/files/{asset.id}/download/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("attachment", response["Content-Disposition"])
+        self.assertIn("prototype.html", response["Content-Disposition"])
+        self.assertEqual(response["Content-Type"], "text/html")
+
+    def test_preview_is_inline_but_sandboxed(self):
+        asset = FileAsset.objects.create(
+            owner=self.user,
+            original_name="preview.html",
+            content_type="text/html",
+            size=28,
+            data=b"<html><body>Hello</body></html>",
+        )
+        response = self.client.get(f"/api/v1/files/{asset.id}/preview/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("inline", response["Content-Disposition"])
+        self.assertIn("sandbox", response["Content-Security-Policy"])
+        self.assertEqual(b"".join(response.streaming_content), b"<html><body>Hello</body></html>")
+
+    def test_nested_folder_can_be_created(self):
+        parent = FileFolder.objects.create(owner=self.user, name="Projects")
+        response = self.client.post("/api/v1/files/folders/", {"name": "Website", "parent": parent.id}, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["parent"], parent.id)
+
+    def test_upload_size_is_limited(self):
+        upload = SimpleUploadedFile("large.bin", b"x" * (FileAsset.MAX_FILE_SIZE + 1))
+        response = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
+        self.assertEqual(response.status_code, 400)
