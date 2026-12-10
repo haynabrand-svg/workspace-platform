@@ -1,4 +1,4 @@
-from django.db.models import Q
+import json\n\nfrom django.db.models import Q
 from django.db.models.functions import Substr
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
@@ -12,7 +12,7 @@ from apps.notes.models import Note
 from apps.pages.models import Page
 from apps.projects.models import Project, Task
 
-from .models import ActivityEvent
+from .models import ActivityEvent, UserPreference
 
 
 @require_GET
@@ -148,3 +148,49 @@ class GlobalSearchView(APIView):
             if item["updated_at"] is not None:
                 item["updated_at"] = item["updated_at"].isoformat()
         return Response({"query": query, "results": results, "count": len(results)})
+
+
+class UserPreferenceView(APIView):
+    permission_classes = [IsAuthenticated]
+    allowed_keys = {
+        "overview-layout",
+        "boxes-layout",
+        "files-layout",
+        "notes-layout",
+        "pages-layout",
+        "projects-layout",
+    }
+    max_payload_bytes = 32 * 1024
+
+    def get(self, request, key):
+        if key not in self.allowed_keys:
+            return Response({"detail": "Unknown preference key."}, status=404)
+        preference = UserPreference.objects.filter(owner=request.user, key=key).first()
+        return Response({
+            "key": key,
+            "value": preference.value if preference else None,
+            "updated_at": preference.updated_at.isoformat() if preference else None,
+        })
+
+    def put(self, request, key):
+        if key not in self.allowed_keys:
+            return Response({"detail": "Unknown preference key."}, status=404)
+        value = request.data.get("value") if isinstance(request.data, dict) else None
+        if not isinstance(value, dict):
+            return Response({"detail": "Preference value must be a JSON object."}, status=400)
+        try:
+            payload_size = len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
+        except (TypeError, ValueError):
+            return Response({"detail": "Preference value must be valid JSON."}, status=400)
+        if payload_size > self.max_payload_bytes:
+            return Response({"detail": "Preference value is too large."}, status=413)
+        preference, _ = UserPreference.objects.update_or_create(
+            owner=request.user,
+            key=key,
+            defaults={"value": value},
+        )
+        return Response({
+            "key": key,
+            "value": preference.value,
+            "updated_at": preference.updated_at.isoformat(),
+        })
