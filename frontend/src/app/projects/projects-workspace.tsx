@@ -37,20 +37,17 @@ export default function ProjectsWorkspace() {
       const [pd, bd, fd] = await Promise.all([p.json(), b.json(), f.json()]);
       setProjects(pd.results ?? pd);
       setBoxes(bd.results ?? bd);
+      const params = new URLSearchParams(window.location.search);
+      const projectId = Number(params.get("project"));
+      const taskId = Number(params.get("task"));
+      if (Number.isInteger(projectId) && projectId > 0) setTargetProjectId(projectId);
+      if (Number.isInteger(taskId) && taskId > 0) setTargetTaskId(taskId);
       setFiles(fd.results ?? fd);
     } catch { setError("Projects couldn't be loaded. Refresh the page and try again."); }
     finally { setLoading(false); }
   }, []);
 
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const projectId = Number(params.get("project"));
-    const taskId = Number(params.get("task"));
-    if (Number.isInteger(projectId) && projectId > 0) setTargetProjectId(projectId);
-    if (Number.isInteger(taskId) && taskId > 0) setTargetTaskId(taskId);
-  }, []);
 
   useEffect(() => {
     if (targetTaskId) document.getElementById(`task-${targetTaskId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
