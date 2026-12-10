@@ -535,3 +535,16 @@ a.activity-item:hover .activity-copy strong { color: var(--accent-dark); }
 .activity-copy small { color: #92998e; font-size: 10px; text-transform: capitalize; }
 .activity-item time { flex: 0 0 auto; color: #92998e; font-size: 9px; }
 @media (max-width: 520px) { .activity-item { gap: 9px; } .activity-item time { font-size: 8px; } }
+
+
+/* Focus Mode */
+.focus-mode-toggle { position:fixed; right:26px; bottom:84px; z-index:19; display:inline-flex; min-height:40px; align-items:center; gap:8px; padding:0 14px; border:1px solid #dfe5d9; border-radius:999px; background:#fff; color:#596653; box-shadow:0 5px 20px rgba(32,37,31,.1); font:inherit; font-size:10px; font-weight:700; cursor:pointer; transition:background .18s ease, color .18s ease, transform .18s ease; }
+.focus-mode-toggle:hover { transform:translateY(-1px); background:#f4f7f1; }
+.focus-mode-toggle:focus-visible { outline:3px solid #b8c7ad; outline-offset:3px; }
+.focus-mode-toggle.is-active { border-color:#53664b; background:#53664b; color:#fff; }
+.focus-mode-toggle > span { font-size:15px; line-height:1; }
+html.focus-mode .workspace-app .sidebar { display:none; }
+html.focus-mode .workspace-app .main-content { margin-left:0; }
+html.focus-mode .workspace-app .topbar { padding-left:clamp(20px,5vw,72px); padding-right:clamp(20px,5vw,72px); }
+html.focus-mode .workspace-app .dashboard-content { max-width:1440px; margin:0 auto; padding-right:clamp(20px,5vw,72px); padding-left:clamp(20px,5vw,72px); }
+@media(max-width:520px) { .focus-mode-toggle { right:15px; bottom:69px; min-height:38px; padding:0 12px; } }
