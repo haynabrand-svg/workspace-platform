@@ -54,12 +54,12 @@ def record_saved_activity(sender, instance, created, raw=False, **kwargs):
 
 
 @receiver(pre_delete, sender=Box, dispatch_uid="activity_box_deleted")
-@receiver(post_delete, sender=Project, dispatch_uid="activity_project_deleted")
-@receiver(post_delete, sender=Task, dispatch_uid="activity_task_deleted")
-@receiver(post_delete, sender=Note, dispatch_uid="activity_note_deleted")
-@receiver(post_delete, sender=Page, dispatch_uid="activity_page_deleted")
-@receiver(post_delete, sender=FileAsset, dispatch_uid="activity_file_deleted")
-@receiver(post_delete, sender=FileFolder, dispatch_uid="activity_folder_deleted")
+@receiver(pre_delete, sender=Project, dispatch_uid="activity_project_deleted")
+@receiver(pre_delete, sender=Task, dispatch_uid="activity_task_deleted")
+@receiver(pre_delete, sender=Note, dispatch_uid="activity_note_deleted")
+@receiver(pre_delete, sender=Page, dispatch_uid="activity_page_deleted")
+@receiver(pre_delete, sender=FileAsset, dispatch_uid="activity_file_deleted")
+@receiver(pre_delete, sender=FileFolder, dispatch_uid="activity_folder_deleted")
 def record_deleted_activity(sender, instance, **kwargs):
     details = activity_details(instance)
     if not details:
