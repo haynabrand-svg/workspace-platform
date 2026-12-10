@@ -1,4 +1,6 @@
-import json\n\nfrom django.db.models import Q
+import json
+
+from django.db.models import Q
 from django.db.models.functions import Substr
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
