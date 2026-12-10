@@ -21,6 +21,17 @@ export default function PagesWorkspace() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
 
+  useEffect(() => {
+    if (!pages.length) return;
+    const itemId = new URLSearchParams(window.location.search).get("item");
+    if (!itemId) return;
+    const page = pages.find((entry) => String(entry.id) === itemId);
+    if (page) {
+      editPage(page);
+      window.history.replaceState({}, "", "/pages");
+    }
+  }, [pages]);
+
   const load = useCallback(async () => {
     try {
       const [pageResponse, boxResponse] = await Promise.all([
