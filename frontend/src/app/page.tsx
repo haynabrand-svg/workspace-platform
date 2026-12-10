@@ -26,7 +26,8 @@ export default async function HomePage() {
   const data = await getWorkspaceData();
   const recentNotes = data.notes.slice(0, 4);
   const recentBoxes = data.boxes.slice(0, 3);
-  const recentPages = data.pages.slice(0, 4);\n  const recentActivity = data.activity.slice(0, 8);
+  const recentPages = data.pages.slice(0, 4);
+  const recentActivity = data.activity.slice(0, 8);
 
   return (
     <div className="workspace-app">
