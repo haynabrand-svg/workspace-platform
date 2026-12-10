@@ -15,7 +15,6 @@ const PRESETS = [
   { name: "Lavender", background: "#f8f6fb", accent: "#8a76a8" },
   { name: "Rose", background: "#fcf7f7", accent: "#b77d86" },
   { name: "Sand", background: "#faf7f0", accent: "#a58a5e" },
-  { name: "Midnight", background: "#202832", accent: "#9bb8d2" },
 ];
 
 function readThemes(): ThemeMap {
