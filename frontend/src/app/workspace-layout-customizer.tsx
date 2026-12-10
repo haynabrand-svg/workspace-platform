@@ -22,6 +22,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
 }) {
   const [open, setOpen] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragTargetId, setDragTargetId] = useState<string | null>(null);
   const getSnapshot = useCallback(() => window.localStorage.getItem(storageKey) || "", [storageKey]);
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "");
   const saved = useMemo(() => {
@@ -120,28 +121,22 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
       </button>
       {open && <section className="overview-customizer-panel" aria-label={`Customize ${pageLabel}`}>
         <header><div><p className="eyebrow">{pageLabel}</p><h2>Arrange sections</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close settings">×</button></header>
-        <p className="overview-customizer-help">Drag the grip to reorder sections, or use the arrow controls. Your choices are saved on this device.</p>
+        <p className="overview-customizer-help">Drag the grip to reorder sections, or use the arrow controls. Your choices sync to your account when you are signed in.</p>
         <div className="overview-customizer-list">
           {ordered.map((id, index) => {
             const section = sections.find((item) => item.id === id)!;
             return <div
-              className={"overview-customizer-row workspace-layout-row " + (draggingId === id ? "is-dragging" : "")}
+              className={"overview-customizer-row workspace-layout-row " + (draggingId === id ? "is-dragging" : "") + (dragTargetId === id ? " is-drop-target" : "")}
               key={id}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => {
-                event.preventDefault();
-                if (draggingId) reorder(draggingId, id);
-                setDraggingId(null);
-              }}
+              data-widget-id={id}
             >
-              <span className="workspace-layout-drag-handle" draggable
-                onDragStart={(event) => {
-                  setDraggingId(id);
-                  event.dataTransfer.effectAllowed = "move";
-                  event.dataTransfer.setData("text/plain", id);
-                }}
-                onDragEnd={() => setDraggingId(null)}
-                aria-label={"Drag to move " + section.label} title="Drag to reorder">⠿</span>
+              <span className="workspace-layout-drag-handle" role="button" tabIndex={0}
+                onPointerDown={(event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); setDraggingId(id); setDragTargetId(id); }}
+                onPointerMove={(event) => { if (!draggingId) return; const row = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-widget-id]"); if (row?.dataset.widgetId) setDragTargetId(row.dataset.widgetId); }}
+                onPointerUp={() => { if (draggingId && dragTargetId) reorder(draggingId, dragTargetId); setDraggingId(null); setDragTargetId(null); }}
+                onPointerCancel={() => { setDraggingId(null); setDragTargetId(null); }}
+                onKeyDown={(event) => { if (event.key === "ArrowUp") { event.preventDefault(); move(id, -1); } if (event.key === "ArrowDown") { event.preventDefault(); move(id, 1); } }}
+                aria-label={"Drag or use arrow keys to move " + section.label} title="Drag to reorder">⠿</span>
               <label><input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} /><span>{section.label}</span></label>
               <div className="workspace-layout-fallback-controls">
                 <button type="button" onClick={() => move(id, -1)} disabled={index === 0} aria-label={"Move " + section.label + " up"}>↑</button>
