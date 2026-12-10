@@ -52,7 +52,7 @@ export default function FilesWorkspace() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const folder = params.get("folder");
-    if (folder && folder !== "root" && /^\d+$/.test(folder)) setCurrentFolder(Number(folder));
+    if (folder && folder !== "root" && /^\d+$/.test(folder)) void Promise.resolve().then(() => setCurrentFolder(Number(folder)));
   }, []);
 
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
