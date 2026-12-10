@@ -3,6 +3,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APITestCase
+from apps.projects.models import Project
 from .models import FileAsset, FileFolder
 
 
@@ -56,6 +57,20 @@ class FilesAPITests(APITestCase):
         ]
         self.assertTrue(asset_queries)
         self.assertTrue(all('"data"' not in query and ', data' not in query for query in asset_queries))
+
+    def test_project_filter_returns_only_current_users_files(self):
+        own_project = Project.objects.create(owner=self.user, name="Own project")
+        foreign_project = Project.objects.create(owner=self.other, name="Foreign project")
+        own_file = FileAsset.objects.create(
+            owner=self.user, project=own_project, original_name="own.txt", size=1, data=b"x",
+        )
+        FileAsset.objects.create(
+            owner=self.other, project=foreign_project, original_name="private.txt", size=1, data=b"x",
+        )
+        response = self.client.get(f"/api/v1/files/?project={own_project.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["id"] for item in response.data], [own_file.id])
+        self.assertEqual(self.client.get(f"/api/v1/files/?project={foreign_project.id}").data, [])
 
     def test_html_download_preserves_filename_and_attachment_header(self):
         asset = FileAsset.objects.create(
