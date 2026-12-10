@@ -21,6 +21,17 @@ export default function NotesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!notes.length) return;
+    const itemId = new URLSearchParams(window.location.search).get("item");
+    if (!itemId) return;
+    const note = notes.find((entry) => String(entry.id) === itemId);
+    if (note) {
+      editNote(note);
+      window.history.replaceState({}, "", "/notes");
+    }
+  }, [notes]);
+
   const load = useCallback(async () => {
     try {
       const [boxResponse, noteResponse] = await Promise.all([
