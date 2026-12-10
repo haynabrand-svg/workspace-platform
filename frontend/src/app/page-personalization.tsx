@@ -95,8 +95,7 @@ export default function PagePersonalization() {
   function resetPage() {
     const themes = readThemes();
     delete themes[key];
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(themes));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    savePreference(themes);
     setImageDraft("");
   }
 
