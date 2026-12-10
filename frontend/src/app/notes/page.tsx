@@ -21,18 +21,6 @@ export default function NotesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!notes.length) return;
-    const itemId = new URLSearchParams(window.location.search).get("item");
-    if (!itemId) return;
-    const note = notes.find((entry) => String(entry.id) === itemId);
-    if (note) {
-      setEditing(note.id); setTitle(note.title); setContent(note.content); setBox(note.box ? String(note.box) : "");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      window.history.replaceState({}, "", "/notes");
-    }
-  }, [notes]);
-
   const load = useCallback(async () => {
     try {
       const [boxResponse, noteResponse] = await Promise.all([
@@ -43,6 +31,12 @@ export default function NotesPage() {
       const [boxData, noteData] = await Promise.all([boxResponse.json(), noteResponse.json()]);
       setBoxes(boxData);
       setNotes(noteData);
+      const itemId = new URLSearchParams(window.location.search).get("item");
+      const requestedNote = noteData.find((entry: NoteItem) => String(entry.id) === itemId);
+      if (requestedNote) {
+        setEditing(requestedNote.id); setTitle(requestedNote.title); setContent(requestedNote.content); setBox(requestedNote.box ? String(requestedNote.box) : "");
+        window.history.replaceState({}, "", "/notes");
+      }
     } catch {
       setError("We couldn't load your Notes. Please refresh and try again.");
     } finally {
