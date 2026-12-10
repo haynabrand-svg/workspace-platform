@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import LogoutButton from "./logout-button";\nimport OverviewCustomizer from "./overview-customizer";
+import LogoutButton from "./logout-button";
+import OverviewCustomizer from "./overview-customizer";
 import { backendFetch } from "@/lib/backend";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
