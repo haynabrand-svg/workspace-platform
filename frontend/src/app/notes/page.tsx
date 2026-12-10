@@ -27,7 +27,8 @@ export default function NotesPage() {
     if (!itemId) return;
     const note = notes.find((entry) => String(entry.id) === itemId);
     if (note) {
-      editNote(note);
+      setEditing(note.id); setTitle(note.title); setContent(note.content); setBox(note.box ? String(note.box) : "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       window.history.replaceState({}, "", "/notes");
     }
   }, [notes]);
