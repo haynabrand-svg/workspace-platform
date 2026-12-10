@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";\nimport { useSyncedPreference } from "@/lib/use-synced-preference";
 
 const STORAGE_KEY = "workspace-focus-mode";
 const CHANGE_EVENT = "workspace-focus-mode-change";
@@ -23,7 +23,7 @@ function getServerSnapshot() {
 }
 
 export default function FocusMode() {
-  const enabled = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const enabled = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);\n  const { savePreference } = useSyncedPreference(STORAGE_KEY, CHANGE_EVENT);
 
   useEffect(() => {
     document.documentElement.classList.toggle("focus-mode", enabled);
