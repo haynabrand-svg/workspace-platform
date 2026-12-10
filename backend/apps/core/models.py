@@ -29,3 +29,25 @@ class ActivityEvent(models.Model):
 
     def __str__(self):
         return f"{self.get_event_type_display()} {self.object_type}: {self.title}"
+
+
+class UserPreference(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="workspace_preferences",
+    )
+    key = models.SlugField(max_length=64)
+    value = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "key"], name="unique_user_preference_key"),
+        ]
+        indexes = [
+            models.Index(fields=["owner", "key"], name="preference_owner_key_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.owner_id}: {self.key}"
