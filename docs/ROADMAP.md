@@ -20,7 +20,7 @@ This is the working sequence for improving the existing prototype. It complement
 4. [x] **Quick Capture** — global floating action available on authenticated pages; create Notes (optionally linked to a Box) or Tasks (linked to a Project, with priority and due date).
 5. [x] **Activity Timeline (first version)** — record create, update and delete events for Boxes, Projects, Tasks, Notes, Pages, Files and folders; show the latest 12 owner-scoped events on Overview with contextual links. History starts when this feature is deployed; older actions are not reconstructed.
 6. [x] **Focus Mode (first version)** — provide a persistent, accessible toggle across authenticated pages that hides the sidebar and expands the current work area. The preference is stored locally in the browser.
-7. [x] **Personalization (appearance, first version)** — let users customize each authenticated page independently with color presets, custom background/accent colors and an optional HTTPS background image. Preferences persist locally per page and can be reset. Overview widget visibility/order and account-synced preferences remain future work.
+7. [x] **Personalization (appearance, first version)** — let users customize each authenticated page independently with color presets, custom background/accent colors and an optional HTTPS background image. Preferences persist locally per page and can be reset. Overview sections can now be shown/hidden and reordered with local device preferences; account-synced preferences and finer-grained panel controls remain future work.
 8. [ ] **Intelligent drag-and-drop** — make moving or linking resources between modules clear, preserve relationships, and confirm destructive actions.
 
 ### Collaboration follow-through (currently parked)
