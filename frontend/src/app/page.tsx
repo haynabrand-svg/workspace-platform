@@ -34,6 +34,7 @@ export default async function HomePage() {
         <div className="sidebar-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Workspace navigation">
           <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Overview</Link>
+          <Link className="nav-link" href="/search"><span className="nav-icon">⌕</span>Search</Link>
           <Link className="nav-link" href="/boxes"><span className="nav-icon">▦</span>Boxes</Link>
           <Link className="nav-link" href="/pages"><span className="nav-icon">▤</span>Pages</Link>
           <Link className="nav-link" href="/notes"><span className="nav-icon">▧</span>Notes</Link>
