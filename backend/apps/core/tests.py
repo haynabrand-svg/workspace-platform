@@ -3,8 +3,10 @@ from django.test import SimpleTestCase
 from rest_framework.test import APIClient, APITestCase
 
 from apps.boxes.models import Box
+from apps.files.models import FileAsset
 from apps.notes.models import Note
 from apps.pages.models import Page
+from apps.projects.models import Project, Task
 
 
 class HealthCheckTests(SimpleTestCase):
@@ -59,8 +61,55 @@ class OverviewEndpointTests(APITestCase):
         self.assertEqual(response.json()["pages"], [])
 
     def test_overview_requires_authentication(self):
-        unauthenticated_client = APIClient()
-
-        response = unauthenticated_client.get("/api/v1/overview/")
-
+        response = APIClient().get("/api/v1/overview/")
         self.assertEqual(response.status_code, 401)
+
+
+class GlobalSearchEndpointTests(APITestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(username="search-user", password="test-password-123")
+        self.other_user = user_model.objects.create_user(username="search-other", password="test-password-123")
+        self.client.force_authenticate(self.user)
+
+    def test_search_finds_owned_content_across_modules(self):
+        box = Box.objects.create(owner=self.user, name="Solar Box", description="Energy research")
+        project = Project.objects.create(owner=self.user, box=box, name="Solar Project")
+        Task.objects.create(project=project, title="Review solar panels")
+        Page.objects.create(owner=self.user, title="Solar notes", content="Research findings")
+        Note.objects.create(owner=self.user, title="Solar idea", content="Clean energy")
+        FileAsset.objects.create(owner=self.user, original_name="solar-report.pdf", content_type="application/pdf", size=4, data=b"data")
+
+        response = self.client.get("/api/v1/search/?q=solar")
+
+        self.assertEqual(response.status_code, 200)
+        found_types = {item["type"] for item in response.json()["results"]}
+        self.assertTrue({"box", "project", "task", "page", "note", "file"}.issubset(found_types))
+
+    def test_search_never_returns_another_users_content(self):
+        Box.objects.create(owner=self.other_user, name="Secret solar box")
+        Note.objects.create(owner=self.other_user, title="Secret solar note")
+        Project.objects.create(owner=self.other_user, name="Secret solar project")
+
+        response = self.client.get("/api/v1/search/?q=solar")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["count"], 0)
+
+    def test_search_type_filter_and_short_query(self):
+        Box.objects.create(owner=self.user, name="Solar Box")
+        Note.objects.create(owner=self.user, title="Solar note")
+
+        response = self.client.get("/api/v1/search/?q=solar&type=note")
+        self.assertEqual({item["type"] for item in response.json()["results"]}, {"note"})
+
+        short_response = self.client.get("/api/v1/search/?q=s")
+        self.assertEqual(short_response.json()["results"], [])
+
+    def test_search_requires_authentication(self):
+        response = APIClient().get("/api/v1/search/?q=solar")
+        self.assertEqual(response.status_code, 401)
+
+    def test_search_rejects_unknown_type(self):
+        response = self.client.get("/api/v1/search/?q=solar&type=unknown")
+        self.assertEqual(response.status_code, 400)
