@@ -3,7 +3,7 @@ from django.test import SimpleTestCase
 from rest_framework.test import APIClient, APITestCase
 
 from apps.boxes.models import Box
-from apps.files.models import FileAsset
+from apps.files.models import FileAsset, FileFolder
 from apps.notes.models import Note
 from apps.pages.models import Page
 from apps.projects.models import Project, Task
@@ -75,16 +75,20 @@ class GlobalSearchEndpointTests(APITestCase):
     def test_search_finds_owned_content_across_modules(self):
         box = Box.objects.create(owner=self.user, name="Solar Box", description="Energy research")
         project = Project.objects.create(owner=self.user, box=box, name="Solar Project")
-        Task.objects.create(project=project, title="Review solar panels")
+        task = Task.objects.create(project=project, title="Review solar panels")
         Page.objects.create(owner=self.user, title="Solar notes", content="Research findings")
         Note.objects.create(owner=self.user, title="Solar idea", content="Clean energy")
-        FileAsset.objects.create(owner=self.user, original_name="solar-report.pdf", content_type="application/pdf", size=4, data=b"data")
+        folder = FileFolder.objects.create(owner=self.user, name="Solar research")
+        asset = FileAsset.objects.create(owner=self.user, folder=folder, original_name="solar-report.pdf", content_type="application/pdf", size=4, data=b"data")
 
         response = self.client.get("/api/v1/search/?q=solar")
 
         self.assertEqual(response.status_code, 200)
         found_types = {item["type"] for item in response.json()["results"]}
         self.assertTrue({"box", "project", "task", "page", "note", "file"}.issubset(found_types))
+        by_type = {item["type"]: item for item in response.json()["results"]}
+        self.assertEqual(by_type["task"]["url"], f"/projects?project={project.pk}&task={task.pk}")
+        self.assertEqual(by_type["file"]["url"], f"/files?folder={folder.pk}&file={asset.pk}")
 
     def test_search_never_returns_another_users_content(self):
         Box.objects.create(owner=self.other_user, name="Secret solar box")
