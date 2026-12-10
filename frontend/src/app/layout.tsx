@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
 import QuickCapture from "./quick-capture";
+import FocusMode from "./focus-mode";
 
 export const metadata: Metadata = {
   title: "Workspace Platform",
@@ -20,7 +21,7 @@ export default async function RootLayout({
     <html lang="en">
       <body>
         {children}
-        {authenticated ? <QuickCapture /> : null}
+        {authenticated ? <><QuickCapture /><FocusMode /></> : null}
       </body>
     </html>
   );
