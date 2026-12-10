@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";\nimport { useSyncedPreference } from "@/lib/use-synced-preference";
 
 type PageTheme = { background: string; accent: string; image: string };
 type ThemeMap = Record<string, PageTheme>;
@@ -46,7 +46,7 @@ function pageLabel(key: string) {
 }
 
 export default function PagePersonalization() {
-  const pathname = usePathname();
+  const pathname = usePathname();\n  const { savePreference, syncStatus } = useSyncedPreference(STORAGE_KEY, CHANGE_EVENT);
   const key = pageKey(pathname);
   const snapshot = useCallback(() => {
     const theme = readThemes()[key] || DEFAULT_THEME;
@@ -133,7 +133,7 @@ export default function PagePersonalization() {
             </div>
             {theme.image ? <div className="personalization-image-actions"><span>Background image active</span><button type="button" onClick={() => save({ ...theme, image: "" })}>Remove image</button></div> : <p className="personalization-help">Use a public HTTPS image link. The image is applied to this page only.</p>}
           </div>
-          <footer className="personalization-footer"><span>Saved on this device · per page</span><button type="button" onClick={resetPage}>Reset page</button></footer>
+          <footer className="personalization-footer"><span>{syncStatus === "loading" ? "Syncing…" : syncStatus === "synced" ? "Synced to your account · per page" : "Saved on this device · per page"}</span><button type="button" onClick={resetPage}>Reset page</button></footer>
         </section>
       ) : null}
     </div>
