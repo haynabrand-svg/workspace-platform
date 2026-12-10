@@ -45,9 +45,6 @@ class UserPreference(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["owner", "key"], name="unique_user_preference_key"),
         ]
-        indexes = [
-            models.Index(fields=["owner", "key"], name="preference_owner_key_idx"),
-        ]
 
     def __str__(self):
         return f"{self.owner_id}: {self.key}"
