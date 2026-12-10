@@ -1,4 +1,5 @@
-from django.db.models import Q, Substr
+from django.db.models import Q
+from django.db.models.functions import Substr
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 from rest_framework.permissions import IsAuthenticated
