@@ -27,6 +27,7 @@ function subscribe(callback: () => void) {
 
 export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
   const [open, setOpen] = useState(false);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const getSnapshot = useCallback(() => window.localStorage.getItem(STORAGE_KEY) || "", []);
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => "");
   const saved = useMemo(() => {
@@ -34,11 +35,15 @@ export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
     catch { return null; }
   }, [raw]);
   const ids = panels.map((panel) => panel.id);
-  const order = saved?.order?.filter((id) => ids.includes(id)) || [];
+  const legacyOrder = saved?.order?.map((id) => id === "recent-content" ? "recent-boxes" : id) || [];
+  const order = legacyOrder.filter((id) => ids.includes(id));
   const orderedPanels = [...order, ...ids.filter((id) => !order.includes(id))]
     .map((id) => panels.find((panel) => panel.id === id)!)
     .filter(Boolean);
-  const hidden = new Set(saved?.hidden?.filter((id) => ids.includes(id)) || []);
+  const legacyHidden = saved?.hidden?.includes("recent-content")
+    ? ["recent-boxes", "recent-notes", "recent-pages", "activity"]
+    : [];
+  const hidden = new Set([...(saved?.hidden || []), ...legacyHidden].filter((id) => ids.includes(id)));
 
   function save(next: Preferences) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -61,6 +66,17 @@ export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
     save({ order: next, hidden: [...hidden] });
   }
 
+  function reorder(draggedId: string, targetId: string) {
+    if (draggedId === targetId) return;
+    const next = orderedPanels.map((panel) => panel.id);
+    const from = next.indexOf(draggedId);
+    const to = next.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    next.splice(from, 1);
+    next.splice(to, 0, draggedId);
+    save({ order: next, hidden: [...hidden] });
+  }
+
   function reset() {
     window.localStorage.removeItem(STORAGE_KEY);
     window.dispatchEvent(new Event(CHANGE_EVENT));
@@ -76,12 +92,13 @@ export default function OverviewCustomizer({ panels }: { panels: Panel[] }) {
       {open ? (
         <section className="overview-customizer-panel" id="overview-customizer-panel" aria-label="Customize home page">
           <header><div><p className="eyebrow">YOUR HOME PAGE</p><h2>Arrange your dashboard</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close settings">×</button></header>
-          <p className="overview-customizer-help">Show or hide sections and change their order. Your choices are saved on this device.</p>
+          <p className="overview-customizer-help">Show or hide widgets, drag them into a new order, or use the arrows. Your choices are saved on this device.</p>
           <div className="overview-customizer-list">
             {orderedPanels.map((panel, index) => (
-              <div className="overview-customizer-row" key={panel.id}>
+              <div className={`overview-customizer-row${draggingId === panel.id ? " is-dragging" : ""}`} key={panel.id} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (draggingId) reorder(draggingId, panel.id); setDraggingId(null); }}>
                 <label><input type="checkbox" checked={!hidden.has(panel.id)} onChange={() => togglePanel(panel.id)} /><span>{panel.label}</span></label>
-                <div>
+                <div className="overview-customizer-row-actions">
+                  <span className="overview-customizer-drag" draggable onDragStart={(event) => { setDraggingId(panel.id); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", panel.id); }} onDragEnd={() => setDraggingId(null)} aria-label={`Drag ${panel.label} to reorder`} title="Drag to reorder">⠿</span>
                   <button type="button" onClick={() => movePanel(panel.id, -1)} disabled={index === 0} aria-label={`Move ${panel.label} up`}>↑</button>
                   <button type="button" onClick={() => movePanel(panel.id, 1)} disabled={index === orderedPanels.length - 1} aria-label={`Move ${panel.label} down`}>↓</button>
                 </div>
