@@ -1,4 +1,4 @@
-from django.db.models.functions import Substr
+from django.db.models import Q, Substr
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 from rest_framework.permissions import IsAuthenticated
@@ -6,8 +6,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.boxes.models import Box
+from apps.files.models import FileAsset, FileFolder
 from apps.notes.models import Note
 from apps.pages.models import Page
+from apps.projects.models import Project, Task
 
 
 @require_GET
@@ -62,3 +64,75 @@ class OverviewView(APIView):
                 "pages": format_items(pages),
             }
         )
+
+
+class GlobalSearchView(APIView):
+    permission_classes = [IsAuthenticated]
+    allowed_types = {"box", "project", "task", "page", "note", "file", "folder"}
+
+    def get(self, request):
+        query = request.query_params.get("q", "").strip()
+        selected_type = request.query_params.get("type", "all")
+        if selected_type != "all" and selected_type not in self.allowed_types:
+            return Response({"detail": "Unknown search type."}, status=400)
+        if len(query) < 2:
+            return Response({"query": query, "results": [], "count": 0})
+
+        user = request.user
+        results = []
+
+        def add(kind, items, title_field, subtitle, url_for, date_field="updated_at"):
+            for item in items:
+                title = getattr(item, title_field)
+                results.append({
+                    "id": item.pk,
+                    "type": kind,
+                    "title": title,
+                    "subtitle": subtitle(item),
+                    "url": url_for(item),
+                    "updated_at": getattr(item, date_field, None),
+                })
+
+        def enabled(kind):
+            return selected_type in ("all", kind)
+
+        if enabled("box"):
+            items = Box.objects.filter(owner=user).filter(
+                Q(name__icontains=query) | Q(description__icontains=query)
+            ).order_by("-updated_at")[:20]
+            add("box", items, "name", lambda x: x.description or "Box", lambda x: f"/boxes/{x.pk}")
+        if enabled("project"):
+            items = Project.objects.filter(owner=user).filter(
+                Q(name__icontains=query) | Q(description__icontains=query)
+            ).order_by("-updated_at")[:20]
+            add("project", items, "name", lambda x: f"Project · {x.get_status_display()}", lambda x: f"/projects?project={x.pk}")
+        if enabled("task"):
+            items = Task.objects.filter(project__owner=user).filter(
+                Q(title__icontains=query) | Q(description__icontains=query)
+            ).select_related("project").order_by("-updated_at")[:20]
+            add("task", items, "title", lambda x: f"Task · {x.project.name}", lambda x: f"/projects?project={x.project_id}")
+        if enabled("page"):
+            items = Page.objects.filter(owner=user).filter(
+                Q(title__icontains=query) | Q(content__icontains=query)
+            ).order_by("-updated_at")[:20]
+            add("page", items, "title", lambda x: "Page", lambda x: f"/pages?item={x.pk}")
+        if enabled("note"):
+            items = Note.objects.filter(owner=user).filter(
+                Q(title__icontains=query) | Q(content__icontains=query)
+            ).order_by("-updated_at")[:20]
+            add("note", items, "title", lambda x: "Note", lambda x: f"/notes?item={x.pk}")
+        if enabled("file"):
+            items = FileAsset.objects.filter(owner=user).filter(
+                original_name__icontains=query
+            ).defer("data").order_by("-created_at")[:20]
+            add("file", items, "original_name", lambda x: f"File · {x.size} bytes", lambda x: "/files", "created_at")
+        if enabled("folder"):
+            items = FileFolder.objects.filter(owner=user, name__icontains=query).order_by("name")[:20]
+            add("folder", items, "name", lambda x: "Folder", lambda x: "/files", "created_at")
+
+        results.sort(key=lambda item: item["updated_at"] or "", reverse=True)
+        results = results[:60]
+        for item in results:
+            if item["updated_at"] is not None:
+                item["updated_at"] = item["updated_at"].isoformat()
+        return Response({"query": query, "results": results, "count": len(results)})
