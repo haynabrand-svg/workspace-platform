@@ -12,6 +12,8 @@ from apps.notes.models import Note
 from apps.pages.models import Page
 from apps.projects.models import Project, Task
 
+from .models import ActivityEvent
+
 
 @require_GET
 def health_check(request):
@@ -53,6 +55,14 @@ class OverviewView(APIView):
                 for item in items
             ]
 
+        activity = list(
+            ActivityEvent.objects.filter(owner=user)
+            .order_by("-created_at", "-id")
+            .values("id", "event_type", "object_type", "title", "url", "created_at")[:12]
+        )
+        for event in activity:
+            event["created_at"] = event["created_at"].isoformat()
+
         return Response(
             {
                 "counts": {
@@ -63,6 +73,7 @@ class OverviewView(APIView):
                 "boxes": boxes,
                 "notes": format_items(notes),
                 "pages": format_items(pages),
+                "activity": activity,
             }
         )
 
