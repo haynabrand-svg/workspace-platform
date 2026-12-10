@@ -44,11 +44,11 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
       const node = nodes.get(id);
       if (node) container.appendChild(node);
     });
-    sections.forEach((section) => {
-      const node = nodes.get(section.id);
-      if (node) node.hidden = (saved.hidden || []).includes(section.id);
+    ids.forEach((id) => {
+      const node = nodes.get(id);
+      if (node) node.hidden = (saved.hidden || []).includes(id);
     });
-  }, [raw, containerId, ids.join("|")]);
+  }, [raw, containerId, ids]);
 
   function apply(next: Preferences) {
     window.localStorage.setItem(storageKey, JSON.stringify(next));
