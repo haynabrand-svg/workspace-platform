@@ -58,7 +58,14 @@ export default function PagePersonalization() {
     try { return { ...DEFAULT_THEME, ...JSON.parse(rawTheme) } as PageTheme; }
     catch { return DEFAULT_THEME; }
   }, [rawTheme]);
-  useEffect(() => {\n    const root = document.documentElement;\n    root.style.setProperty("--page-bg", theme.background);\n    root.style.setProperty("--page-accent", theme.accent);\n    root.style.setProperty("--page-bg-image", theme.image ? `url("${theme.image.replace(/["\\\\]/g, "\\\\  const [open, setOpen] = useState(false);")}")` : "none");\n  }, [theme]);\n  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--page-bg", theme.background);
+    root.style.setProperty("--page-accent", theme.accent);
+    const safeImage = theme.image.replace(/["\\\\]/g, "\\\\$&");
+    root.style.setProperty("--page-bg-image", theme.image ? `url("${safeImage}")` : "none");
+  }, [theme]);
+  const [open, setOpen] = useState(false);")}")` : "none");\n  }, [theme]);\n  const [open, setOpen] = useState(false);
   const [imageDraft, setImageDraft] = useState("");
 
   function save(next: PageTheme) {
