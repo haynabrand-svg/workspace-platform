@@ -641,3 +641,5 @@ html.focus-mode .workspace-app .dashboard-content { max-width:1440px; margin:0 a
   .overview-customized-panel:has(.welcome-section),
   .overview-customized-panel:has(.activity-panel) { grid-column: auto; }
 }
+
+.overview-customized-panel > .module-card { display: block; }
