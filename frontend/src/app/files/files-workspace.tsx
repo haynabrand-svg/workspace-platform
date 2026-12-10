@@ -153,7 +153,7 @@ export default function FilesWorkspace() {
     <div className="boxes-content">
       <p className="eyebrow">YOUR RESOURCE LIBRARY</p>
       <div className="boxes-heading"><div><h1>Files<span>.</span></h1><p className="boxes-intro">Keep your documents together and organize them into folders, Boxes and Projects.</p></div><span className="boxes-count">{assets.length} FILES HERE</span></div>
-      <div className="box-content-panel">
+      <div className="box-content-panel" data-workspace-layout-section="file-upload">
         <form className="note-editor" onSubmit={uploadFile}>
           <div className="note-editor-heading"><h3>Upload a file</h3></div>
           <p className="files-limit-note">Storage without extra services: 5 MB per file, 25 MB total per account. Uploads go directly into the folder currently open.</p>
@@ -165,7 +165,7 @@ export default function FilesWorkspace() {
           <button className="note-save-button" disabled={saving || !selectedFile}>{saving ? "Uploading..." : "Upload file"} <span>→</span></button>
         </form>
       </div>
-      <div className="box-content-panel">
+      <div className="box-content-panel" data-workspace-layout-section="folder-create">
         <form className="note-editor" onSubmit={createFolder}>
           <div className="note-editor-heading"><h3>Create a folder {currentFolder !== null ? `inside ${folders.find(item => item.id === currentFolder)?.name ?? "this folder"}` : "in your library"}</h3></div>
           <label><span>Folder name</span><input value={folderName} onChange={event => setFolderName(event.target.value)} placeholder="e.g. Research documents" maxLength={120} required /></label>
@@ -173,7 +173,7 @@ export default function FilesWorkspace() {
         </form>
       </div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
-      <section className="notes-list-section">
+      <section className="notes-list-section" data-workspace-layout-section="file-library">
         <div className="boxes-section-title"><div><p className="eyebrow">LIBRARY</p><h2>Your files and folders</h2></div></div>
         <nav className="files-breadcrumbs" aria-label="Folder path">
           <button type="button" onClick={() => setCurrentFolder(null)}>My files</button>
