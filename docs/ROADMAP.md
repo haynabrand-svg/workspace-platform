@@ -16,7 +16,7 @@ This is the working sequence for improving the existing prototype. It complement
    - [x] Show Box-linked Projects and Files in the Box detail view.
    - [ ] Add direct, contextual navigation to the exact linked Project and Page.
    - [ ] Review whether Notes and Pages need direct Project relationships, rather than relying on their Box association.
-3. [ ] **Global search** — search accessible content across modules, with useful filters and keyboard-friendly shortcuts. Enforce permissions on the server.
+3. [x] **Global search foundation** — authenticated search across Boxes, Projects, tasks, Pages, Notes, Files and folders, with content-type filters and owner-scoped server queries. Contextual deep links and keyboard shortcuts remain future refinements.
 4. [ ] **Quick Capture** — create a note or task quickly from anywhere, then optionally attach it to a Box or Project.
 5. [ ] **Activity Timeline** — provide a chronological view of meaningful changes and recent work, with privacy-aware visibility.
 6. [ ] **Focus Mode** — offer a distraction-reduced view centered on the current task, project or work area.
