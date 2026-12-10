@@ -15,7 +15,7 @@ This is the working sequence for improving the existing prototype. It complement
    - [x] Show Project-linked Files in the Projects workspace.
    - [x] Show Box-linked Projects and Files in the Box detail view.
    - [x] Add direct, contextual navigation to the exact linked Project, Page, Note and File preview, including files nested in folders.
-   - [ ] Review whether Notes and Pages need direct Project relationships, rather than relying on their Box association.
+   - [x] Show a Project’s Box-linked Pages and Notes directly in the Project overview, with exact links. Keep the Box as the shared organizing relationship for now; add direct Project links only if a distinct workflow requires them.
 3. [x] **Global search** — authenticated search across Boxes, Projects, tasks, Pages, Notes, Files and folders, with content-type filters, owner-scoped server queries and contextual links that open the exact Box, Project, task, Page, Note, file preview or folder. Keyboard shortcuts and richer result previews remain future refinements.
 4. [x] **Quick Capture** — global floating action available on authenticated pages; create Notes (optionally linked to a Box) or Tasks (linked to a Project, with priority and due date).
 5. [x] **Activity Timeline (first version)** — record create, update and delete events for Boxes, Projects, Tasks, Notes, Pages, Files and folders; show the latest 12 owner-scoped events on Overview with contextual links. History starts when this feature is deployed; older actions are not reconstructed.
