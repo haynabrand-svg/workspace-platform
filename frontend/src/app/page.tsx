@@ -7,7 +7,8 @@ import { backendFetch } from "@/lib/backend";
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
 type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 type PageItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
-type OverviewData = { counts: { boxes: number; notes: number; pages: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; connected: boolean };
+type ActivityItem = { id: number; event_type: "created" | "updated" | "deleted"; object_type: string; title: string; url: string; created_at: string };
+type OverviewData = { counts: { boxes: number; notes: number; pages: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; activity: ActivityItem[]; connected: boolean };
 
 async function getWorkspaceData(): Promise<OverviewData> {
   try {
@@ -16,7 +17,7 @@ async function getWorkspaceData(): Promise<OverviewData> {
     const overview = await response.json();
     return { ...overview, connected: true } as OverviewData;
   } catch {
-    return { counts: { boxes: 0, notes: 0, pages: 0 }, boxes: [], notes: [], pages: [], connected: false };
+    return { counts: { boxes: 0, notes: 0, pages: 0 }, boxes: [], notes: [], pages: [], activity: [], connected: false };
   }
 }
 export default async function HomePage() {
@@ -25,7 +26,7 @@ export default async function HomePage() {
   const data = await getWorkspaceData();
   const recentNotes = data.notes.slice(0, 4);
   const recentBoxes = data.boxes.slice(0, 3);
-  const recentPages = data.pages.slice(0, 4);
+  const recentPages = data.pages.slice(0, 4);\n  const recentActivity = data.activity.slice(0, 8);
 
   return (
     <div className="workspace-app">
@@ -82,6 +83,19 @@ export default async function HomePage() {
             <article className="dashboard-panel">
               <div className="panel-heading"><div><p className="eyebrow">LONG-FORM WRITING</p><h2>Recently updated Pages</h2></div><Link className="panel-link" href="/pages">All Pages →</Link></div>
               {recentPages.length ? <div className="dashboard-list">{recentPages.map((page) => <Link className="dashboard-note-item" href={page.box ? `/boxes/${page.box}` : "/pages"} key={page.id}><strong>{page.title}</strong><small>{page.content ? page.content.replace(/<[^>]*>/g, " ").slice(0, 92) : "No content yet."}</small></Link>)}</div> : <div className="dashboard-empty"><p>Your documents will appear here.</p><Link href="/pages">Create your first Page →</Link></div>}
+            </article>
+            <article className="dashboard-panel activity-panel">
+              <div className="panel-heading"><div><p className="eyebrow">ACTIVITY TIMELINE</p><h2>Recent activity</h2></div><span className="activity-count">{data.activity.length} recent</span></div>
+              {recentActivity.length ? (
+                <div className="activity-list">
+                  {recentActivity.map((event) => {
+                    const action = event.event_type === "created" ? "Created" : event.event_type === "updated" ? "Updated" : "Deleted";
+                    const label = `${action} ${event.object_type}`;
+                    const content = <><span className={`activity-marker activity-${event.event_type}`} /><span className="activity-copy"><strong>{event.title}</strong><small>{label}</small></span><time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</time></>;
+                    return event.event_type === "deleted" ? <div className="activity-item" key={event.id}>{content}</div> : <Link className="activity-item" href={event.url} key={event.id}>{content}</Link>;
+                  })}
+                </div>
+              ) : <div className="dashboard-empty"><p>No activity recorded yet.</p><small>New changes will appear here as you work.</small></div>}
             </article>
           </section>
 
