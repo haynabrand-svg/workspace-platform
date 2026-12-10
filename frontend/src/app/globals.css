@@ -610,3 +610,7 @@ html.focus-mode .workspace-app .dashboard-content { max-width:1440px; margin:0 a
 .overview-customizer-panel > footer button { border:0; background:transparent; color:var(--accent-dark); font:inherit; font-size:10px; font-weight:700; cursor:pointer; }
 .overview-customized-panels { display:grid; }
 .overview-customized-panel { min-width:0; }
+
+.workspace-layout-customizer { position:relative; display:flex; justify-content:flex-end; margin:20px 0 12px; }
+.workspace-layout-customizer .overview-customizer-panel { position:absolute; top:42px; right:0; width:min(440px,100%); margin:0; }
+[data-workspace-layout-section][hidden] { display:none !important; }
