@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
 import QuickCapture from "./quick-capture";
-import FocusMode from "./focus-mode";\nimport PagePersonalization from "./page-personalization";
+import FocusMode from "./focus-mode";
+import PagePersonalization from "./page-personalization";
 
 export const metadata: Metadata = {
   title: "Workspace Platform",
