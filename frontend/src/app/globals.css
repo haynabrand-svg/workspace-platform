@@ -614,3 +614,12 @@ html.focus-mode .workspace-app .dashboard-content { max-width:1440px; margin:0 a
 .workspace-layout-customizer { position:relative; display:flex; justify-content:flex-end; margin:20px 0 12px; }
 .workspace-layout-customizer .overview-customizer-panel { position:absolute; top:42px; right:0; width:min(440px,100%); margin:0; }
 [data-workspace-layout-section][hidden] { display:none !important; }
+
+.workspace-layout-row { gap:10px; transition:background .15s ease, opacity .15s ease; }
+.workspace-layout-row.is-dragging { opacity:.42; background:#f1f3ed; }
+.workspace-layout-drag-handle { display:inline-flex; width:25px; height:30px; flex:0 0 25px; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:6px; color:#7d8777; font-size:18px; cursor:grab; user-select:none; touch-action:none; }
+.workspace-layout-drag-handle:active { cursor:grabbing; }
+.workspace-layout-fallback-controls { display:flex; gap:5px; }
+.workspace-layout-fallback-controls button { width:27px; height:27px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--accent-dark); cursor:pointer; }
+.workspace-layout-fallback-controls button:disabled { opacity:.3; cursor:not-allowed; }
+@media (max-width:480px) { .workspace-layout-row { gap:7px; } .workspace-layout-row label { flex:1; } }
