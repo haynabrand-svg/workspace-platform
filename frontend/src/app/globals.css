@@ -1063,3 +1063,33 @@ button:not(.personalization-trigger):not(.personalization-close) { transition: b
 @media (prefers-reduced-motion: reduce) {
   .nav-link, .module-open-link span, button { transition: none !important; }
 }
+
+/* Match the user's selected corner shape on the remaining workspace surfaces. */
+.boxes-empty, .note-editor, .files-preview-dialog,
+.quick-capture-dialog, .overview-customizer-panel,
+.personalization-panel, .rich-editor {
+  border-radius: var(--theme-radius, 14px);
+}
+:root[data-theme-style="minimal"] .boxes-empty,
+:root[data-theme-style="minimal"] .note-editor,
+:root[data-theme-style="minimal"] .rich-editor {
+  box-shadow: none;
+}
+:root[data-theme-style="soft"] .boxes-empty,
+:root[data-theme-style="soft"] .note-editor,
+:root[data-theme-style="soft"] .rich-editor {
+  box-shadow: var(--theme-shadow);
+}
+:root[data-theme-style="3d"] .boxes-empty,
+:root[data-theme-style="3d"] .note-editor,
+:root[data-theme-style="3d"] .rich-editor {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 25%, transparent), var(--theme-shadow-strong);
+}
+:root[data-theme-style="glass"] .boxes-empty,
+:root[data-theme-style="glass"] .note-editor,
+:root[data-theme-style="glass"] .rich-editor {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
