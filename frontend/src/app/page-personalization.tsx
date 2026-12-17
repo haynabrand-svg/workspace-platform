@@ -57,7 +57,7 @@ function pageKey(pathname: string) {
   return ["boxes", "files", "notes", "pages", "projects", "search", "meetings"].includes(segment) ? segment : "other";
 }
 
-function isDarkColor(hex: string) {
+const isDarkColor = (hex: string): boolean => {
   const value = hex.replace("#", "");
   if (!/^[0-9a-fA-F]{6}$/.test(value)) return false;
   const red = parseInt(value.slice(0, 2), 16);
