@@ -28,6 +28,22 @@ This is the working sequence for improving the existing prototype. It complement
 - [ ] **Meeting follow-through** — once Meetings can be tested with a second device, connect meeting outcomes to Notes, Tasks, Projects and Files. A meeting should be able to produce follow-up work without duplicating information.
 - [ ] Resume end-to-end invitation, audio, video and device testing before adding more meeting features.
 
+
+
+### Appearance customization follow-through
+
+- [x] Extend appearance preferences beyond header/accent colors: background, surfaces, primary and secondary text, borders, corner radius and depth.
+- [x] Add workspace-wide presets including light and dark palettes, plus per-page overrides.
+- [x] Add minimal, soft-depth, glass and 3D visual styles.
+- [ ] Audit every module's remaining hard-coded colors so selected themes apply consistently to all controls, dialogs, lists, empty states and responsive navigation.
+- [ ] Add a visual preview before applying a theme and allow users to save named custom themes.
+- [ ] Verify cross-device theme synchronization and accessibility contrast.
+
+### Meeting reliability follow-through
+
+- [ ] Desktop Meeting Rooms loading failure: investigate the black screen / unreachable-page report when the user is ready to reproduce it. Do not treat a successful deployment or clean logs as proof that this is fixed.
+- [ ] Audio quality: retest echo cancellation, noise suppression and gain control with separate devices before marking the sound issue resolved.
+
 ## Phase 0 — Product and technical foundations
 
 - Product overview and architecture documentation.
