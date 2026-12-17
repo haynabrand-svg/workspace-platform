@@ -847,3 +847,67 @@ button:not(.personalization-trigger):not(.personalization-close) { transition: b
 :root[data-theme-mode="dark"] .personalization-footer,
 :root[data-theme-mode="dark"] .overview-customizer-help,
 :root[data-theme-mode="dark"] .overview-customizer-row label { color: var(--muted); }
+
+
+/* Final theme-token pass for remaining shared controls and secondary surfaces. */
+.sidebar, .topbar, .boxes-topbar, .create-box-panel, .empty-panel, .system-panel,
+.box-item, .box-content-panel, .note-card, .notes-editor, .pages-editor,
+.project-card, .file-card, .meeting-card, .meeting-intro-panel,
+.meeting-create-panel, .meeting-room-card, .rich-editor,
+.files-preview-dialog, .quick-capture-dialog, .auth-card,
+.library-toolbar, .personalization-panel, .overview-customizer-panel,
+.overview-customizer-trigger {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.nav-link, .sidebar-status, .sidebar-caption, .sidebar-label,
+.eyebrow, .topbar-kicker, .section-note, .module-description,
+.box-item-copy p, .library-toolbar label, .meeting-create-form > label,
+.note-editor-field, .projects-fields label, .quick-capture-form label,
+.personalization-label, .personalization-help, .personalization-footer {
+  color: var(--muted);
+}
+.create-box-form input, .create-box-form select, .meeting-create-form input,
+.note-editor input, .note-editor textarea, .projects-fields input,
+.projects-fields select, .workspace-search-input, .workspace-search-select,
+.library-toolbar input, .library-toolbar select, .quick-capture-form input,
+.quick-capture-form textarea, .quick-capture-form select {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.rich-editor-toolbar, .quick-capture-tabs, .search-result-type {
+  background-color: color-mix(in srgb, var(--surface) 88%, var(--accent));
+  color: var(--ink);
+}
+.rich-editor-toolbar button, .quick-capture-tabs button,
+.overview-customizer-row label, .workspace-layout-drag-handle {
+  color: var(--ink);
+}
+.personalization-panel, .personalization-close, .personalization-preset,
+.personalization-image-row input, .personalization-group select,
+.personalization-actions button, .overview-customizer-panel,
+.overview-customizer-panel > header > button,
+.overview-customizer-row > div button,
+.workspace-layout-fallback-controls button {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme-style="glass"] .box-item,
+:root[data-theme-style="glass"] .note-card,
+:root[data-theme-style="glass"] .project-card,
+:root[data-theme-style="glass"] .file-card,
+:root[data-theme-style="glass"] .meeting-card,
+:root[data-theme-style="glass"] .auth-card {
+  background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+:root[data-theme-style="3d"] .project-card,
+:root[data-theme-style="3d"] .file-card,
+:root[data-theme-style="3d"] .meeting-card {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 25%, transparent), var(--theme-shadow-strong);
+}
