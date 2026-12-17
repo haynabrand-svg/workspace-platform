@@ -659,8 +659,8 @@ html.focus-mode .workspace-app .dashboard-content { max-width:1440px; margin:0 a
   --muted: var(--theme-muted, #747b71);
   --line: var(--theme-border, #e8ebe4);
   --surface: var(--theme-surface, #ffffff);
-  --theme-shadow: 0 calc(var(--theme-depth, 2) * 2px) calc(var(--theme-depth, 2) * 8px) color-mix(in srgb, var(--ink) 9%, transparent);
-  --theme-shadow-strong: 0 calc(var(--theme-depth, 2) * 3px) calc(var(--theme-depth, 2) * 12px) color-mix(in srgb, var(--ink) 14%, transparent);
+  --theme-shadow: 0 var(--theme-shadow-y, 4px) var(--theme-shadow-blur, 16px) color-mix(in srgb, var(--ink) 9%, transparent);
+  --theme-shadow-strong: 0 var(--theme-shadow-y-strong, 6px) var(--theme-shadow-blur-strong, 24px) color-mix(in srgb, var(--ink) 14%, transparent);
 }
 :root[data-theme-mode="dark"] { color-scheme: dark; }
 :root[data-theme-mode="light"] { color-scheme: light; }
@@ -737,7 +737,7 @@ button:not(.personalization-trigger):not(.personalization-close) { transition: b
   border-width: 1px;
   border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
   box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 25%, transparent),
-    0 calc(5px + var(--theme-depth, 2) * 2px) calc(12px + var(--theme-depth, 2) * 5px) color-mix(in srgb, var(--ink) 15%, transparent);
+    0 var(--theme-shadow-y-strong, 9px) var(--theme-shadow-blur-strong, 24px) color-mix(in srgb, var(--ink) 15%, transparent);
   transform: translateY(0);
 }
 :root[data-theme-style="3d"] .module-card:hover,
