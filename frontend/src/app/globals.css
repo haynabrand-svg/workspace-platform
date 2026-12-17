@@ -780,3 +780,70 @@ button:not(.personalization-trigger):not(.personalization-close) { transition: b
 .personalization-actions button { min-height: 36px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .personalization-actions button:first-child { border-color: var(--accent); background: var(--soft); color: var(--accent-dark); }
 @media (max-width: 480px) { .personalization-range-grid { grid-template-columns: 1fr; } }
+
+
+/* Extend tokens to secondary workspaces, editors and dialogs */
+.box-content-panel, .note-card, .library-toolbar, .meeting-intro-panel,
+.meeting-create-panel, .meeting-room-card, .rich-editor, .files-preview-dialog,
+.quick-capture-dialog, .auth-card, .box-form-panel, .project-form-panel,
+.task-form-panel, .notes-panel, .pages-panel, .files-panel {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.note-card, .meeting-room-card, .library-toolbar, .meeting-intro-panel,
+.meeting-create-panel, .box-content-panel, .rich-editor, .files-preview-dialog,
+.quick-capture-dialog, .auth-card {
+  border-radius: var(--theme-radius, 14px);
+  box-shadow: var(--theme-shadow);
+}
+.note-editor input, .note-editor textarea, .personalization-image-row input,
+.library-toolbar input, .library-toolbar select, .rich-editor,
+.quick-capture-dialog input, .quick-capture-dialog textarea,
+.quick-capture-dialog select {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.connection-pill, .logout-button, .box-delete-button, .box-cancel-button,
+.box-edit-button, .personalization-close, .personalization-preset,
+.quick-capture-close, .quick-capture-cancel, .quick-capture-another {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+:root[data-theme-style="glass"] .box-content-panel,
+:root[data-theme-style="glass"] .note-card,
+:root[data-theme-style="glass"] .library-toolbar,
+:root[data-theme-style="glass"] .meeting-intro-panel,
+:root[data-theme-style="glass"] .meeting-create-panel,
+:root[data-theme-style="glass"] .meeting-room-card,
+:root[data-theme-style="glass"] .rich-editor,
+:root[data-theme-style="glass"] .files-preview-dialog,
+:root[data-theme-style="glass"] .quick-capture-dialog {
+  background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+:root[data-theme-style="3d"] .note-card,
+:root[data-theme-style="3d"] .meeting-room-card,
+:root[data-theme-style="3d"] .box-content-panel,
+:root[data-theme-style="3d"] .library-toolbar {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 25%, transparent), var(--theme-shadow-strong);
+}
+:root[data-theme-mode="dark"] .personalization-close,
+:root[data-theme-mode="dark"] .personalization-preset,
+:root[data-theme-mode="dark"] .overview-customizer-panel,
+:root[data-theme-mode="dark"] .overview-customizer-trigger,
+:root[data-theme-mode="dark"] .workspace-layout-customizer button,
+:root[data-theme-mode="dark"] .quick-capture-dialog,
+:root[data-theme-mode="dark"] .files-preview-dialog {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme-mode="dark"] .personalization-preset small,
+:root[data-theme-mode="dark"] .personalization-help,
+:root[data-theme-mode="dark"] .personalization-footer,
+:root[data-theme-mode="dark"] .overview-customizer-help,
+:root[data-theme-mode="dark"] .overview-customizer-row label { color: var(--muted); }
