@@ -967,3 +967,99 @@ button:not(.personalization-trigger):not(.personalization-close) { transition: b
 .personalization-image-actions button, .personalization-footer button {
   color: var(--accent-dark);
 }
+
+/* Final screen-by-screen pass: dialogs, editor chrome, navigation and empty states. */
+.boxes-empty, .note-editor, .rich-editor-toolbar, .rich-editor-footer,
+.files-preview-dialog, .quick-capture-dialog, .quick-capture-tabs,
+.quick-capture-tabs button, .overview-customizer-panel,
+.overview-customizer-trigger, .workspace-layout-fallback-controls button,
+.focus-mode-toggle, .connection-pill, .boxes-count,
+.personalization-panel, .personalization-preset,
+.personalization-image-row input, .personalization-group select {
+  border-color: var(--line);
+}
+.boxes-empty, .note-editor, .rich-editor-toolbar,
+.rich-editor-footer, .quick-capture-tabs, .search-result-type,
+.overview-customizer-row.is-dragging,
+.workspace-layout-row.is-dragging {
+  background-color: color-mix(in srgb, var(--surface) 90%, var(--accent));
+}
+.boxes-empty, .note-editor, .rich-editor, .rich-editor-surface,
+.files-preview-dialog, .quick-capture-dialog,
+.overview-customizer-panel, .personalization-panel {
+  color: var(--ink);
+}
+.rich-editor-toolbar button { color: var(--muted); }
+.rich-editor-toolbar button:hover,
+.rich-editor-toolbar button:focus-visible {
+  border-color: var(--line);
+  background-color: var(--soft);
+  color: var(--ink);
+}
+.rich-editor-surface:empty::before,
+.rich-editor-footer, .overview-customizer-panel > footer,
+.quick-capture-form label small {
+  color: var(--muted);
+}
+.rich-editor-surface blockquote { border-left-color: var(--accent); color: var(--muted); }
+.project-progress-track { background-color: color-mix(in srgb, var(--surface) 72%, var(--muted)); }
+.search-result-type { color: var(--accent-dark); }
+.focus-mode-toggle, .overview-customizer-trigger,
+.workspace-layout-fallback-controls button {
+  background-color: var(--surface);
+  color: var(--accent-dark);
+}
+.focus-mode-toggle:hover { background-color: var(--soft); }
+.focus-mode-toggle.is-active {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: white;
+}
+.quick-capture-tabs button.active {
+  background-color: var(--surface);
+  color: var(--accent-dark);
+}
+.personalization-close, .personalization-preset,
+.overview-customizer-panel > header > button,
+.overview-customizer-row > div button,
+.workspace-layout-fallback-controls button {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+.personalization-preset { border-color: var(--line); }
+.personalization-image-row input { background-color: var(--surface); color: var(--ink); }
+.personalization-image-row button { background-color: var(--accent); color: white; }
+:root[data-theme-style="minimal"] .files-preview-dialog,
+:root[data-theme-style="minimal"] .quick-capture-dialog,
+:root[data-theme-style="minimal"] .overview-customizer-panel,
+:root[data-theme-style="minimal"] .personalization-panel { box-shadow: none; }
+:root[data-theme-style="soft"] .files-preview-dialog,
+:root[data-theme-style="soft"] .quick-capture-dialog,
+:root[data-theme-style="soft"] .overview-customizer-panel,
+:root[data-theme-style="soft"] .personalization-panel { box-shadow: var(--theme-shadow); }
+:root[data-theme-style="3d"] .files-preview-dialog,
+:root[data-theme-style="3d"] .quick-capture-dialog,
+:root[data-theme-style="3d"] .overview-customizer-panel,
+:root[data-theme-style="3d"] .personalization-panel {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 25%, transparent), var(--theme-shadow-strong);
+}
+:root[data-theme-style="glass"] .files-preview-dialog,
+:root[data-theme-style="glass"] .quick-capture-dialog,
+:root[data-theme-style="glass"] .overview-customizer-panel,
+:root[data-theme-style="glass"] .personalization-panel {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+@media (max-width: 720px) {
+  .side-nav { scrollbar-color: var(--accent) var(--surface); }
+  .side-nav::-webkit-scrollbar { height: 4px; }
+  .side-nav::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+  .side-nav::-webkit-scrollbar-track { background: var(--surface); }
+  .nav-link { border-radius: var(--theme-radius, 8px); }
+  .nav-link.active { background-color: var(--soft); color: var(--accent-dark); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-link, .module-open-link span, button { transition: none !important; }
+}
