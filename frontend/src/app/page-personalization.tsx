@@ -84,6 +84,10 @@ export default function PagePersonalization() {
     root.style.setProperty("--theme-border", theme.border);
     root.style.setProperty("--theme-radius", theme.radius + "px");
     root.style.setProperty("--theme-depth", String(theme.depth));
+    root.style.setProperty("--theme-shadow-y", (theme.depth * 2) + "px");
+    root.style.setProperty("--theme-shadow-blur", (theme.depth * 8) + "px");
+    root.style.setProperty("--theme-shadow-y-strong", (theme.depth * 3 + 3) + "px");
+    root.style.setProperty("--theme-shadow-blur-strong", (theme.depth * 12 + 6) + "px");
     root.dataset.themeStyle = theme.style;
     root.dataset.themeMode = ["#171d27", "#18231e"].includes(theme.background.toLowerCase()) ? "dark" : "light";
     const safeImage = theme.image.replace(/["\\\\]/g, "\\\\$&");
