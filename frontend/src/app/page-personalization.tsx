@@ -25,12 +25,21 @@ const DEFAULT_THEME: PageTheme = {
   background: "#fbfcf9", accent: "#7c8c70", image: "", surface: "#ffffff",
   text: "#20251f", muted: "#747b71", border: "#e8ebe4", style: "soft", radius: 14, depth: 2,
 };
-const PRESETS = [
-  { name: "Sage", background: "#fbfcf9", accent: "#7c8c70", surface: "#ffffff" },
-  { name: "Ocean", background: "#f4f8fb", accent: "#527c9b", surface: "#ffffff" },
-  { name: "Lavender", background: "#f8f6fb", accent: "#8a76a8", surface: "#ffffff" },
-  { name: "Rose", background: "#fcf7f7", accent: "#b77d86", surface: "#ffffff" },
-  { name: "Sand", background: "#faf7f0", accent: "#a58a5e", surface: "#fffdf8" },
+type ColorPreset = {
+  name: string;
+  background: string;
+  accent: string;
+  surface: string;
+  text: string;
+  muted: string;
+  border: string;
+};
+const PRESETS: ColorPreset[] = [
+  { name: "Sage", background: "#fbfcf9", accent: "#7c8c70", surface: "#ffffff", text: "#20251f", muted: "#747b71", border: "#e8ebe4" },
+  { name: "Ocean", background: "#f4f8fb", accent: "#527c9b", surface: "#ffffff", text: "#202832", muted: "#6e7c88", border: "#e1e9ef" },
+  { name: "Lavender", background: "#f8f6fb", accent: "#8a76a8", surface: "#ffffff", text: "#292431", muted: "#797184", border: "#e9e4f0" },
+  { name: "Rose", background: "#fcf7f7", accent: "#b77d86", surface: "#ffffff", text: "#302326", muted: "#857276", border: "#efe3e5" },
+  { name: "Sand", background: "#faf7f0", accent: "#a58a5e", surface: "#fffdf8", text: "#302b22", muted: "#827967", border: "#ece5d8" },
   { name: "Midnight", background: "#171d27", accent: "#9eb7dc", surface: "#242d3a", text: "#f2f5fa", muted: "#b3bdcc", border: "#3a4657" },
   { name: "Forest", background: "#18231e", accent: "#a8c49b", surface: "#24332b", text: "#f0f5ef", muted: "#b5c4b7", border: "#3b5143" },
 ];
@@ -107,8 +116,16 @@ export default function PagePersonalization() {
   function save(next: PageTheme) {
     saveMap({ ...readThemes(), [key]: next });
   }
-  function choosePreset(preset: typeof PRESETS[number]) {
-    save({ ...theme, ...preset });
+  function choosePreset(preset: ColorPreset) {
+    save({
+      ...theme,
+      background: preset.background,
+      accent: preset.accent,
+      surface: preset.surface,
+      text: preset.text,
+      muted: preset.muted,
+      border: preset.border,
+    });
   }
   function applyImage() {
     const value = imageDraft.trim();
