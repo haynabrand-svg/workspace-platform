@@ -37,7 +37,7 @@ This is the working sequence for improving the existing prototype. It complement
 - [x] Add minimal, soft-depth, glass and 3D visual styles.
 - [ ] Audit every module's remaining hard-coded colors so selected themes apply consistently to all controls, dialogs, lists, empty states and responsive navigation.
   - [x] First shared-component pass: route common form fields, labels, secondary metadata, focus rings and navigation hover states through theme tokens.
-  - [ ] Continue screen-by-screen review of specialized statuses, empty states, dialogs and mobile navigation.
+  - [x] Review the main empty states, rich-text editor chrome, file-preview and Quick Capture dialogs, customization panels, focus controls and responsive navigation; preserve explicit semantic colors for success, warning and error states.
 - [ ] Add a visual preview before applying a theme and allow users to save named custom themes.
 - [ ] Verify cross-device theme synchronization and accessibility contrast.
 
