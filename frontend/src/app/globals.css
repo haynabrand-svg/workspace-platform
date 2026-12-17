@@ -911,3 +911,59 @@ button:not(.personalization-trigger):not(.personalization-close) { transition: b
   border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
   box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 25%, transparent), var(--theme-shadow-strong);
 }
+
+/* Appearance audit: route the remaining shared secondary text and form states
+   through the active theme instead of the original sage palette. */
+.panel-footnote, .dashboard-footer, .dashboard-list-copy small,
+.dashboard-note-item small, .list-arrow, .activity-count,
+.activity-copy small, .activity-item time, .create-box-form label small,
+.box-item-copy small, .box-content-empty small, .box-detail-meta,
+.note-card-copy small, .auth-footnote, .library-note-meta small,
+.welcome-aside-caption, .stat-label, .connection-pill,
+.personalization-preset small, .personalization-image-actions span {
+  color: var(--muted);
+}
+.create-box-form label, .note-editor label, .auth-form label,
+.library-toolbar label, .meeting-create-form > label,
+.projects-fields label, .quick-capture-form label,
+.note-editor-field {
+  color: var(--muted);
+}
+.create-box-form input, .create-box-form select, .auth-form input,
+.library-toolbar input, .library-toolbar select, .meeting-create-form input,
+.projects-fields input, .projects-fields select, .note-editor input,
+.note-editor select, .note-editor textarea, .workspace-search-input,
+.workspace-search-select, .quick-capture-form input,
+.quick-capture-form textarea, .quick-capture-form select {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.create-box-form input:focus, .create-box-form select:focus,
+.auth-form input:focus, .library-toolbar input:focus,
+.library-toolbar select:focus, .meeting-create-form input:focus,
+.projects-fields input:focus, .projects-fields select:focus,
+.note-editor input:focus, .note-editor select:focus,
+.note-editor textarea:focus, .workspace-search-input:focus,
+.workspace-search-select:focus, .quick-capture-form input:focus,
+.quick-capture-form textarea:focus, .quick-capture-form select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.nav-link:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--ink);
+}
+.connection-pill.connected { color: var(--accent-dark); }
+.empty-message, .system-state { color: var(--ink); }
+.personalization-trigger, .personalization-image-row button,
+.personalization-image-actions button, .personalization-footer button {
+  border-color: var(--line);
+}
+.personalization-image-row button {
+  background: var(--accent);
+  color: white;
+}
+.personalization-image-actions button, .personalization-footer button {
+  color: var(--accent-dark);
+}
