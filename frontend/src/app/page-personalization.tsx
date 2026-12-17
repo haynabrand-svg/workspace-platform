@@ -4,27 +4,42 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { usePathname } from "next/navigation";
 import { useSyncedPreference } from "@/lib/use-synced-preference";
 
-type PageTheme = { background: string; accent: string; image: string };
-type ThemeMap = Record<string, PageTheme>;
+type ThemeStyle = "minimal" | "soft" | "glass" | "3d";
+type PageTheme = {
+  background: string;
+  accent: string;
+  image: string;
+  surface: string;
+  text: string;
+  muted: string;
+  border: string;
+  style: ThemeStyle;
+  radius: number;
+  depth: number;
+};
+type ThemeMap = Record<string, Partial<PageTheme>>;
 
 const STORAGE_KEY = "workspace-page-themes";
 const CHANGE_EVENT = "workspace-page-themes-change";
-const DEFAULT_THEME: PageTheme = { background: "#fbfcf9", accent: "#7c8c70", image: "" };
+const DEFAULT_THEME: PageTheme = {
+  background: "#fbfcf9", accent: "#7c8c70", image: "", surface: "#ffffff",
+  text: "#20251f", muted: "#747b71", border: "#e8ebe4", style: "soft", radius: 14, depth: 2,
+};
 const PRESETS = [
-  { name: "Sage", background: "#fbfcf9", accent: "#7c8c70" },
-  { name: "Ocean", background: "#f4f8fb", accent: "#527c9b" },
-  { name: "Lavender", background: "#f8f6fb", accent: "#8a76a8" },
-  { name: "Rose", background: "#fcf7f7", accent: "#b77d86" },
-  { name: "Sand", background: "#faf7f0", accent: "#a58a5e" },
+  { name: "Sage", background: "#fbfcf9", accent: "#7c8c70", surface: "#ffffff" },
+  { name: "Ocean", background: "#f4f8fb", accent: "#527c9b", surface: "#ffffff" },
+  { name: "Lavender", background: "#f8f6fb", accent: "#8a76a8", surface: "#ffffff" },
+  { name: "Rose", background: "#fcf7f7", accent: "#b77d86", surface: "#ffffff" },
+  { name: "Sand", background: "#faf7f0", accent: "#a58a5e", surface: "#fffdf8" },
+  { name: "Midnight", background: "#171d27", accent: "#9eb7dc", surface: "#242d3a", text: "#f2f5fa", muted: "#b3bdcc", border: "#3a4657" },
+  { name: "Forest", background: "#18231e", accent: "#a8c49b", surface: "#24332b", text: "#f0f5ef", muted: "#b5c4b7", border: "#3b5143" },
 ];
 
 function readThemes(): ThemeMap {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) as ThemeMap : {};
-  } catch {
-    return {};
-  }
+  } catch { return {}; }
 }
 
 function subscribe(callback: () => void) {
@@ -50,35 +65,38 @@ export default function PagePersonalization() {
   const pathname = usePathname();
   const { savePreference, syncStatus } = useSyncedPreference(STORAGE_KEY, CHANGE_EVENT);
   const key = pageKey(pathname);
-  const snapshot = useCallback(() => {
-    const theme = readThemes()[key] || DEFAULT_THEME;
-    return JSON.stringify(theme);
-  }, [key]);
-  const rawTheme = useSyncExternalStore(subscribe, snapshot, () => JSON.stringify(DEFAULT_THEME));
-  const theme = useMemo(() => {
-    try { return { ...DEFAULT_THEME, ...JSON.parse(rawTheme) } as PageTheme; }
-    catch { return DEFAULT_THEME; }
-  }, [rawTheme]);
+  const snapshot = useCallback(() => JSON.stringify(readThemes()), []);
+  const raw = useSyncExternalStore(subscribe, snapshot, () => "{}");
+  const themes = useMemo(() => {
+    try { return JSON.parse(raw) as ThemeMap; } catch { return {}; }
+  }, [raw]);
+  const theme = useMemo(() => ({ ...DEFAULT_THEME, ...(themes.global || {}), ...(themes[key] || {}) }) as PageTheme, [themes, key]);
+  const [open, setOpen] = useState(false);
+  const [imageDraft, setImageDraft] = useState("");
+
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty("--page-bg", theme.background);
     root.style.setProperty("--page-accent", theme.accent);
+    root.style.setProperty("--theme-surface", theme.surface);
+    root.style.setProperty("--theme-text", theme.text);
+    root.style.setProperty("--theme-muted", theme.muted);
+    root.style.setProperty("--theme-border", theme.border);
+    root.style.setProperty("--theme-radius", theme.radius + "px");
+    root.style.setProperty("--theme-depth", String(theme.depth));
+    root.dataset.themeStyle = theme.style;
+    root.dataset.themeMode = ["#171d27", "#18231e"].includes(theme.background.toLowerCase()) ? "dark" : "light";
     const safeImage = theme.image.replace(/["\\\\]/g, "\\\\$&");
     root.style.setProperty("--page-bg-image", theme.image ? `url("${safeImage}")` : "none");
   }, [theme]);
-  const [open, setOpen] = useState(false);
-  const [imageDraft, setImageDraft] = useState("");
 
+  function saveMap(next: ThemeMap) { savePreference(next); }
   function save(next: PageTheme) {
-    const themes = readThemes();
-    themes[key] = next;
-    savePreference(themes);
+    saveMap({ ...readThemes(), [key]: next });
   }
-
   function choosePreset(preset: typeof PRESETS[number]) {
-    save({ ...theme, background: preset.background, accent: preset.accent });
+    save({ ...theme, ...preset });
   }
-
   function applyImage() {
     const value = imageDraft.trim();
     if (!value) { save({ ...theme, image: "" }); return; }
@@ -87,17 +105,20 @@ export default function PagePersonalization() {
       if (parsed.protocol !== "https:") return;
       save({ ...theme, image: parsed.toString() });
       setImageDraft("");
-    } catch {
-      // Keep the current image when the URL is invalid.
-    }
+    } catch { /* Keep the current image when the URL is invalid. */ }
   }
-
+  function applyEverywhere() {
+    const current = readThemes();
+    const { global: _global, ...pageOverrides } = current;
+    saveMap({ global: theme, ...pageOverrides });
+  }
   function resetPage() {
-    const themes = readThemes();
-    delete themes[key];
-    savePreference(themes);
+    const next = readThemes();
+    delete next[key];
+    saveMap(next);
     setImageDraft("");
   }
+  function resetAll() { saveMap({}); setImageDraft(""); }
 
   return (
     <div className="page-personalization">
@@ -105,13 +126,13 @@ export default function PagePersonalization() {
         <span aria-hidden="true">✳</span> Customize
       </button>
       {open ? (
-        <section className="personalization-panel" id="personalization-panel" aria-label="Page appearance settings">
+        <section className="personalization-panel" id="personalization-panel" aria-label="Workspace appearance settings">
           <header className="personalization-heading">
-            <div><p className="eyebrow">MAKE IT YOURS</p><h2>{pageLabel(key)} appearance</h2></div>
+            <div><p className="eyebrow">MAKE IT YOURS</p><h2>Customize {pageLabel(key)}</h2></div>
             <button type="button" className="personalization-close" onClick={() => setOpen(false)} aria-label="Close customization">×</button>
           </header>
           <div className="personalization-group">
-            <span className="personalization-label">Choose a color theme</span>
+            <span className="personalization-label">Color themes</span>
             <div className="personalization-presets">
               {PRESETS.map((preset) => (
                 <button key={preset.name} type="button" className="personalization-preset" onClick={() => choosePreset(preset)} aria-label={preset.name} title={preset.name}>
@@ -122,8 +143,25 @@ export default function PagePersonalization() {
             </div>
           </div>
           <div className="personalization-fields">
-            <label>Background color<input type="color" value={theme.background} onChange={(event) => save({ ...theme, background: event.target.value })} /></label>
-            <label>Accent color<input type="color" value={theme.accent} onChange={(event) => save({ ...theme, accent: event.target.value })} /></label>
+            <label>Background<input type="color" value={theme.background} onChange={(event) => save({ ...theme, background: event.target.value })} /></label>
+            <label>Cards & panels<input type="color" value={theme.surface} onChange={(event) => save({ ...theme, surface: event.target.value })} /></label>
+            <label>Accent<input type="color" value={theme.accent} onChange={(event) => save({ ...theme, accent: event.target.value })} /></label>
+            <label>Text<input type="color" value={theme.text} onChange={(event) => save({ ...theme, text: event.target.value })} /></label>
+            <label>Secondary text<input type="color" value={theme.muted} onChange={(event) => save({ ...theme, muted: event.target.value })} /></label>
+            <label>Borders<input type="color" value={theme.border} onChange={(event) => save({ ...theme, border: event.target.value })} /></label>
+          </div>
+          <div className="personalization-group">
+            <label className="personalization-label" htmlFor="personalization-style">Visual style</label>
+            <select id="personalization-style" value={theme.style} onChange={(event) => save({ ...theme, style: event.target.value as ThemeStyle })}>
+              <option value="minimal">Minimal & flat</option>
+              <option value="soft">Soft depth</option>
+              <option value="glass">Glass effect</option>
+              <option value="3d">3D depth</option>
+            </select>
+          </div>
+          <div className="personalization-range-grid">
+            <label>Corner roundness <output>{theme.radius}px</output><input type="range" min="0" max="28" step="1" value={theme.radius} onChange={(event) => save({ ...theme, radius: Number(event.target.value) })} /></label>
+            <label>Depth & shadows <output>{theme.depth}/5</output><input type="range" min="0" max="5" step="1" value={theme.depth} onChange={(event) => save({ ...theme, depth: Number(event.target.value) })} /></label>
           </div>
           <div className="personalization-group">
             <label className="personalization-label" htmlFor="personalization-image">Background image URL</label>
@@ -133,7 +171,12 @@ export default function PagePersonalization() {
             </div>
             {theme.image ? <div className="personalization-image-actions"><span>Background image active</span><button type="button" onClick={() => save({ ...theme, image: "" })}>Remove image</button></div> : <p className="personalization-help">Use a public HTTPS image link. The image is applied to this page only.</p>}
           </div>
-          <footer className="personalization-footer"><span>{syncStatus === "loading" ? "Syncing…" : syncStatus === "synced" ? "Synced to your account · per page" : "Saved on this device · per page"}</span><button type="button" onClick={resetPage}>Reset page</button></footer>
+          <div className="personalization-actions">
+            <button type="button" onClick={applyEverywhere}>Apply this theme to all pages</button>
+            <button type="button" onClick={resetPage}>Reset this page</button>
+            <button type="button" onClick={resetAll}>Reset all themes</button>
+          </div>
+          <footer className="personalization-footer"><span>{syncStatus === "loading" ? "Syncing…" : syncStatus === "synced" ? "Synced to your account" : "Saved on this device"}</span></footer>
         </section>
       ) : null}
     </div>
