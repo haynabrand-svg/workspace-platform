@@ -57,7 +57,7 @@ function pageKey(pathname: string) {
   return ["boxes", "files", "notes", "pages", "projects", "search", "meetings"].includes(segment) ? segment : "other";
 }
 
-function pageLabel(key: string) {
+function isDarkColor(hex: string) {\n  const value = hex.replace("#", "");\n  if (!/^[0-9a-fA-F]{6}$/.test(value)) return false;\n  const red = parseInt(value.slice(0, 2), 16);\n  const green = parseInt(value.slice(2, 4), 16);\n  const blue = parseInt(value.slice(4, 6), 16);\n  return (red * 299 + green * 587 + blue * 114) / 1000 < 145;\n}\n\nfunction pageLabel(key: string) {
   return ({ overview: "Home page", boxes: "Boxes", files: "Files", notes: "Notes", pages: "Pages", projects: "Projects", search: "Search", meetings: "Meeting Rooms" } as Record<string, string>)[key] || "This page";
 }
 
@@ -89,7 +89,7 @@ export default function PagePersonalization() {
     root.style.setProperty("--theme-shadow-y-strong", (theme.depth * 3 + 3) + "px");
     root.style.setProperty("--theme-shadow-blur-strong", (theme.depth * 12 + 6) + "px");
     root.dataset.themeStyle = theme.style;
-    root.dataset.themeMode = ["#171d27", "#18231e"].includes(theme.background.toLowerCase()) ? "dark" : "light";
+    root.dataset.themeMode = isDarkColor(theme.background) ? "dark" : "light";
     const safeImage = theme.image.replace(/["\\\\]/g, "\\\\$&");
     root.style.setProperty("--page-bg-image", theme.image ? `url("${safeImage}")` : "none");
   }, [theme]);
