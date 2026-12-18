@@ -173,7 +173,7 @@ class StudioBoardApiTests(APITestCase):
         self.assertEqual(opened.status_code, 200)
         updated = self.client.patch(
             f"/api/v1/workspaces/studio/boards/{board.id}/",
-            {"content": {"items": [{"id": "n1", "type": "note", "x": 20, "y": 30, "width": 180, "height": 120, "text": "Team idea"}]}},
+            {"content": {"items": [{"id": "n1", "type": "note", "x": 20, "y": 30, "width": 180, "height": 120, "text": "Team idea"}]}, "expected_version": 1},
             format="json",
         )
         self.assertEqual(updated.status_code, 200)
@@ -207,3 +207,16 @@ class StudioBoardApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(excessive.status_code, 400)
+
+
+    def test_stale_board_revision_is_rejected_without_overwriting(self):
+        board = StudioBoard.objects.create(owner=self.owner, title="Versioned board", content={"items": []}, version=3)
+        response = self.client.patch(
+            f"/api/v1/workspaces/studio/boards/{board.id}/",
+            {"content": {"items": [{"id": "n1", "type": "note", "x": 1, "y": 2, "width": 100, "height": 80}]}, "expected_version": 2},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 409)
+        board.refresh_from_db()
+        self.assertEqual(board.version, 3)
+        self.assertEqual(board.content, {"items": []})
