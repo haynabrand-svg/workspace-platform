@@ -8,6 +8,7 @@ class Project(models.Model):
     PRIORITY_CHOICES = [("low", "Low"), ("medium", "Medium"), ("high", "High")]
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="workspace_projects")
+    workspace = models.ForeignKey("workspaces.Workspace", on_delete=models.CASCADE, null=True, blank=True, related_name="projects")
     box = models.ForeignKey(Box, on_delete=models.SET_NULL, null=True, blank=True, related_name="projects")
     name = models.CharField(max_length=160)
     description = models.TextField(blank=True)
