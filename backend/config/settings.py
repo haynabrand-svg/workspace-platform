@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.announcements",
     "apps.workspaces",
     "apps.ideas",
+    "apps.ai",
 ]
 
 MIDDLEWARE = [
