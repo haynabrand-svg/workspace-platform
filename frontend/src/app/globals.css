@@ -1093,3 +1093,11 @@ button:not(.personalization-trigger):not(.personalization-close) { transition: b
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
+
+/* Saved appearance themes and live preview */
+.personalization-preview { display: grid; gap: 10px; margin-top: 18px; }
+.personalization-preview-card { display: grid; gap: 8px; max-width: 100%; padding: 18px; border: 1px solid; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+.personalization-preview-card strong { font-size: 16px; }
+.personalization-preview-card small { font-size: 11px; }
+.personalization-preview-action { display: inline-flex; width: fit-content; align-items: center; padding: 8px 11px; font-size: 10px; font-weight: 700; }
+.personalization-image-row button:disabled { cursor: not-allowed; opacity: .45; }
