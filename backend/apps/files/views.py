@@ -46,10 +46,11 @@ class FileAssetViewSet(ModelViewSet):
         inline_types = {
             "text/html", "text/plain", "text/css", "text/csv", "text/markdown", "text/xml", "application/xml", "application/json", "application/pdf",
             "image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml",
-            "audio/mpeg", "audio/mp4", "audio/wav", "video/mp4", "video/webm",
+            "audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/ogg", "video/mp4", "video/webm",
         }
         detected_type = mimetypes.guess_type(asset.original_name)[0]
-        supplied_type = asset.content_type if asset.content_type and asset.content_type != "application/octet-stream" else detected_type
+        supplied_type = asset.content_type.split(";")[0].strip() if asset.content_type else ""
+        supplied_type = supplied_type if supplied_type and supplied_type != "application/octet-stream" else detected_type
         content_type = supplied_type if supplied_type in inline_types else "application/octet-stream"
         as_attachment = attachment or content_type == "application/octet-stream"
         response = FileResponse(
