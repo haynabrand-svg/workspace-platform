@@ -35,11 +35,13 @@ This is the working sequence for improving the existing prototype. It complement
 - [x] Extend appearance preferences beyond header/accent colors: background, surfaces, primary and secondary text, borders, corner radius and depth.
 - [x] Add workspace-wide presets including light and dark palettes, plus per-page overrides.
 - [x] Add minimal, soft-depth, glass and 3D visual styles.
-- [ ] Audit every module's remaining hard-coded colors so selected themes apply consistently to all controls, dialogs, lists, empty states and responsive navigation.
+- [x] Apply theme tokens to shared page backgrounds, surfaces, text, borders, controls and card treatments across workspace modules; continue checking specialized components as they evolve.
   - [x] First shared-component pass: route common form fields, labels, secondary metadata, focus rings and navigation hover states through theme tokens.
   - [x] Review the main empty states, rich-text editor chrome, file-preview and Quick Capture dialogs, customization panels, focus controls and responsive navigation; preserve explicit semantic colors for success, warning and error states.
-- [ ] Add a visual preview before applying a theme and allow users to save named custom themes.
+- [x] Add a live visual preview and allow users to save named custom themes.
 - [ ] Verify cross-device theme synchronization and accessibility contrast.
+- [x] Upload a background image directly from the device and apply it to the selected page; store it in the private Files library.
+- [x] Allow JavaScript in HTML file previews inside an isolated iframe sandbox so interactive HTML prototypes can render without gaining same-origin access.
 
 ### Meeting reliability follow-through
 
