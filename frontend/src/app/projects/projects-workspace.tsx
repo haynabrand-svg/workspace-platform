@@ -188,8 +188,15 @@ export default function ProjectsWorkspace() {
         ))}</div> : <p className="files-limit-note">No files yet. Upload files in the Files library, then return here to organize them.</p>}
       </section>
       <section className="notes-list-section" data-workspace-layout-section="project-overview"><div className="boxes-section-title"><div><p className="eyebrow">YOUR WORK</p><h2>Project overview</h2></div></div>
-        {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article className="note-card" id={`project-${project.id}`} key={project.id}>
-          <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "No description yet."}</p>
+        {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article
+          className={"note-card project-drop-target" + (dropTargetProjectId === project.id ? " is-drop-active" : "")}
+          id={"project-" + project.id}
+          key={project.id}
+          onDragOver={event => { if (draggedFileId !== null || event.dataTransfer.types.includes("application/x-workspace-file")) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setDropTargetProjectId(project.id); } }}
+          onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTargetProjectId(null); }}
+          onDrop={event => handleProjectDrop(event, project.id)}
+        >
+          <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "No description yet."}</p>{dropTargetProjectId === project.id && <p className="project-drop-hint" role="status">Release to link this file to {project.name}</p>}
           <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tasks completed</span><div className="project-progress-track"><span style={{width:`${(project.task_count ?? project.tasks.length) ? ((project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length)/(project.task_count ?? project.tasks.length))*100 : 0}%`}}/></div></div>
           {project.box && <p className="library-note-meta">Box: {boxes.find(item=>item.id===project.box)?.name ?? "Linked Box"}</p>}
           {project.box && <div className="project-linked-files"><div className="library-note-meta"><strong>Pages &amp; Notes from {boxes.find(item=>item.id===project.box)?.name ?? "linked Box"}</strong><span>{pages.filter(page=>page.box===project.box).length} Pages · {notes.filter(note=>note.box===project.box).length} Notes</span></div>
