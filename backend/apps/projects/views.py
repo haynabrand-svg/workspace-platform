@@ -14,7 +14,7 @@ class ProjectViewSet(ModelViewSet):
 
     def get_queryset(self):
         return Project.objects.filter(
-            Q(owner=self.request.user) | Q(workspace__memberships__user=self.request.user)
+            Q(owner=self.request.user, workspace__isnull=True) | Q(workspace__memberships__user=self.request.user)
         ).select_related("box", "workspace").annotate(
             task_count=Count("tasks", distinct=True),
             completed_task_count=Count("tasks", filter=Q(tasks__status="done"), distinct=True),
@@ -51,5 +51,5 @@ class TaskViewSet(ModelViewSet):
 
     def get_queryset(self):
         return Task.objects.filter(
-            Q(project__owner=self.request.user) | Q(project__workspace__memberships__user=self.request.user)
+            Q(project__owner=self.request.user, project__workspace__isnull=True) | Q(project__workspace__memberships__user=self.request.user)
         ).select_related("project", "parent").distinct()
