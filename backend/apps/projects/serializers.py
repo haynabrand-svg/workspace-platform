@@ -19,7 +19,7 @@ class TaskSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if request and request.user.is_authenticated:
             fields["project"].queryset = Project.objects.filter(
-                Q(owner=request.user) | Q(workspace__memberships__user=request.user)
+                Q(owner=request.user, workspace__isnull=True) | Q(workspace__memberships__user=request.user)
             ).distinct()
         return fields
 
