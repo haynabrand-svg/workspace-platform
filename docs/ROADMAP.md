@@ -41,6 +41,8 @@ This is the working sequence for improving the existing prototype. It complement
 - [x] Add a live visual preview and allow users to save named custom themes.
 - [ ] Verify cross-device theme synchronization and accessibility contrast.
 - [x] Upload a background image directly from the device and apply it to the selected page; store it in the private Files library.
+- [x] Add an adjustable image overlay so uploaded backgrounds remain visible instead of being heavily washed out.
+- [x] Provide a custom six-role palette with visual color pickers and exact HEX inputs.
 - [x] Allow JavaScript in HTML file previews inside an isolated iframe sandbox so interactive HTML prototypes can render without gaining same-origin access.
 
 ### Meeting reliability follow-through
