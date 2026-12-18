@@ -39,7 +39,7 @@ This is the working sequence for improving the existing prototype. It complement
   - [x] First shared-component pass: route common form fields, labels, secondary metadata, focus rings and navigation hover states through theme tokens.
   - [x] Review the main empty states, rich-text editor chrome, file-preview and Quick Capture dialogs, customization panels, focus controls and responsive navigation; preserve explicit semantic colors for success, warning and error states.
 - [x] Add a live visual preview and allow users to save named custom themes.
-- [ ] Verify cross-device theme synchronization and accessibility contrast.
+- [ ] Verify cross-device theme synchronization with two signed-in devices and accessibility contrast using real rendered pages.\n  - [x] Serialize account-preference writes to prevent rapid theme changes from saving out of order.\n  - [x] Add live WCAG normal-text contrast feedback for page background and card surfaces.
 - [x] Upload a background image directly from the device and apply it to the selected page; store it in the private Files library.
 - [x] Add an adjustable image overlay so uploaded backgrounds remain visible instead of being heavily washed out.
 - [x] Provide a custom six-role palette with visual color pickers and exact HEX inputs.
