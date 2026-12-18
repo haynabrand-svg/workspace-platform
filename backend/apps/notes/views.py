@@ -13,7 +13,7 @@ class NoteViewSet(ModelViewSet):
 
     def get_queryset(self):
         queryset = Note.objects.select_related("box", "audio_file").filter(
-            Q(owner=self.request.user) | Q(box__workspace__memberships__user=self.request.user)
+            Q(owner=self.request.user, box__workspace__isnull=True) | Q(box__workspace__memberships__user=self.request.user)
         ).distinct()
         box_id = self.request.query_params.get("box")
         if box_id:
