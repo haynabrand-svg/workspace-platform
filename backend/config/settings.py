@@ -113,6 +113,7 @@ EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() in {"1", "true",
 EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "false").lower() in {"1", "true", "yes"}
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "")
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "")
+AI_CREDENTIAL_ENCRYPTION_KEY = os.environ.get("AI_CREDENTIAL_ENCRYPTION_KEY", "")
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
