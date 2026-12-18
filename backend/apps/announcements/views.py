@@ -95,7 +95,7 @@ class RequestAnnouncementEmailVerificationView(APIView):
         if not email:
             return Response({"detail": "Add an email address to your account before requesting verification."}, status=400)
         frontend_url = getattr(settings, "FRONTEND_URL", "").rstrip("/")
-        if not settings.EMAIL_HOST or not settings.DEFAULT_FROM_EMAIL or not frontend_url:
+        if not all([settings.EMAIL_HOST, settings.EMAIL_PORT, settings.EMAIL_HOST_USER, settings.EMAIL_HOST_PASSWORD, settings.DEFAULT_FROM_EMAIL, frontend_url]):
             return Response({
                 "detail": "Email verification is temporarily unavailable because the email service or FRONTEND_URL is not configured."
             }, status=503)
