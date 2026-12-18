@@ -36,12 +36,17 @@ def match_opportunity(profile,opportunity):
     interests={_n(v) for v in profile.fields_of_interest}; fields={_n(v) for v in opportunity.fields_of_study}
     if fields:
         if not interests: missing.append("Add your study or career interests.")
-        elif interests.intersection(fields): score+=20; reasons.append("The subject area matches your interests.")
+        elif interests.intersection(fields) or any(a in b or b in a for a in interests for b in fields): score+=20; reasons.append("The subject area matches or closely relates to your interests.")
         else: score+=3; reasons.append("The subject area is not an exact match to your listed interests.")
     else: score+=8
+    preferences={_n(v) for v in profile.preferred_countries}
+    destination=_n(opportunity.country)
+    if preferences and destination:
+        if any(p in destination or destination in p for p in preferences): score+=10; reasons.append("The destination matches one of your preferred countries.")
+        else: score+=2; reasons.append("The destination is outside your preferred-country list.")
     required={_n(v) for v in opportunity.languages}; langs={_n(v) for v in profile.languages}
     if required:
-        if langs.intersection(required): score+=10; reasons.append("Your listed languages match at least one language requirement.")
+        if any(req==lang or req in lang or lang in req for req in required for lang in langs): score+=10; reasons.append("Your listed languages match at least one language requirement.")
         else: missing.append("Confirm the language requirement; no matching language is listed in your profile.")
     else: score+=5
     if profile.funding_needed:
