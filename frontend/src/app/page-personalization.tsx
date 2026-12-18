@@ -76,6 +76,17 @@ const isDarkColor = (hex: string): boolean => {
   return (red * 299 + green * 587 + blue * 114) / 1000 < 145;
 }
 
+function contrastRatio(first: string, second: string): number {
+  const luminance = (hex: string) => {
+    const channels = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255);
+    const [red, green, blue] = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const light = Math.max(luminance(first), luminance(second));
+  const dark = Math.min(luminance(first), luminance(second));
+  return (light + 0.05) / (dark + 0.05);
+}
+
 function pageLabel(key: string) {
   return ({ overview: "Home page", boxes: "Boxes", files: "Files", notes: "Notes", pages: "Pages", projects: "Projects", search: "Search", meetings: "Meeting Rooms" } as Record<string, string>)[key] || "This page";
 }
@@ -90,6 +101,9 @@ export default function PagePersonalization() {
     try { return JSON.parse(raw) as ThemeMap; } catch { return {}; }
   }, [raw]);
   const theme = useMemo(() => ({ ...DEFAULT_THEME, ...(themes.global || {}), ...(themes[key] || {}) }) as PageTheme, [themes, key]);
+  const backgroundContrast = contrastRatio(theme.text, theme.background);
+  const surfaceContrast = contrastRatio(theme.text, theme.surface);
+  const hasLowContrast = backgroundContrast < 4.5 || surfaceContrast < 4.5;
   const [open, setOpen] = useState(false);
   const [imageDraft, setImageDraft] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
@@ -245,6 +259,13 @@ export default function PagePersonalization() {
               ))}
             </div>
           </div>
+          {hasLowContrast ? (
+            <p className="personalization-contrast-warning" role="status">
+              Contrast warning: your text colors may be difficult to read. Aim for at least 4.5:1 against both the page background and cards. Current ratios: {backgroundContrast.toFixed(1)}:1 and {surfaceContrast.toFixed(1)}:1.
+            </p>
+          ) : (
+            <p className="personalization-contrast-ok" role="status">Text contrast meets the 4.5:1 guideline for normal-sized text on the page and cards.</p>
+          )}
           <div className="personalization-group">
             <label className="personalization-label" htmlFor="personalization-style">Visual style</label>
             <select id="personalization-style" value={theme.style} onChange={(event) => save({ ...theme, style: event.target.value as ThemeStyle })}>
