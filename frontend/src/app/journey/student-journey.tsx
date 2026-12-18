@@ -23,7 +23,7 @@ export default function StudentJourney(){
   }catch(e){setError(e instanceof Error?e.message:"CampusFlow could not load your student journey.");}
   finally{setLoading(false);}
  },[]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void Promise.resolve().then(load);},[load]);
  function setField<K extends keyof Profile>(key:K,value:Profile[K]){setProfile(p=>({...p,[key]:value}));}
  function listField(key:"fields_of_interest"|"preferred_countries"|"languages"|"skills"|"experiences"|"achievements",value:string){setField(key,value.split(/[,\n]/).map(v=>v.trim()).filter(Boolean));}
  async function saveProfile(e:FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{const r=await fetch("/api/journey/profile",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({...profile,age:profile.age||null,graduation_year:profile.graduation_year||null,preferred_start_year:profile.preferred_start_year||null,annual_budget:profile.annual_budget||null})});if(!r.ok){const d=await r.json();throw new Error(d.detail||"Your profile could not be saved.");}setNotice("Your profile has been saved. Refreshing your matches…");await load();}catch(e){setError(e instanceof Error?e.message:"Profile save failed.");}finally{setSaving(false);}}
