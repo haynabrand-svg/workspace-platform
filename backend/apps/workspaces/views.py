@@ -11,6 +11,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
@@ -77,13 +78,24 @@ class WorkspaceViewSet(ModelViewSet):
             for item in results
         ])
 
-    @action(detail=True, methods=["delete"], url_path=r"members/(?P<member_id>[^/.]+)")
+    @action(detail=True, methods=["delete", "patch"], url_path=r"members/(?P<member_id>[^/.]+)")
     def remove_member(self, request, pk=None, member_id=None):
         workspace = self.get_object()
         actor = membership_for(request.user, workspace)
         target = get_object_or_404(WorkspaceMembership, pk=member_id, workspace=workspace)
         if not actor or actor.role not in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
             raise PermissionDenied("You cannot manage members in this workspace.")
+        if request.method == "PATCH":
+            if actor.role != WorkspaceMembership.OWNER:
+                raise PermissionDenied("Only the workspace owner can change member roles.")
+            role = request.data.get("role") if isinstance(request.data, dict) else None
+            if role not in {WorkspaceMembership.ADMIN, WorkspaceMembership.MEMBER}:
+                return Response({"detail": "Role must be admin or member."}, status=400)
+            if target.role == WorkspaceMembership.OWNER:
+                raise PermissionDenied("The workspace owner role cannot be changed here.")
+            target.role = role
+            target.save(update_fields=["role"])
+            return Response({"id": target.id, "user_id": target.user_id, "username": target.user.get_username(), "role": target.role})
         if target.role == WorkspaceMembership.OWNER:
             raise PermissionDenied("The workspace owner cannot be removed.")
         if actor.role == WorkspaceMembership.ADMIN and target.role == WorkspaceMembership.ADMIN:
@@ -105,7 +117,7 @@ class WorkspaceViewSet(ModelViewSet):
             invitation.save(update_fields=["revoked_at"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    @action(detail=True, methods=["post"], url_path="invitations")
+    @action(detail=True, methods=["post"], url_path="invitations", throttle_classes=[ScopedRateThrottle], throttle_scope="workspace_invitation")
     def create_invitation(self, request, pk=None):
         workspace = self.get_object()
         actor = membership_for(request.user, workspace)
@@ -140,6 +152,8 @@ class WorkspaceViewSet(ModelViewSet):
 
 class AcceptWorkspaceInvitationView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "workspace_invitation_accept"
 
     @transaction.atomic
     def post(self, request):
