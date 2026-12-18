@@ -33,6 +33,10 @@ class AnnouncementPreference(models.Model):
     )
     product_updates_opt_in = models.BooleanField(default=False)
     opted_in_at = models.DateTimeField(null=True, blank=True)
+    verified_email = models.EmailField(blank=True, default="")
+    email_verified_at = models.DateTimeField(null=True, blank=True)
+    verification_nonce = models.CharField(max_length=64, blank=True, default="")
+    verification_sent_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
