@@ -340,6 +340,10 @@ The current Studio includes a visual board and a basic slide editor. Shared boar
 
 The product direction is to evolve the current workspace into **CampusFlow: a personal student workspace, from school life to future opportunities**. Do not implement five isolated products. Reuse the existing account, personal/shared spaces, Boxes, Projects, Tasks, Notes, Pages and Files wherever they fit, and introduce new data models only for workflows that cannot be represented cleanly by existing entities.
 
+### First target cohort
+
+For the first MVP, prioritize **high-school students preparing for university**, especially those comparing institutions, organizing application requirements and deadlines, and looking for scholarships or programs. Keep the architecture extensible to university students, but validate the initial experience with this first cohort before broadening the product. The primary end-to-end journey is: organize schoolwork → shortlist universities → track applications and documents → save relevant opportunities → turn projects and achievements into a portfolio.
+
 ### Five connected areas
 
 - **School Life** — courses, assignments, exams, calendar, study planning and academic goals. Planned; not yet represented as a complete module.
