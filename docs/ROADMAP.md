@@ -131,12 +131,12 @@ This is the working sequence for improving the existing prototype. It complement
 These requests are now part of the product backlog. They are not considered shipped until the API, interface, privacy controls and automated tests are implemented and verified.
 
 ### Voice Notes and transcription
-- [ ] Add a Voice Note capture flow inside Notes and Quick Capture: record, pause/resume, stop, replay and discard before saving.
-- [ ] Save the original audio as a private, owner-scoped file and link it to the resulting Note.
-- [ ] Offer speech-to-text transcription with editable text, timestamps where supported, and a clear indication when transcription is unavailable or incomplete.
+- [x] Add a first Voice Note capture flow inside Notes: record, stop, preview/replay and discard before saving. Pause/resume and Quick Capture integration remain future refinements.
+- [x] Save the original audio as a private, owner-scoped file and link it to the resulting Note; deleting the Note also deletes its linked recording.
+- [x] Offer browser-native speech-to-text with editable transcription in supported browsers; unsupported-browser handling is present. Timestamps and a stronger incomplete-transcription indicator remain future refinements.
 - [ ] Keep audio recording and transcription optional; request microphone permission only after an explicit user action.
-- [ ] Evaluate browser-native speech recognition as a no-additional-cost first option, with clear browser/language limitations. Do not upload audio to a third-party transcription provider or add paid API usage without explicit approval.
-- [ ] Add retention and deletion controls for the original recording; deleting a voice note must not leave an orphaned private recording.
+- [x] Use browser-native speech recognition as the no-additional-cost first option (French, English, Arabic and Chinese choices). Support and processing behavior vary by browser; no paid transcription provider is used.
+- [x] Deleting a Note removes its linked private recording. Dedicated retention settings remain future work.
 
 ### Product announcements by email
 - [ ] Create an administrator-only release announcement workflow with subject, message, release date and preview.
@@ -145,15 +145,17 @@ These requests are now part of the product backlog. They are not considered ship
 - [ ] Configure a verified sender and email transport before enabling live sending. Do not claim emails are sent until a provider is configured and delivery is tested. Avoid introducing a paid dependency without approval.
 
 ### Suggestions and complaints
-- [ ] Add a clearly accessible Suggestions & Feedback area where signed-in users can submit an idea, complaint or report of a problem.
-- [ ] Allow a category, short title, description and optional contact/follow-up preference; validate and limit input size.
-- [ ] Keep submissions private to the author and authorized administrators. Users must not be able to browse other users' submissions.
-- [ ] Add status tracking for administrators (new, reviewing, planned, resolved, declined) and a safe response workflow.
-- [ ] Add abuse protection, throttling, spam controls and audit history. Do not allow arbitrary file uploads in the first version.
+- [x] Add a clearly accessible Suggestions & Feedback area where signed-in users can submit a suggestion, bug report, complaint or other message.
+- [x] Allow a category, short title and description; validate and limit input size. Optional contact/follow-up preference remains future work.
+- [x] Keep submissions private to the author and authorized staff. Users cannot browse other users' submissions.
+- [ ] Add an administrator workflow to review submissions, update status (new, reviewing, planned, resolved, declined) and respond safely. The first version currently records new submissions and provides staff-only read access.
+- [x] Add a per-user submission throttle (5 per hour); arbitrary file uploads are not accepted.
+- [ ] Add stronger spam controls and a restricted audit history.
 
 ### Security and user protection — strengthened priority
 - [ ] Audit every API endpoint for authenticated access, owner-scoped querysets and cross-account object access; add negative tests for every resource type.
-- [ ] Review production settings, trusted proxy/IP handling, HTTPS, secure cookies, allowed hosts, CORS/CSRF boundaries, security headers and secret management.
+- [ ] Complete a production security review of trusted proxy/IP handling, HTTPS, secure cookies, allowed hosts, CORS/CSRF boundaries and secret management.
+- [x] Default Django DEBUG to false when the environment variable is absent; add frame-denial, content-type, referrer and production HSTS headers.
 - [ ] Move authentication throttling to a shared cache before scaling to multiple backend replicas; verify IP identification behind the Railway proxy.
 - [ ] Add verified-email flow, secure password recovery, session/device management and optional MFA with recovery codes.
 - [ ] Add security event logging for authentication failures, password changes, session revocation and administrative actions without logging passwords, tokens or sensitive content.
