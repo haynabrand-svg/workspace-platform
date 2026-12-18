@@ -100,6 +100,33 @@ This is the working sequence for improving the existing prototype. It complement
 - [ ] Desktop Meeting Rooms loading failure: investigate the black screen / unreachable-page report when the user is ready to reproduce it. Do not treat a successful deployment or clean logs as proof that this is fixed.
 - [ ] Audio quality: retest echo cancellation, noise suppression and gain control with separate devices before marking the sound issue resolved.
 
+## Student Studio — creative suite (new product track)
+
+Student Studio is a creative workspace, not only a whiteboard. Keep three distinct modes with shared assets and a consistent project/file workflow:
+
+- **Whiteboard** — freeform thinking, sticky notes, diagrams, connectors and collaborative idea mapping.
+- **Presentation** — a slide-based editor with slide ordering, text, images, shapes, charts, speaker notes, presenter view, and export. The current prototype supports basic slides and browser print-to-PDF; PPTX export, richer media, transitions and presenter controls remain future work.
+- **Design** — a Canva-like freeform composition editor for posters, flyers, social posts, CVs, covers, infographics and classroom materials. Users should be able to start from a blank canvas or template, choose a page size, add/edit text, images, shapes and backgrounds, align/distribute/layer elements, duplicate pages, and export a usable image or PDF.
+
+### Design editor acceptance criteria
+- [ ] Create a design from a blank canvas or a template with a selected format (A4, presentation, social post, custom dimensions).
+- [ ] Add, select, move, resize, rotate, duplicate, layer and delete text, image and shape elements.
+- [ ] Edit typography, colors, borders, fills, opacity and alignment with accessible controls.
+- [ ] Support multiple pages and reusable project assets.
+- [ ] Autosave safely with revision checks; never silently overwrite another member's work.
+- [ ] Export at least PNG and PDF with predictable page dimensions.
+- [ ] Keep personal designs private unless explicitly attached to a shared Workspace.
+- [ ] Add template packs for student presentations, event flyers, club announcements, project posters, CVs and infographics.
+- [ ] Test keyboard/touch interactions, mobile responsiveness, export fidelity and multi-member access.
+
+### AI provider centre (separate track)
+- [ ] Let each user connect their own supported provider credentials (initial candidates: OpenAI, Anthropic and Google Gemini).
+- [ ] Encrypt credentials at rest using a dedicated encryption key supplied through the server environment; never return full credentials to the browser or log them.
+- [ ] Provide connect, verify, mask, rotate and disconnect flows.
+- [ ] Route requests through a provider-neutral server adapter and expose clear provider/model errors and usage/cost caveats.
+- [ ] Require explicit user selection before sharing workspace content with an AI provider; do not silently attach files, notes or boards.
+- [ ] Keep the core product usable when no provider is connected. API usage may incur charges with the provider; a consumer subscription is not automatically API credit.
+
 ## Phase 0 — Product and technical foundations
 
 - Product overview and architecture documentation.
