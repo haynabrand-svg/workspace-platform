@@ -59,7 +59,7 @@ class FileAssetViewSet(ModelViewSet):
             content_type=content_type,
         )
         response["X-Content-Type-Options"] = "nosniff"
-        response["Content-Security-Policy"] = "sandbox allow-scripts; default-src 'self' data: blob: https:; script-src 'unsafe-inline' https: blob:; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; connect-src https:; media-src data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'
+        response["Content-Security-Policy"] = "sandbox allow-scripts; default-src 'self' data: blob: https:; script-src 'unsafe-inline' https: blob:; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; connect-src https:; media-src data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'"
         response["Cache-Control"] = "private, no-store"
         return response
 
