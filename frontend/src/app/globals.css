@@ -1182,3 +1182,8 @@ body {
 .personalization-image-strength output { color:var(--theme-accent, #7c8c70); font-weight:700; }
 .personalization-image-strength input[type="range"] { width:100%; accent-color:var(--page-accent, #7c8c70); }
 .personalization-image-strength small { color:var(--theme-muted, #747b71); font-size:10px; line-height:1.5; }
+
+.personalization-contrast-warning,
+.personalization-contrast-ok { margin:10px 0; padding:10px 12px; border:1px solid var(--theme-border, #e8ebe4); border-radius:9px; font-size:11px; line-height:1.55; }
+.personalization-contrast-warning { color:#8a4b13; background:#fff7e9; border-color:#edcf9e; }
+.personalization-contrast-ok { color:#286044; background:#edf7f0; border-color:#c6e3cf; }
