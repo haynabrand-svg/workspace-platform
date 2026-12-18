@@ -1,6 +1,9 @@
 from django.db.models import Count, Q
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
+
+from apps.workspaces.models import WorkspaceMembership
 from .models import Project, Task
 from .serializers import ProjectSerializer, TaskSerializer
 
@@ -10,13 +13,34 @@ class ProjectViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Project.objects.filter(owner=self.request.user).select_related("box").annotate(
+        return Project.objects.filter(
+            Q(owner=self.request.user) | Q(workspace__memberships__user=self.request.user)
+        ).select_related("box", "workspace").annotate(
             task_count=Count("tasks", distinct=True),
             completed_task_count=Count("tasks", filter=Q(tasks__status="done"), distinct=True),
-        ).prefetch_related("tasks")
+        ).prefetch_related("tasks").distinct()
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def _ensure_can_manage(self, project):
+        if project.workspace_id is None:
+            if project.owner_id != self.request.user.id:
+                raise PermissionDenied("You cannot manage this project.")
+            return
+        role = WorkspaceMembership.objects.filter(
+            workspace_id=project.workspace_id, user=self.request.user
+        ).values_list("role", flat=True).first()
+        if role not in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
+            raise PermissionDenied("Only workspace owners and admins can manage shared projects.")
+
+    def perform_update(self, serializer):
+        self._ensure_can_manage(self.get_object())
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._ensure_can_manage(instance)
+        instance.delete()
 
 
 class TaskViewSet(ModelViewSet):
@@ -24,4 +48,6 @@ class TaskViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Task.objects.filter(project__owner=self.request.user).select_related("project", "parent")
+        return Task.objects.filter(
+            Q(project__owner=self.request.user) | Q(project__workspace__memberships__user=self.request.user)
+        ).select_related("project", "parent").distinct()
