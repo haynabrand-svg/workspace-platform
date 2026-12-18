@@ -18,7 +18,7 @@ const sections = [
 export default function UserGuidePage() {
   return <div className="workspace-app">
     <aside className="sidebar" aria-label="Workspace sidebar">
-      <Link className="brand" href="/">workspace<span>.</span></Link>
+      <Link className="brand" href="/">CampusFlow<span>.</span></Link>
       <div className="sidebar-label">YOUR SPACE</div>
       <nav className="side-nav" aria-label="Workspace navigation">
         <Link className="nav-link" href="/">⌂ Overview</Link>

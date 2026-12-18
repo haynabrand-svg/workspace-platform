@@ -6,8 +6,8 @@ import FocusMode from "./focus-mode";
 import PagePersonalization from "./page-personalization";
 
 export const metadata: Metadata = {
-  title: "Workspace Platform",
-  description: "A modular digital workspace for organizing and collaborating.",
+  title: "CampusFlow",
+  description: "Your student workspace, from school life to future opportunities.",
 };
 
 export default async function RootLayout({

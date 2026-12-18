@@ -33,7 +33,7 @@ export default async function HomePage() {
   return (
     <div className="workspace-app">
       <aside className="sidebar" aria-label="Workspace sidebar">
-        <Link className="brand" href="/">workspace<span>.</span></Link>
+        <Link className="brand" href="/">CampusFlow<span>.</span></Link>
         <div className="sidebar-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Workspace navigation">
           <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Overview</Link>
