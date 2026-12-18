@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.meetings",
     "apps.feedback",
     "apps.announcements",
+    "apps.workspaces",
 ]
 
 MIDDLEWARE = [
