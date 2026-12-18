@@ -91,7 +91,7 @@ class AnnouncementAdminApiTests(APITestCase):
         DEFAULT_FROM_EMAIL="Workspace <no-reply@example.test>",
         FRONTEND_URL="https://workspace.example.test",
     )
-    def test_email_verification_link_is_one_time_and_expires(self):
+    def test_email_verification_link_is_one_time(self):
         self.client.force_authenticate(self.member)
         requested = self.client.post("/api/v1/announcements/preferences/request-verification/")
         self.assertEqual(requested.status_code, status.HTTP_200_OK)
