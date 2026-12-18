@@ -66,3 +66,22 @@ class StudioBoard(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class DesignDocument(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="design_documents")
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, null=True, blank=True, related_name="design_documents")
+    title = models.CharField(max_length=140, default="Untitled design")
+    format = models.CharField(max_length=32, default="a4-portrait")
+    width = models.PositiveIntegerField(default=794)
+    height = models.PositiveIntegerField(default=1123)
+    pages = models.JSONField(default=list, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+
+    def __str__(self):
+        return self.title
