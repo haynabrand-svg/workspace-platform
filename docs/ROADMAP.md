@@ -274,3 +274,19 @@ Do not add a feature merely because it is technically interesting.
 - [ ] Require confirmation before AI-generated content is written back or actions are taken.
 - [ ] Show provider availability, usage limits and potential API costs transparently; do not assume consumer subscriptions include API credits.
 - [ ] Keep all core Workspace and Studio workflows usable without AI.
+
+
+## Student Studio — first prototype
+
+- [x] Persistent personal and Workspace-linked boards.
+- [x] Board access restricted to the owner or members of the linked Workspace.
+- [x] Initial visual canvas with sticky notes, text blocks, rectangles, circles and connectors.
+- [x] Explicit save, board listing and owner-controlled deletion.
+- [x] API validation for supported object types, text length, coordinates and board size.
+- [ ] Live multi-user presence and conflict-safe simultaneous editing.
+- [ ] Rich diagram connectors, grouping, resize handles and undo/redo.
+- [ ] Presentation editor with multiple slides, layouts and speaker notes.
+- [ ] Export to PDF and evaluate PPTX export.
+- [ ] Charts backed by editable data.
+
+The current canvas is an early single-board editor. Shared boards are accessible to Workspace members, but changes are not live-synchronized; members should coordinate saves until collaborative editing is implemented.
