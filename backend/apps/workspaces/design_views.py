@@ -20,7 +20,7 @@ FORMATS = {
     "social-story": (1080, 1920),
     "poster": (900, 1200),
 }
-ELEMENT_TYPES = {"text", "rect", "circle", "line", "image"}
+ELEMENT_TYPES = {"text", "rect", "circle", "line", "image"}\nCOLOR_PATTERN = __import__("re").compile(r"^(#[0-9a-fA-F]{3,8}|transparent)$")
 
 
 def serialize(document):
