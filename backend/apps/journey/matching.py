@@ -44,7 +44,28 @@ def match_opportunity(profile,opportunity):
     if preferences and destination:
         if any(p in destination or destination in p for p in preferences): score+=10; reasons.append("The destination matches one of your preferred countries.")
         else: score+=2; reasons.append("The destination is outside your preferred-country list.")
-    if opportunity.academic_requirements:
+    accepted={_n(v) for v in opportunity.accepted_qualifications}
+    qualification=_n(profile.qualification_name)
+    if accepted:
+        if not qualification:
+            missing.append("Add the exact name of your school-leaving qualification.")
+        elif any(q in qualification or qualification in q for q in accepted):
+            score+=10; reasons.append("Your qualification matches a listed entry route.")
+        else:
+            missing.append("Your qualification is not an exact match to the listed route; confirm equivalency with the university.")
+    if opportunity.minimum_grade is not None and opportunity.minimum_grade_scale is not None:
+        if profile.overall_grade is None or profile.grade_scale is None:
+            missing.append("Add your overall grade and grading scale to compare the published academic threshold.")
+        elif profile.grade_scale == opportunity.minimum_grade_scale:
+            if profile.overall_grade < opportunity.minimum_grade:
+                blockers.append("Your recorded overall grade is below the published minimum.")
+            else:
+                score+=20; reasons.append("Your recorded overall grade meets the published minimum.")
+                if opportunity.academic_requirements:
+                    missing.append("Check subject-level marks and course-specific prerequisites on the official university page.")
+        else:
+            missing.append("Your grading scale differs from the published threshold; an official equivalency check is needed.")
+    elif opportunity.academic_requirements:
         if not profile.academic_results and not profile.test_scores:
             missing.append("Add your grades and test scores; compare them with the published academic requirements.")
         else:
