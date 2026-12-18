@@ -220,3 +220,21 @@ class StudioBoardApiTests(APITestCase):
         board.refresh_from_db()
         self.assertEqual(board.version, 3)
         self.assertEqual(board.content, {"items": []})
+
+
+    def test_presentation_slides_are_saved_and_validated(self):
+        board = StudioBoard.objects.create(owner=self.owner, title="Presentation")
+        slide = {"id": "slide-1", "title": "Sourcea", "body": "Our water project", "notes": "Explain the impact metrics"}
+        response = self.client.patch(
+            f"/api/v1/workspaces/studio/boards/{board.id}/",
+            {"slides": [slide], "expected_version": 1},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["slides"], [slide])
+        invalid = self.client.patch(
+            f"/api/v1/workspaces/studio/boards/{board.id}/",
+            {"slides": [{"id": "slide-2", "title": "x" * 5001}], "expected_version": 2},
+            format="json",
+        )
+        self.assertEqual(invalid.status_code, 400)
