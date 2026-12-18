@@ -158,7 +158,8 @@ These requests are now part of the product backlog. They are not considered ship
 - [ ] Complete a production security review of trusted proxy/IP handling, HTTPS, secure cookies, allowed hosts, CORS/CSRF boundaries and secret management.
 - [x] Default Django DEBUG to false when the environment variable is absent; add frame-denial, content-type, referrer and production HSTS headers.
 - [ ] Move authentication throttling to a shared cache before scaling to multiple backend replicas; verify IP identification behind the Railway proxy.
-- [ ] Add verified-email flow, secure password recovery, session/device management and optional MFA with recovery codes.
+- [x] Add one-time, 24-hour email verification links with a per-account request throttle; SMTP configuration is still required to send links.
+- [ ] Add secure password recovery, session/device management and optional MFA with recovery codes.
 - [ ] Add security event logging for authentication failures, password changes, session revocation and administrative actions without logging passwords, tokens or sensitive content.
 - [ ] Apply least-privilege administrator permissions, protect administrative actions, and keep user feedback and announcement data private.
 - [ ] Add file upload validation, size/type limits, private access checks and tests against cross-user file retrieval.
