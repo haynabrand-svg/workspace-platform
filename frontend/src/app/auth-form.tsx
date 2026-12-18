@@ -30,7 +30,12 @@ export default function AuthForm({ mode }: AuthFormProps) {
         return;
       }
       const next = new URLSearchParams(window.location.search).get("next");
-      window.location.assign(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+      let destination = "/";
+      if (next) {
+        const target = new URL(next, window.location.origin);
+        if (target.origin === window.location.origin) destination = target.pathname + target.search + target.hash;
+      }
+      window.location.assign(destination);
     } catch {
       setError("The service is unavailable. Please try again.");
     } finally {
