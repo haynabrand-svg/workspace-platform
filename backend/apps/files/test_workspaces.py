@@ -35,6 +35,12 @@ class SharedFilePermissionTests(APITestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(FileAsset.objects.get(pk=response.data["id"]).owner, self.member)
 
+    def test_regular_member_cannot_delete_another_members_shared_file(self):
+        self.client.force_authenticate(self.member)
+        response = self.client.delete(f"/api/v1/files/{self.asset.id}/")
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(FileAsset.objects.filter(pk=self.asset.id).exists())
+
     def test_non_member_cannot_access_shared_file(self):
         self.client.force_authenticate(self.outsider)
         self.assertEqual(self.client.get(f"/api/v1/files/{self.asset.id}/").status_code, 404)
