@@ -78,7 +78,17 @@ export default function AnnouncementsPage() {
             </form>
           </section>
           {notice && <p className="feedback-success" role="status">{notice}</p>}
-          {preview && <section className="announcement-preview box-content-panel" aria-label="Announcement preview"><div className="announcement-preview-header"><div><p className="eyebrow">EMAIL PREVIEW · NOT SENT</p><h2>{preview.subject}</h2></div><button type="button" className="announcement-secondary-button" onClick={() => setPreview(null)}>Close preview</button></div>{preview.release_date && <p className="announcement-preview-date">Planned release: {preview.release_date}</p>}<div className="announcement-preview-message">{preview.message}</div><p className="announcement-preview-footnote">This is an internal preview. No recipients are selected and no email has been sent.</p></section>
+          {preview && (
+            <section className="announcement-preview box-content-panel" aria-label="Announcement preview">
+              <div className="announcement-preview-header">
+                <div><p className="eyebrow">EMAIL PREVIEW · NOT SENT</p><h2>{preview.subject}</h2></div>
+                <button type="button" className="announcement-secondary-button" onClick={() => setPreview(null)}>Close preview</button>
+              </div>
+              {preview.release_date && <p className="announcement-preview-date">Planned release: {preview.release_date}</p>}
+              <div className="announcement-preview-message">{preview.message}</div>
+              <p className="announcement-preview-footnote">This is an internal preview. No recipients are selected and no email has been sent.</p>
+            </section>
+          )}
           <section className="feedback-history"><div className="boxes-section-title"><div><p className="eyebrow">WORK IN PROGRESS</p><h2>Saved drafts</h2></div></div>
             {loading ? <p className="boxes-empty">Loading drafts...</p> : items.length === 0 ? <div className="boxes-empty"><h3>No drafts yet.</h3><p>New release announcements will appear here.</p></div> : <div className="feedback-list">{items.map((item) => <article className="feedback-item" key={item.id}><div className="feedback-item-top"><span>{item.release_date ? "Release date: " + item.release_date : "No release date"}</span><span className="feedback-status">Draft</span></div><h3>{item.subject}</h3><p>{item.message}</p><small>Last updated {new Date(item.updated_at).toLocaleString()}</small><div className="announcement-item-actions"><button type="button" className="announcement-secondary-button" onClick={() => setPreview(item)}>Preview</button><button type="button" className="announcement-secondary-button" onClick={() => editDraft(item)}>Edit draft</button></div></article>)}</div>}
           </section>
