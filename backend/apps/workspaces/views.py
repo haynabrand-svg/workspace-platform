@@ -71,7 +71,6 @@ class WorkspaceViewSet(ModelViewSet):
                 "id": item.id,
                 "user_id": item.user_id,
                 "username": item.user.get_username(),
-                "email": item.user.email,
                 "role": item.role,
                 "joined_at": item.joined_at,
             }
@@ -90,6 +89,20 @@ class WorkspaceViewSet(ModelViewSet):
         if actor.role == WorkspaceMembership.ADMIN and target.role == WorkspaceMembership.ADMIN:
             raise PermissionDenied("Admins cannot remove another admin.")
         target.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=["delete"], url_path=r"invitations/(?P<invitation_id>[^/.]+)")
+    def revoke_invitation(self, request, pk=None, invitation_id=None):
+        workspace = self.get_object()
+        actor = membership_for(request.user, workspace)
+        if not can_manage(actor):
+            raise PermissionDenied("Only workspace owners and admins can revoke invitations.")
+        invitation = get_object_or_404(WorkspaceInvitation, pk=invitation_id, workspace=workspace)
+        if invitation.accepted_at:
+            return Response({"detail": "An accepted invitation cannot be revoked."}, status=409)
+        if not invitation.revoked_at:
+            invitation.revoked_at = timezone.now()
+            invitation.save(update_fields=["revoked_at"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["post"], url_path="invitations")
