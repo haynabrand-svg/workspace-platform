@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.db.models import Q
 from rest_framework import serializers
 
@@ -5,14 +6,18 @@ from apps.boxes.models import Box
 from apps.workspaces.models import Workspace, WorkspaceMembership
 from .models import Project, Task
 
+User = get_user_model()
+
 
 class TaskSerializer(serializers.ModelSerializer):
     project = serializers.PrimaryKeyRelatedField(queryset=Project.objects.none(), required=True)
+    assignee = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), allow_null=True, required=False)
+    assignee_username = serializers.SerializerMethodField()
 
     class Meta:
         model = Task
-        fields = ["id", "project", "parent", "title", "description", "status", "priority", "due_date", "position", "created_at", "updated_at"]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        fields = ["id", "project", "parent", "assignee", "assignee_username", "title", "description", "status", "priority", "due_date", "position", "created_at", "updated_at"]
+        read_only_fields = ["id", "assignee_username", "created_at", "updated_at"]
 
     def get_fields(self):
         fields = super().get_fields()
@@ -23,11 +28,21 @@ class TaskSerializer(serializers.ModelSerializer):
             ).distinct()
         return fields
 
+    def get_assignee_username(self, obj):
+        return obj.assignee.get_username() if obj.assignee_id else None
+
     def validate(self, attrs):
         project = attrs.get("project") or (self.instance.project if self.instance else None)
         parent = attrs.get("parent")
+        assignee = attrs.get("assignee", self.instance.assignee if self.instance else None)
         if parent and (project is None or parent.project_id != project.id):
             raise serializers.ValidationError({"parent": "A subtask must belong to the same project."})
+        if assignee and project:
+            if project.workspace_id:
+                if not WorkspaceMembership.objects.filter(workspace_id=project.workspace_id, user=assignee).exists():
+                    raise serializers.ValidationError({"assignee": "The assignee must be a member of this Workspace."})
+            elif assignee.id != project.owner_id:
+                raise serializers.ValidationError({"assignee": "Personal project tasks can only be assigned to the project owner."})
         return attrs
 
 
