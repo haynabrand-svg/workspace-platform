@@ -1101,3 +1101,73 @@ button:not(.personalization-trigger):not(.personalization-close) { transition: b
 .personalization-preview-card small { font-size: 11px; }
 .personalization-preview-action { display: inline-flex; width: fit-content; align-items: center; padding: 8px 11px; font-size: 10px; font-weight: 700; }
 .personalization-image-row button:disabled { cursor: not-allowed; opacity: .45; }
+
+/* Strong global appearance tokens: apply the selected palette to the whole workspace. */
+:root {
+  --ink: var(--theme-text, #20251f);
+  --muted: var(--theme-muted, #747b71);
+  --line: var(--theme-border, #e8ebe4);
+  --surface: var(--theme-surface, #ffffff);
+}
+body {
+  background-color: var(--page-bg, #fbfcf9);
+  background-image: var(--page-bg-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  color: var(--theme-text, #20251f);
+}
+.workspace-app, .main-content, .boxes-page, .projects-page, .notes-page, .pages-page,
+.meetings-page, .search-page, .files-page, .dashboard-content {
+  color: var(--theme-text, #20251f);
+}
+.sidebar, .topbar, .boxes-topbar, .dashboard-panel, .stat-card, .module-card,
+.empty-panel, .system-panel, .box-content-panel, .note-editor, .note-card,
+.box-item, .files-preview-dialog, .project-card, .meeting-card, .meeting-create-panel,
+.search-panel, .quick-capture-dialog, .auth-card {
+  background-color: color-mix(in srgb, var(--theme-surface, #fff) 94%, transparent);
+  border-color: var(--theme-border, #e8ebe4);
+  color: var(--theme-text, #20251f);
+  border-radius: var(--theme-radius, 12px);
+}
+.workspace-app :is(h1,h2,h3,h4,strong,label,legend),
+.boxes-page :is(h1,h2,h3,h4,strong,label,legend),
+.projects-page :is(h1,h2,h3,h4,strong,label,legend),
+.notes-page :is(h1,h2,h3,h4,strong,label,legend),
+.pages-page :is(h1,h2,h3,h4,strong,label,legend),
+.meetings-page :is(h1,h2,h3,h4,strong,label,legend),
+.search-page :is(h1,h2,h3,h4,strong,label,legend) {
+  color: var(--theme-text, #20251f);
+}
+.workspace-app :is(p,small,.eyebrow,.section-note,.module-description,.module-detail,.panel-footnote,.welcome-copy,.sidebar-caption,.sidebar-status),
+.boxes-page :is(p,small,.eyebrow,.boxes-intro,.library-note-meta),
+.projects-page :is(p,small,.eyebrow),
+.notes-page :is(p,small,.eyebrow),
+.pages-page :is(p,small,.eyebrow),
+.meetings-page :is(p,small,.eyebrow),
+.search-page :is(p,small,.eyebrow) {
+  color: var(--theme-muted, #747b71);
+}
+.workspace-app :is(input,textarea,select), .boxes-page :is(input,textarea,select),
+.projects-page :is(input,textarea,select), .notes-page :is(input,textarea,select),
+.pages-page :is(input,textarea,select), .meetings-page :is(input,textarea,select),
+.search-page :is(input,textarea,select) {
+  background-color: var(--theme-surface, #fff);
+  color: var(--theme-text, #20251f);
+  border-color: var(--theme-border, #e8ebe4);
+}
+.workspace-app :is(button,.button,.nav-link,.connection-pill),
+.boxes-page :is(button,.button), .projects-page :is(button,.button),
+.notes-page :is(button,.button), .pages-page :is(button,.button),
+.meetings-page :is(button,.button), .search-page :is(button,.button) {
+  border-radius: var(--theme-radius, 10px);
+}
+.workspace-app :is(.dashboard-panel,.stat-card,.module-card,.note-card,.box-item,.empty-panel,.system-panel),
+.boxes-page :is(.box-content-panel,.note-editor,.note-card,.boxes-empty),
+.projects-page :is(.project-card,.task-card,.note-editor),
+.notes-page :is(.note-card,.note-editor), .pages-page :is(.page-card,.note-editor),
+.meetings-page :is(.meeting-card,.meeting-create-panel), .search-page :is(.search-result) {
+  box-shadow: 0 var(--theme-shadow-y, 4px) var(--theme-shadow-blur, 16px) rgba(20,30,20,calc(var(--theme-depth, 2) * .025));
+}
+.personalization-error { margin: 8px 0 0; color: #b5473f; font-size: 11px; }
