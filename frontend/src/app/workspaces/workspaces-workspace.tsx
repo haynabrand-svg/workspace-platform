@@ -39,10 +39,10 @@ export default function WorkspacesWorkspace() {
     }
   }, [selected]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
   useEffect(() => {
-    if (!selected) { setMembers([]); setSharedBoxes([]); return; }
+    if (!selected) return;
     let active = true;
     Promise.all([
       fetch(`/api/workspaces/${selected}/members`, { cache: "no-store" }),
