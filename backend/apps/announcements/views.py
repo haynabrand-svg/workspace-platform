@@ -174,13 +174,15 @@ class AnnouncementCollectionView(APIView):
 
     def get(self, request):
         items = ReleaseAnnouncement.objects.select_related("created_by")[:100]
-        opted_in_count = AnnouncementPreference.objects.filter(product_updates_opt_in=True).count()
+        opted_in_preferences = AnnouncementPreference.objects.filter(product_updates_opt_in=True).select_related("owner")
+        opted_in_count = opted_in_preferences.count()
+        verified_recipient_count = sum(1 for preference in opted_in_preferences if preference.email_verified_at and preference.verified_email and preference.verified_email.lower() == (preference.owner.email or "").strip().lower())
         return Response({
             "results": [serialize(item) for item in items],
             "delivery_enabled": False,
             "delivery_block_reason": "Email delivery is not configured. Verified addresses and explicit product-update opt-in are also required before sending.",
             "opted_in_count": opted_in_count,
-            "verified_recipient_count": 0,
+            "verified_recipient_count": verified_recipient_count,
         })
 
     def post(self, request):
