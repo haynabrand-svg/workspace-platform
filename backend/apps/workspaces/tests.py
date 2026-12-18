@@ -90,7 +90,7 @@ class WorkspaceApiTests(APITestCase):
     def test_invalid_invitation_is_rejected(self):
         self.create_workspace()
         self.client.force_authenticate(self.member)
-        response = self.client.post("/api/v1/workspaces/invitations/accept/", {"token": "not-a-real-token"}, format="json")
+        response = self.client.post("/api/v1/workspaces/invitations/accept/", {"token": "not-a-real-invitation-token"}, format="json")
         self.assertEqual(response.status_code, 404)
 
     def test_expired_invitation_is_rejected(self):
@@ -144,6 +144,5 @@ class WorkspaceApiTests(APITestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_unauthenticated_users_cannot_list_workspaces(self):
-        self.client.force_authenticate(user=None)
-        response = self.client.get("/api/v1/workspaces/")
+        response = APIClient().get("/api/v1/workspaces/")
         self.assertEqual(response.status_code, 401)
