@@ -169,7 +169,7 @@ export default function StudentStudio() {
         <Link className="nav-link" href="/">⌂ Overview</Link>
         <Link className="nav-link" href="/projects">◷ Projects</Link>
         <Link className="nav-link" href="/workspaces">◎ Shared Workspaces</Link>
-        <Link className="nav-link active" href="/studio">✎ Student Studio</Link>
+        <Link className="nav-link active" href="/studio">✎ Student Studio</Link>\n        <Link className="nav-link" href="/ai">✧ AI providers</Link>
       </nav>
       <div className="sidebar-bottom"><div className="sidebar-label">STUDIO</div><p className="sidebar-caption">A space to sketch, map and develop ideas.</p></div>
     </aside>
