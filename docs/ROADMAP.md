@@ -100,6 +100,19 @@ This is the working sequence for improving the existing prototype. It complement
 - [ ] Desktop Meeting Rooms loading failure: investigate the black screen / unreachable-page report when the user is ready to reproduce it. Do not treat a successful deployment or clean logs as proof that this is fixed.
 - [ ] Audio quality: retest echo cancellation, noise suppression and gain control with separate devices before marking the sound issue resolved.
 
+## Design Studio implementation status (prototype/foundation)
+
+- [x] Dedicated design-document model with ordered pages, format dimensions and revision version.
+- [x] Authenticated API for private and Workspace-linked designs, with membership checks and owner-only deletion.
+- [x] Validated page/element payloads, bounded dimensions, HTTPS-only image URLs and color validation.
+- [x] Browser editor for text, shapes, circles, lines and image URLs; move, resize, rotate, duplicate and reorder elements.
+- [x] Multiple pages with add, duplicate and delete controls.
+- [x] Starter layouts: blank, event flyer, social post, project poster, CV and presentation cover.
+- [x] PNG and SVG export for the current page; print-to-PDF view for all pages.
+- [ ] Upload images directly to the Workspace file library; current image insertion accepts direct HTTPS image URLs.
+- [ ] Undo/redo, keyboard shortcuts, alignment guides, richer typography and template gallery.
+- [ ] Browser/device interaction and export fidelity checks beyond CI.
+
 ## Student Studio — creative suite (new product track)
 
 Student Studio is a creative workspace, not only a whiteboard. Keep three distinct modes with shared assets and a consistent project/file workflow:
