@@ -11,6 +11,7 @@ const sections = [
   { title: "Files", purpose: "Store and organize documents and images. Files can be placed in folders and linked to a Box or Project.", steps: ["Upload a file (currently up to 5 MB each; 25 MB total per account).", "Create folders to organize resources.", "Preview or download a file. Images in this library can also be inserted into Design Studio."] },
   { title: "Student Studio", purpose: "Use the creative workspace for brainstorming, whiteboards and basic presentations.", steps: ["Start a board for ideas or a presentation for a topic.", "Add notes, shapes or slide content.", "Save your work and use the available print-to-PDF option when needed."] },
   { title: "Design Studio", purpose: "Create visual materials such as posters, flyers, social posts, CVs and presentation covers.", steps: ["Choose a template and page format.", "Add text and shapes, or select an image from Files.", "Arrange the elements, save the design and export or print it."] },
+  { title: "Student Journey", purpose: "Build your student profile, see opportunity matches with eligibility explanations, track applications, and create editable CV and personal statement drafts.", steps: ["Complete your education, interests, language, budget and funding profile.", "Review matches and read the eligibility reasons, blockers and missing information.", "Save opportunities or track applications, then create and edit CV or statement drafts."] },
   { title: "Suggestions & feedback", purpose: "Tell the team what is confusing, broken or missing. You can also follow replies to your submitted feedback.", steps: ["Describe the issue or suggestion clearly.", "Include the page or action where it happened.", "Return to your feedback area to check its status and any reply."] },
 ];
 
@@ -25,6 +26,7 @@ export default function UserGuidePage() {
         <Link className="nav-link" href="/projects">◷ Projects</Link>
         <Link className="nav-link" href="/workspaces">◎ Shared Workspaces</Link>
         <Link className="nav-link" href="/files">▤ Files</Link>
+        <Link className="nav-link" href="/journey">✦ Student Journey</Link>
         <Link className="nav-link active" href="/guide">? User guide</Link>
       </nav>
       <div className="sidebar-bottom"><div className="sidebar-label">NEED A HAND?</div><p className="sidebar-caption">Start with one small step. You can explore the other areas as your work grows.</p></div>

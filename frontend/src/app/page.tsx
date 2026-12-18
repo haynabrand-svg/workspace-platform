@@ -45,6 +45,7 @@ export default async function HomePage() {
           <Link className="nav-link" href="/meetings"><span className="nav-icon">◉</span>Meeting Rooms</Link>
           <Link className="nav-link" href="/files"><span className="nav-icon">▤</span>Files</Link>
           <Link className="nav-link" href="/projects"><span className="nav-icon">◷</span>Projects</Link>
+          <Link className="nav-link" href="/journey"><span className="nav-icon">✦</span>Student Journey</Link>
           <Link className="nav-link" href="/guide"><span className="nav-icon">?</span>User guide</Link>
           <Link className="nav-link" href="/feedback"><span className="nav-icon">✉</span>Suggestions &amp; feedback</Link>
           <Link className="nav-link" href="/announcements"><span className="nav-icon">↗</span>Release announcements</Link>
