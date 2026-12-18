@@ -17,11 +17,11 @@ A release is not successful merely because each module exists independently. The
 ### Prioritized capabilities
 
 **P0 — required for a useful student/community MVP**
-- [ ] Personal Space and shared Workspace are distinct; private content is never exposed by membership alone.
-- [ ] Create a shared Workspace and invite members; support clear owner/admin/member roles and invitation expiry/revocation.
-- [ ] Create shared Boxes and Projects with server-enforced membership and resource permissions.
+- [x] Personal Space and shared Workspace are distinct; private content is never exposed by membership alone. Server-side query scoping and cross-account permission tests cover Boxes, Projects, Notes, Pages and Files.
+- [x] Create a shared Workspace and invite members; support owner/admin/member roles, one-use invitation links, expiry and revocation. Email delivery is deliberately not required for this first version.
+- [x] Create shared Boxes and Projects with server-enforced membership and resource permissions; tasks, Notes, Pages and Files inherit access through their shared Box or Project.
 - [ ] Create, assign, update and complete tasks with status, priority and due date.
-- [ ] Link notes and files to the relevant Box or Project so context is not lost.
+- [x] Link Notes and Files to the relevant Box or Project so shared members can work with the same resources.
 - [ ] Show useful activity history and in-app notifications for invitations and task-relevant changes.
 - [ ] Verify the main journey with at least two separate accounts and devices, including negative tests for cross-account access.
 
@@ -117,11 +117,11 @@ This is the working sequence for improving the existing prototype. It complement
 - [x] Account registration and login (prototype: username/email registration, password login, JWT sessions).
 - [x] Private Box ownership and per-user Notes isolation.
 - [ ] Email verification, password recovery, rate limiting and MFA.
-- [ ] Personal Space and Workspace membership.
+- [x] Personal Space and Workspace membership.
 - Personal Space.
-- Workspace creation and membership.
-- Basic roles and invitations.
-- Server-side authorization.
+- [x] Workspace creation and membership.
+- [x] Basic roles and invitations (shareable one-use links; email integration deferred).
+- [x] Server-side authorization for shared Workspace resources.
 
 ### Organization
 - Boxes.
@@ -136,7 +136,7 @@ This is the working sequence for improving the existing prototype. It complement
 - Basic due dates and calendar view.
 
 ### Collaboration
-- Resource sharing.
+- [x] Resource sharing through Boxes and Projects, including Notes, Pages and Files.
 - Contextual comments.
 - Basic notifications and activity history.
 
