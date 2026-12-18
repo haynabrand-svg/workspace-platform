@@ -227,7 +227,7 @@ class StudioBoardListCreateView(APIView):
     def serialize(board):
         return {"id": board.id, "title": board.title, "workspace": board.workspace_id,
                 "workspace_name": board.workspace.name if board.workspace_id else None,
-                "owner": board.owner.get_username(), "content": board.content, "version": board.version,
+                "owner": board.owner.get_username(), "content": board.content, "version": board.version, "slides": board.slides,
                 "created_at": board.created_at, "updated_at": board.updated_at}
 
 
@@ -282,6 +282,18 @@ class StudioBoardDetailView(APIView):
                 if len(str(item.get("text", ""))) > 2000:
                     return Response({"detail": "Text objects are limited to 2,000 characters."}, status=400)
             board.content = {"items": items}
+        if "slides" in data:
+            slides = data["slides"]
+            if not isinstance(slides, list) or len(slides) > 40:
+                return Response({"detail": "A presentation can contain at most 40 slides."}, status=400)
+            for slide in slides:
+                if not isinstance(slide, dict):
+                    return Response({"detail": "Each slide must be an object."}, status=400)
+                if any(not isinstance(slide.get(field, ""), str) or len(slide.get(field, "")) > 5000 for field in ("title", "body", "notes")):
+                    return Response({"detail": "Slide text fields must be text and limited to 5,000 characters."}, status=400)
+                if not isinstance(slide.get("id"), str) or len(slide["id"]) > 80:
+                    return Response({"detail": "Each slide needs a valid identifier."}, status=400)
+            board.slides = slides
         board.version += 1
         board.save()
         return Response(StudioBoardListCreateView.serialize(board))
