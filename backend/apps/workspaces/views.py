@@ -246,10 +246,8 @@ class StudioBoardDetailView(APIView):
 
     def patch(self, request, pk):
         board = self.get_board(request, pk)
-        if board.owner_id != request.user.id:
-            membership = membership_for(request.user, board.workspace) if board.workspace_id else None
-            if not can_manage(membership):
-                raise PermissionDenied("Only the board owner or a workspace admin can edit this board.")
+        # get_board() already restricts access to the owner or a workspace member.
+        # All members may contribute; only the owner may delete the board.
         data = request.data if isinstance(request.data, dict) else {}
         if "title" in data:
             title = data["title"]
@@ -269,7 +267,7 @@ class StudioBoardDetailView(APIView):
                     return Response({"detail": "The board contains an unsupported object."}, status=400)
                 for key in ("x", "y", "width", "height"):
                     value = item.get(key, 0)
-                    if not isinstance(value, (int, float)) or isinstance(value, bool) or abs(value) > 5000:
+                    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or abs(value) > 5000:
                         return Response({"detail": "Object coordinates must be finite numbers within the canvas bounds."}, status=400)
                 if len(str(item.get("text", ""))) > 2000:
                     return Response({"detail": "Text objects are limited to 2,000 characters."}, status=400)
