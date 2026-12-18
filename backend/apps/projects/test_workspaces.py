@@ -57,6 +57,28 @@ class SharedProjectPermissionTests(APITestCase):
         response = self.client.post("/api/v1/projects/", {"name": "Forbidden", "workspace": self.workspace.id}, format="json")
         self.assertEqual(response.status_code, 400)
 
+    def test_task_can_be_assigned_to_workspace_member(self):
+        self.client.force_authenticate(self.owner)
+        response = self.client.post(
+            "/api/v1/projects/tasks/",
+            {"project": self.project.id, "title": "Prepare slides", "assignee": self.member.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        task = Task.objects.get(pk=response.data["id"])
+        self.assertEqual(task.assignee, self.member)
+        self.assertEqual(response.data["assignee_username"], self.member.username)
+
+    def test_task_cannot_be_assigned_to_non_member(self):
+        self.client.force_authenticate(self.owner)
+        response = self.client.post(
+            "/api/v1/projects/tasks/",
+            {"project": self.project.id, "title": "Private assignment", "assignee": self.outsider.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Task.objects.filter(title="Private assignment").exists())
+
     def test_project_and_box_must_share_workspace(self):
         personal_box = Box.objects.create(owner=self.owner, name="Personal box")
         self.client.force_authenticate(self.member)
