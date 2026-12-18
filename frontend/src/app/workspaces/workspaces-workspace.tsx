@@ -78,6 +78,25 @@ export default function WorkspacesWorkspace() {
     } finally { setSaving(false); }
   }
 
+  async function createSharedBox(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected) return;
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/boxes", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: boxName.trim(), description: boxDescription.trim(), workspace: selected, color: "sage" }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "The shared Box couldn't be created.");
+      setBoxName(""); setBoxDescription("");
+      setSharedBoxes(current => [data as SharedBox, ...current]);
+      setNotice("Shared Box created. Members of this Workspace can access it.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The shared Box couldn't be created.");
+    } finally { setSaving(false); }
+  }
+
   async function createInvite() {
     if (!selected) return;
     setSaving(true); setError(""); setNotice(""); setInviteUrl("");
@@ -139,6 +158,16 @@ export default function WorkspacesWorkspace() {
           <div className="boxes-section-title"><div><p className="eyebrow">MEMBERSHIP & ACCESS</p><h2>{current.name}</h2></div><button className="box-cancel-button" type="button" onClick={() => setSelected(null)}>Close</button></div>
           <p className="files-limit-note">Your role: <strong>{current.role}</strong>. Only owners and admins can create invitations. Members can view the group member list.</p>
           {current.role !== "member" && <button className="note-save-button" type="button" disabled={saving} onClick={() => void createInvite()}>＋ Create 7-day invitation link</button>}
+          <div className="boxes-section-title"><div><p className="eyebrow">SHARED RESOURCES</p><h3>Boxes ({sharedBoxes.length})</h3></div></div>
+          <form className="note-editor" onSubmit={createSharedBox}>
+            <label><span>New shared Box</span><input value={boxName} onChange={event => setBoxName(event.target.value)} placeholder="e.g. Research and resources" maxLength={100} required /></label>
+            <label><span>Description <small>Optional</small></span><input value={boxDescription} onChange={event => setBoxDescription(event.target.value)} placeholder="What belongs in this Box?" maxLength={500} /></label>
+            <button className="note-save-button" disabled={saving || !boxName.trim()}>Create shared Box →</button>
+          </form>
+          {sharedBoxes.length > 0 && <div className="boxes-list">{sharedBoxes.map(box => <article className="box-item" key={box.id}>
+            <span className="box-item-icon box-color-sage">▦</span><div className="box-item-copy"><h3>{box.name}</h3><p>{box.description || "Shared resources and notes."}</p></div>
+            <div className="box-item-actions"><Link className="box-open-button" href={"/boxes/" + box.id}>Open</Link></div>
+          </article>)}</div>}
           <div className="boxes-section-title"><div><p className="eyebrow">PEOPLE</p><h3>Members ({members.length})</h3></div></div>
           <div className="dashboard-list">{members.map(member => <div className="dashboard-list-item" key={member.id}><span className="box-item-icon box-color-sage">◎</span><span className="dashboard-list-copy"><strong>{member.username}</strong><small>{member.role} · Joined {new Date(member.joined_at).toLocaleDateString()}</small></span></div>)}</div>
         </section>;
