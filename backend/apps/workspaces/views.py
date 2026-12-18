@@ -196,3 +196,90 @@ class AcceptWorkspaceInvitationView(APIView):
                 "already_member": not created,
             }
         )
+
+
+class StudioBoardListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from .models import StudioBoard
+        from django.db.models import Q
+        boards = StudioBoard.objects.filter(
+            Q(owner=request.user) | Q(workspace__memberships__user=request.user)
+        ).select_related("owner", "workspace").distinct()
+        return Response([self.serialize(board) for board in boards])
+
+    def post(self, request):
+        from .models import StudioBoard
+        data = request.data if isinstance(request.data, dict) else {}
+        title = data.get("title", "Untitled board")
+        if not isinstance(title, str) or not title.strip() or len(title.strip()) > 140:
+            return Response({"detail": "Board title must be between 1 and 140 characters."}, status=400)
+        workspace_id = data.get("workspace")
+        workspace = None
+        if workspace_id not in (None, ""):
+            workspace = get_object_or_404(Workspace, pk=workspace_id, memberships__user=request.user)
+        board = StudioBoard.objects.create(owner=request.user, workspace=workspace, title=title.strip(), content={"items": []})
+        return Response(self.serialize(board), status=201)
+
+    @staticmethod
+    def serialize(board):
+        return {"id": board.id, "title": board.title, "workspace": board.workspace_id,
+                "workspace_name": board.workspace.name if board.workspace_id else None,
+                "owner": board.owner.get_username(), "content": board.content,
+                "created_at": board.created_at, "updated_at": board.updated_at}
+
+
+class StudioBoardDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get_board(self, request, pk):
+        from .models import StudioBoard
+        from django.db.models import Q
+        return get_object_or_404(
+            StudioBoard.objects.filter(Q(owner=request.user) | Q(workspace__memberships__user=request.user)).distinct(),
+            pk=pk,
+        )
+
+    def get(self, request, pk):
+        return Response(StudioBoardListCreateView.serialize(self.get_board(request, pk)))
+
+    def patch(self, request, pk):
+        board = self.get_board(request, pk)
+        if board.owner_id != request.user.id:
+            membership = membership_for(request.user, board.workspace) if board.workspace_id else None
+            if not can_manage(membership):
+                raise PermissionDenied("Only the board owner or a workspace admin can edit this board.")
+        data = request.data if isinstance(request.data, dict) else {}
+        if "title" in data:
+            title = data["title"]
+            if not isinstance(title, str) or not title.strip() or len(title.strip()) > 140:
+                return Response({"detail": "Board title must be between 1 and 140 characters."}, status=400)
+            board.title = title.strip()
+        if "content" in data:
+            content = data["content"]
+            if not isinstance(content, dict) or not isinstance(content.get("items", []), list):
+                return Response({"detail": "Board content must contain an items list."}, status=400)
+            items = content.get("items", [])
+            if len(items) > 200:
+                return Response({"detail": "A board can contain at most 200 objects."}, status=400)
+            allowed = {"note", "text", "rect", "circle", "line"}
+            for item in items:
+                if not isinstance(item, dict) or item.get("type") not in allowed:
+                    return Response({"detail": "The board contains an unsupported object."}, status=400)
+                for key in ("x", "y", "width", "height"):
+                    value = item.get(key, 0)
+                    if not isinstance(value, (int, float)) or isinstance(value, bool) or abs(value) > 5000:
+                        return Response({"detail": "Object coordinates must be finite numbers within the canvas bounds."}, status=400)
+                if len(str(item.get("text", ""))) > 2000:
+                    return Response({"detail": "Text objects are limited to 2,000 characters."}, status=400)
+            board.content = {"items": items}
+        board.save()
+        return Response(StudioBoardListCreateView.serialize(board))
+
+    def delete(self, request, pk):
+        board = self.get_board(request, pk)
+        if board.owner_id != request.user.id:
+            raise PermissionDenied("Only the board owner can delete this board.")
+        board.delete()
+        return Response(status=204)
