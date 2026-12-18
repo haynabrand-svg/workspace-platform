@@ -91,6 +91,8 @@ export default function PagePersonalization() {
   const theme = useMemo(() => ({ ...DEFAULT_THEME, ...(themes.global || {}), ...(themes[key] || {}) }) as PageTheme, [themes, key]);
   const [open, setOpen] = useState(false);
   const [imageDraft, setImageDraft] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageError, setImageError] = useState("");
   const [themeName, setThemeName] = useState("");
   const [previewName, setPreviewName] = useState("");
 
@@ -129,6 +131,25 @@ export default function PagePersonalization() {
       border: preset.border,
     });
   }
+  async function uploadBackgroundImage(file: File | undefined) {
+    if (!file) return;
+    setImageError("");
+    if (!file.type.startsWith("image/")) { setImageError("Choose an image file (JPG, PNG, WebP or GIF)."); return; }
+    if (file.size > 5 * 1024 * 1024) { setImageError("The image must be 5 MB or smaller."); return; }
+    setImageUploading(true);
+    try {
+      const form = new FormData();
+      form.append("upload", file);
+      const response = await fetch("/api/files", { method: "POST", body: form });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.id) throw new Error(data?.upload?.[0] || data?.detail || "The image could not be uploaded.");
+      save({ ...theme, image: `/api/files/${data.id}/preview` });
+      setImageDraft("");
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : "The image could not be uploaded.");
+    } finally { setImageUploading(false); }
+  }
+
   function applyImage() {
     const value = imageDraft.trim();
     if (!value) { save({ ...theme, image: "" }); return; }
@@ -219,12 +240,16 @@ export default function PagePersonalization() {
             <label>Depth & shadows <output>{theme.depth}/5</output><input type="range" min="0" max="5" step="1" value={theme.depth} onChange={(event) => save({ ...theme, depth: Number(event.target.value) })} /></label>
           </div>
           <div className="personalization-group">
-            <label className="personalization-label" htmlFor="personalization-image">Background image URL</label>
+            <label className="personalization-label" htmlFor="personalization-image-file">Upload a background image</label>
+            <input id="personalization-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadBackgroundImage(event.target.files?.[0]); event.currentTarget.value = ""; }} disabled={imageUploading} />
+            <p className="personalization-help">{imageUploading ? "Uploading image…" : "Choose an image from your device. It will be saved in Files and applied as this page’s background (5 MB max)."}</p>
+            {imageError ? <p className="personalization-error" role="alert">{imageError}</p> : null}
+            <label className="personalization-label" htmlFor="personalization-image">Or use a public image URL</label>
             <div className="personalization-image-row">
               <input id="personalization-image" type="url" placeholder="https://example.com/image.jpg" value={imageDraft} onChange={(event) => setImageDraft(event.target.value)} />
               <button type="button" onClick={applyImage}>Apply</button>
             </div>
-            {theme.image ? <div className="personalization-image-actions"><span>Background image active</span><button type="button" onClick={() => save({ ...theme, image: "" })}>Remove image</button></div> : <p className="personalization-help">Use a public HTTPS image link. The image is applied to this page only.</p>}
+            {theme.image ? <div className="personalization-image-actions"><span>Background image active</span><button type="button" onClick={() => save({ ...theme, image: "" })}>Remove image</button></div> : null}
           </div>
           <div className="personalization-group">
             <label className="personalization-label" htmlFor="personalization-theme-name">Save this design</label>
