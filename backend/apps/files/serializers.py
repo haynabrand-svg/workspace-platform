@@ -19,7 +19,7 @@ class FileFolderSerializer(serializers.ModelSerializer):
 
 
 class FileAssetSerializer(serializers.ModelSerializer):
-    upload = serializers.FileField(write_only=True, required=True)
+    upload = serializers.FileField(write_only=True, required=False)
     download_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -35,6 +35,8 @@ class FileAssetSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         request = self.context.get("request")
         upload = attrs.get("upload")
+        if self.instance is None and not upload:
+            raise serializers.ValidationError({"upload": "Choose a file to upload."})
         if upload:
             if upload.size > FileAsset.MAX_FILE_SIZE:
                 raise serializers.ValidationError({"upload": "Each file must be 5 MB or smaller."})
