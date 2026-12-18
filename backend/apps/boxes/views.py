@@ -14,7 +14,7 @@ class BoxViewSet(ModelViewSet):
 
     def get_queryset(self):
         return Box.objects.filter(
-            Q(owner=self.request.user) | Q(workspace__memberships__user=self.request.user)
+            Q(owner=self.request.user, workspace__isnull=True) | Q(workspace__memberships__user=self.request.user)
         ).distinct()
 
     def perform_create(self, serializer):
