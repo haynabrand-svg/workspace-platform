@@ -5,7 +5,7 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
     dependencies = [
         ("projects", "0001_initial"),
-        ("boxes", "0002_box_workspace"),
+        ("boxes", "0003_box_workspace"),
         ("workspaces", "0001_initial"),
     ]
 
