@@ -21,6 +21,8 @@ class BoxViewSet(ModelViewSet):
         serializer.save(owner=self.request.user)
 
     def _ensure_can_manage(self, box):
+        if box.owner_id == self.request.user.id:
+            return
         if box.workspace_id is None:
             if box.owner_id != self.request.user.id:
                 raise PermissionDenied("You cannot manage this Box.")
