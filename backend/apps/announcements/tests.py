@@ -1,4 +1,7 @@
 from django.contrib.auth import get_user_model
+from django.core import mail
+from django.test import override_settings
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -72,6 +75,61 @@ class AnnouncementAdminApiTests(APITestCase):
         self.assertEqual(disabled.status_code, status.HTTP_200_OK)
         self.assertFalse(disabled.data["product_updates_opt_in"])
         self.assertIsNone(preference.__class__.objects.get(pk=preference.pk).opted_in_at)
+
+    @override_settings(EMAIL_HOST="", DEFAULT_FROM_EMAIL="", FRONTEND_URL="")
+    def test_verification_request_is_unavailable_without_mail_configuration(self):
+        self.client.force_authenticate(self.member)
+        response = self.client.post("/api/v1/announcements/preferences/request-verification/")
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertEqual(len(mail.outbox), 0)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        EMAIL_HOST="smtp.example.test",
+        DEFAULT_FROM_EMAIL="Workspace <no-reply@example.test>",
+        FRONTEND_URL="https://workspace.example.test",
+    )
+    def test_email_verification_link_is_one_time_and_expires(self):
+        self.client.force_authenticate(self.member)
+        requested = self.client.post("/api/v1/announcements/preferences/request-verification/")
+        self.assertEqual(requested.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 1)
+        body = mail.outbox[0].body
+        link = next(part for part in body.split() if part.startswith("https://workspace.example.test/verify-email?"))
+        from urllib.parse import urlparse, parse_qs
+        token = parse_qs(urlparse(link).query)["token"][0]
+
+        verified = self.client.post(
+            "/api/v1/announcements/preferences/verify/",
+            {"token": token},
+            format="json",
+        )
+        self.assertEqual(verified.status_code, status.HTTP_200_OK)
+        preference = AnnouncementPreference.objects.get(owner=self.member)
+        self.assertEqual(preference.verified_email, self.member.email.lower())
+        self.assertIsNotNone(preference.email_verified_at)
+        self.assertEqual(preference.verification_nonce, "")
+
+        replay = self.client.post(
+            "/api/v1/announcements/preferences/verify/",
+            {"token": token},
+            format="json",
+        )
+        self.assertEqual(replay.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_verified_email_is_invalidated_when_account_email_changes(self):
+        preference = AnnouncementPreference.objects.create(
+            owner=self.member,
+            verified_email=self.member.email.lower(),
+            email_verified_at=timezone.now(),
+        )
+        self.member.email = "new-address@example.com"
+        self.member.save(update_fields=["email"])
+        self.client.force_authenticate(self.member)
+        response = self.client.get("/api/v1/announcements/preferences/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data["email_verified"])
+        self.assertEqual(response.data["verification_status"], "unverified")
 
     def test_invalid_announcement_preference_payload_is_rejected(self):
         self.client.force_authenticate(self.member)
