@@ -1,9 +1,10 @@
 from django.shortcuts import get_object_or_404
-from rest_framework.permissions import IsAdminUser
+from django.utils import timezone
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import ReleaseAnnouncement
+from .models import AnnouncementPreference, ReleaseAnnouncement
 
 
 def serialize(item):
@@ -39,15 +40,52 @@ def validate_payload(data):
     return {"subject": subject.strip(), "message": message.strip(), "release_date": release_date}, None
 
 
+class AnnouncementPreferenceView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        preference = AnnouncementPreference.objects.filter(owner=request.user).first()
+        return Response({
+            "email": request.user.email,
+            "product_updates_opt_in": preference.product_updates_opt_in if preference else False,
+            "opted_in_at": preference.opted_in_at.isoformat() if preference and preference.opted_in_at else None,
+            "email_verified": False,
+            "verification_status": "not_implemented",
+            "delivery_available": False,
+            "delivery_block_reason": "Email verification and the email delivery service are not configured yet.",
+        })
+
+    def put(self, request):
+        if not isinstance(request.data, dict) or not isinstance(request.data.get("product_updates_opt_in"), bool):
+            return Response({"detail": "product_updates_opt_in must be a boolean."}, status=400)
+        enabled = request.data["product_updates_opt_in"]
+        preference, _ = AnnouncementPreference.objects.get_or_create(owner=request.user)
+        preference.product_updates_opt_in = enabled
+        preference.opted_in_at = timezone.now() if enabled else None
+        preference.save(update_fields=["product_updates_opt_in", "opted_in_at", "updated_at"])
+        return Response({
+            "email": request.user.email,
+            "product_updates_opt_in": preference.product_updates_opt_in,
+            "opted_in_at": preference.opted_in_at.isoformat() if preference.opted_in_at else None,
+            "email_verified": False,
+            "verification_status": "not_implemented",
+            "delivery_available": False,
+            "delivery_block_reason": "Email verification and the email delivery service are not configured yet.",
+        })
+
+
 class AnnouncementCollectionView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request):
         items = ReleaseAnnouncement.objects.select_related("created_by")[:100]
+        opted_in_count = AnnouncementPreference.objects.filter(product_updates_opt_in=True).count()
         return Response({
             "results": [serialize(item) for item in items],
             "delivery_enabled": False,
             "delivery_block_reason": "Email delivery is not configured. Verified addresses and explicit product-update opt-in are also required before sending.",
+            "opted_in_count": opted_in_count,
+            "verified_recipient_count": 0,
         })
 
     def post(self, request):
