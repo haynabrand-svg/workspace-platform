@@ -110,7 +110,8 @@ This is the working sequence for improving the existing prototype. It complement
 - [x] Starter layouts: blank, event flyer, social post, project poster, CV and presentation cover.
 - [x] PNG and SVG export for the current page; print-to-PDF view for all pages.
 - [x] Insert supported images directly from the existing Files library using authenticated preview URLs; file permissions and storage limits remain enforced by the Files API.
-- [ ] Undo/redo, keyboard shortcuts, alignment guides, richer typography and template gallery.
+- [x] Bounded undo/redo history for Design Studio edits, including grouped pointer-drag changes.
+- [ ] Keyboard shortcuts, alignment guides, richer typography and template gallery.
 - [ ] Browser/device interaction and export fidelity checks beyond CI.
 
 ## Student Studio — creative suite (new product track)
