@@ -210,7 +210,7 @@ export default function FilesWorkspace() {
     {preview && <div className="files-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPreview(null); }}>
       <section className="files-preview-dialog" role="dialog" aria-modal="true" aria-label={`Preview ${preview.original_name}`}>
         <header><div><p className="eyebrow">FILE PREVIEW</p><h2>{preview.original_name}</h2></div><button type="button" className="box-delete-button" onClick={() => setPreview(null)}>Close</button></header>
-        <iframe key={preview.id} title={`Preview of ${preview.original_name}`} src={`/api/files/${preview.id}/preview`} sandbox="" referrerPolicy="no-referrer" />
+        <iframe key={preview.id} title={`Preview of ${preview.original_name}`} src={`/api/files/${preview.id}/preview`} sandbox="allow-scripts" referrerPolicy="no-referrer" />
         <footer><span>{preview.content_type} · {formatSize(preview.size)}</span><a className="box-open-button" href={`/api/files/${preview.id}/download`}>Download file</a></footer>
       </section>
     </div>}
