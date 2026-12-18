@@ -1,4 +1,4 @@
-from django.db.models import Q, Sum
+from django.db.models import Sum
 from rest_framework import serializers
 
 from apps.boxes.models import Box
