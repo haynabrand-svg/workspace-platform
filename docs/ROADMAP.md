@@ -286,8 +286,10 @@ Do not add a feature merely because it is technically interesting.
 - [x] Shared-board refresh polling (5-second interval) and revision checks to prevent stale saves overwriting a teammate's work.
 - [ ] Live multi-user presence, cursors and conflict-safe simultaneous object editing.
 - [ ] Rich diagram connectors, grouping, resize handles and undo/redo.
-- [ ] Presentation editor with multiple slides, layouts and speaker notes.
+- [x] Basic multi-slide presentation editor with slide titles, body text and speaker notes.
+- [x] Browser print layout for saving a slide deck as PDF.
+- [ ] Rich slide layouts, themes, media, charts and PPTX export.
 - [ ] Export to PDF and evaluate PPTX export.
 - [ ] Charts backed by editable data.
 
-The current canvas is an early single-board editor. Shared boards refresh after a member saves (within the polling interval), and revision checks reject stale writes. This is not live simultaneous editing: members should coordinate while editing the same objects until presence, cursors and conflict-aware merging are implemented.
+The current Studio includes a visual board and a basic slide editor. Shared boards refresh after a member saves (within the polling interval), and revision checks reject stale writes. This is not live simultaneous editing: members should coordinate while editing the same objects until presence, cursors and conflict-aware merging are implemented. Slide decks can be printed or saved as PDF through the browser; PPTX export is not implemented.
