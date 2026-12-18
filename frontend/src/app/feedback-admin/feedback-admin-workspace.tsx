@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
 
 type Reply = { id: number; message: string; sender: string; is_staff: boolean; created_at: string };
@@ -47,7 +47,7 @@ export default function FeedbackAdminWorkspace() {
     finally { setBusy(false); }
   }
 
-  async function sendReply(event: React.FormEvent<HTMLFormElement>) {
+  async function sendReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!current || !reply.trim()) return;
     setBusy(true); setError("");
