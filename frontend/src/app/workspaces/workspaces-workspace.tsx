@@ -8,12 +8,21 @@ type Workspace = { id: number; name: string; description: string; role: "owner" 
 type Member = { id: number; user_id: number; username: string; role: string; joined_at: string };
 type Invitation = { id: number; token: string; join_path: string; expires_at: string; detail: string };
 type SharedBox = { id: number; name: string; description: string; workspace: number | null; color: string };
+type WorkspaceProject = { id: number; name: string; workspace: number | null };
+type IdeaComment = { id: number; author_username: string; body: string; created_at: string };
+type Idea = { id: number; title: string; description: string; status: string; author_username: string; decision_note: string; comments: IdeaComment[]; comment_count: number; linked_task: number | null };
 
 export default function WorkspacesWorkspace() {
   const [items, setItems] = useState<Workspace[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [sharedBoxes, setSharedBoxes] = useState<SharedBox[]>([]);
+  const [ideas, setIdeas] = useState<Idea[]>([]);
+  const [workspaceProjects, setWorkspaceProjects] = useState<WorkspaceProject[]>([]);
+  const [ideaTitle, setIdeaTitle] = useState("");
+  const [ideaDescription, setIdeaDescription] = useState("");
+  const [ideaCommentDrafts, setIdeaCommentDrafts] = useState<Record<number, string>>({});
+  const [convertProject, setConvertProject] = useState<Record<number, string>>({});
   const [boxName, setBoxName] = useState("");
   const [boxDescription, setBoxDescription] = useState("");
   const [name, setName] = useState("");
@@ -47,6 +56,8 @@ export default function WorkspacesWorkspace() {
     Promise.all([
       fetch(`/api/workspaces/${selected}/members`, { cache: "no-store" }),
       fetch("/api/boxes", { cache: "no-store" }),
+      fetch(`/api/workspaces/${selected}/ideas`, { cache: "no-store" }),
+      fetch("/api/projects", { cache: "no-store" }),
     ])
       .then(async ([membersResponse, boxesResponse]) => {
         if (!membersResponse.ok || !boxesResponse.ok) throw new Error();
@@ -54,11 +65,80 @@ export default function WorkspacesWorkspace() {
         return { memberData: memberData as Member[], boxData: boxData as SharedBox[] };
       })
       .then(({ memberData, boxData }) => {
-        if (active) { setMembers(memberData); setSharedBoxes(boxData.filter(box => box.workspace === selected)); }
+        if (active) {
+          setMembers(memberData);
+          setSharedBoxes(boxData.filter(box => box.workspace === selected));
+          setIdeas(ideaData);
+          setWorkspaceProjects(projectData.filter(project => project.workspace === selected));
+        }
       })
       .catch(() => { if (active) setError("The member or shared Box list couldn't be loaded."); });
     return () => { active = false; };
   }, [selected]);
+
+  async function refreshIdeas() {
+    if (!selected) return;
+    const response = await fetch(`/api/workspaces/${selected}/ideas`, { cache: "no-store" });
+    if (!response.ok) throw new Error("Ideas couldn't be refreshed.");
+    setIdeas(await response.json());
+  }
+
+  async function createIdea(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected) return;
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/workspaces/${selected}/ideas`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ title: ideaTitle.trim(), description: ideaDescription.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Idea couldn't be submitted.");
+      setIdeaTitle(""); setIdeaDescription(""); await refreshIdeas();
+      setNotice("Idea submitted to the Workspace.");
+    } catch (err) { setError(err instanceof Error ? err.message : "Idea couldn't be submitted."); }
+    finally { setSaving(false); }
+  }
+
+  async function addIdeaComment(ideaId: number) {
+    const body = (ideaCommentDrafts[ideaId] || "").trim();
+    if (!selected || !body) return;
+    try {
+      const response = await fetch(`/api/workspaces/${selected}/ideas/${ideaId}?action=comments`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ body }),
+      });
+      if (!response.ok) throw new Error();
+      setIdeaCommentDrafts(current => ({ ...current, [ideaId]: "" }));
+      await refreshIdeas();
+    } catch { setError("Your comment couldn't be added."); }
+  }
+
+  async function decideIdea(ideaId: number, status: string) {
+    if (!selected) return;
+    try {
+      const response = await fetch(`/api/workspaces/${selected}/ideas/${ideaId}?action=decide`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ status }),
+      });
+      if (!response.ok) throw new Error();
+      await refreshIdeas();
+    } catch { setError("The decision couldn't be saved. Owners and admins can change idea status."); }
+  }
+
+  async function convertIdea(ideaId: number) {
+    if (!selected || !convertProject[ideaId]) return;
+    try {
+      const response = await fetch(`/api/workspaces/${selected}/ideas/${ideaId}?action=convert`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ project: Number(convertProject[ideaId]) }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.detail || "Only accepted ideas can be converted.");
+      }
+      await refreshIdeas();
+      setNotice("Accepted idea converted into a task.");
+    } catch (err) { setError(err instanceof Error ? err.message : "Idea couldn't be converted."); }
+  }
 
   async function createWorkspace(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,6 +247,29 @@ export default function WorkspacesWorkspace() {
           {sharedBoxes.length > 0 && <div className="boxes-list">{sharedBoxes.map(box => <article className="box-item" key={box.id}>
             <span className="box-item-icon box-color-sage">▦</span><div className="box-item-copy"><h3>{box.name}</h3><p>{box.description || "Shared resources and notes."}</p></div>
             <div className="box-item-actions"><Link className="box-open-button" href={"/boxes/" + box.id}>Open</Link></div>
+          </article>)}</div>}
+          <div className="boxes-section-title"><div><p className="eyebrow">IDEAS & DECISIONS</p><h3>Ideas from the group ({ideas.length})</h3></div></div>
+          <form className="note-editor" onSubmit={createIdea}>
+            <label><span>Idea title</span><input value={ideaTitle} onChange={event => setIdeaTitle(event.target.value)} placeholder="What should this group try?" maxLength={160} required /></label>
+            <label><span>Explain the idea <small>Optional</small></span><textarea value={ideaDescription} onChange={event => setIdeaDescription(event.target.value)} placeholder="Why is it useful? What would it involve?" maxLength={5000} rows={3} /></label>
+            <button className="note-save-button" disabled={saving || !ideaTitle.trim()}>Submit idea →</button>
+          </form>
+          {ideas.length === 0 ? <p className="files-limit-note">No ideas yet. Share the first suggestion and invite the group to discuss it.</p> : <div className="notes-list">{ideas.map(idea => <article className="note-card" key={idea.id}>
+            <div className="note-card-copy"><div className="library-note-meta"><span>{idea.status.replaceAll("_", " ")}</span><small>Proposed by {idea.author_username} · {idea.comment_count} comments</small></div><h3>{idea.title}</h3><p>{idea.description || "No additional details."}</p>
+              {idea.decision_note && <p className="files-limit-note">Decision note: {idea.decision_note}</p>}
+              {idea.linked_task && <p className="files-limit-note">Converted to task #{idea.linked_task}</p>}
+              <div className="project-linked-files"><strong>Discussion</strong>{idea.comments.map(comment => <p className="files-limit-note" key={comment.id}><strong>{comment.author_username}:</strong> {comment.body}</p>)}
+                <label><span className="sr-only">Comment on {idea.title}</span><input value={ideaCommentDrafts[idea.id] || ""} onChange={event => setIdeaCommentDrafts(current => ({ ...current, [idea.id]: event.target.value }))} placeholder="Add a constructive comment…" maxLength={2000} /></label>
+                <button className="box-open-button" type="button" disabled={!(ideaCommentDrafts[idea.id] || "").trim()} onClick={() => void addIdeaComment(idea.id)}>Comment</button>
+              </div>
+            </div>
+            {current.role !== "member" && idea.status !== "converted" && <div className="note-card-actions">
+              <button className="box-open-button" type="button" onClick={() => void decideIdea(idea.id, "discussing")}>Discussing</button>
+              <button className="box-open-button" type="button" onClick={() => void decideIdea(idea.id, "accepted")}>Accept</button>
+              <button className="box-open-button" type="button" onClick={() => void decideIdea(idea.id, "changes_requested")}>Request changes</button>
+              <button className="box-delete-button" type="button" onClick={() => void decideIdea(idea.id, "declined")}>Decline</button>
+            </div>}
+            {idea.status === "accepted" && <div className="note-card-actions"><label><span>Project for task</span><select value={convertProject[idea.id] || ""} onChange={event => setConvertProject(current => ({ ...current, [idea.id]: event.target.value }))}><option value="">Choose a shared Project</option>{workspaceProjects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="note-save-button" type="button" disabled={!convertProject[idea.id]} onClick={() => void convertIdea(idea.id)}>Convert to task →</button></div>}
           </article>)}</div>}
           <div className="boxes-section-title"><div><p className="eyebrow">PEOPLE</p><h3>Members ({members.length})</h3></div></div>
           <div className="dashboard-list">{members.map(member => <div className="dashboard-list-item" key={member.id}><span className="box-item-icon box-color-sage">◎</span><span className="dashboard-list-copy"><strong>{member.username}</strong><small>{member.role} · Joined {new Date(member.joined_at).toLocaleDateString()}</small></span></div>)}</div>
