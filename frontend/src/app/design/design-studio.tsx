@@ -46,7 +46,8 @@ export default function DesignStudio() {
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [newFormat, setNewFormat] = useState("a4-portrait");\n  const [newTemplate, setNewTemplate] = useState("blank");
+  const [newFormat, setNewFormat] = useState("a4-portrait");
+  const [newTemplate, setNewTemplate] = useState("blank");
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
   const page = pages[pageIndex];
