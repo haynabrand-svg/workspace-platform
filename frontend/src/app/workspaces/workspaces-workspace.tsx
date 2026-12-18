@@ -147,7 +147,7 @@ export default function WorkspacesWorkspace() {
           <div className="boxes-list">{items.map(item => <article className="box-item" key={item.id}>
             <span className="box-item-icon box-color-blue">◎</span>
             <div className="box-item-copy"><h3>{item.name}</h3><p>{item.description || "A shared space for your group."}</p><small>{item.member_count} {item.member_count === 1 ? "member" : "members"} · {item.role}</small></div>
-            <div className="box-item-actions"><button className="box-open-button" type="button" onClick={() => { setSelected(item.id); setInviteUrl(""); setError(""); setNotice(""); }}>Manage</button></div>
+            <div className="box-item-actions"><button className="box-open-button" type="button" onClick={() => { setSelected(item.id); setMembers([]); setSharedBoxes([]); setInviteUrl(""); setError(""); setNotice(""); }}>Manage</button></div>
           </article>)}</div>}
       </section>
 
