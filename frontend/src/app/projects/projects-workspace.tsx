@@ -34,6 +34,9 @@ export default function ProjectsWorkspace() {
   const [error, setError] = useState("");
   const [targetProjectId, setTargetProjectId] = useState<number | null>(null);
   const [targetTaskId, setTargetTaskId] = useState<number | null>(null);
+  const [draggedFileId, setDraggedFileId] = useState<number | null>(null);
+  const [dropTargetProjectId, setDropTargetProjectId] = useState<number | null>(null);
+  const [linkingFileId, setLinkingFileId] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -113,6 +116,31 @@ export default function ProjectsWorkspace() {
       if (!response.ok) throw new Error();
       await load();
     } catch { setError("The project couldn't be deleted."); }
+  }
+
+  async function linkFileToProject(fileId: number, projectId: number | null) {
+    setLinkingFileId(fileId);
+    setError("");
+    try {
+      const response = await fetch("/api/files/" + fileId, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ project: projectId }) });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        throw new Error(detail?.project?.[0] || detail?.detail || "The file couldn't be linked.");
+      }
+      setDraggedFileId(null);
+      setDropTargetProjectId(null);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The file couldn't be linked to this Project.");
+    } finally { setLinkingFileId(null); }
+  }
+
+  function handleProjectDrop(event: React.DragEvent<HTMLElement>, projectId: number) {
+    event.preventDefault();
+    const fileId = Number(event.dataTransfer.getData("application/x-workspace-file"));
+    const draggedId = Number.isInteger(fileId) && fileId > 0 ? fileId : draggedFileId;
+    setDropTargetProjectId(null);
+    if (draggedId) void linkFileToProject(draggedId, projectId);
   }
 
   return <main className="boxes-page">
