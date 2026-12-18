@@ -43,6 +43,8 @@ jobs:
   backend:
     name: Backend checks
     runs-on: ubuntu-latest
+    env:
+      DJANGO_DEBUG: "True"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
