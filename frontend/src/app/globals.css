@@ -1433,3 +1433,36 @@ body {
 @media (max-width: 560px) {
   .announcement-preference-toggle { align-items: flex-start; }
 }
+
+
+/* Progress dashboard */
+.progress-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.progress-metrics>div{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--border,#e8e8e2);border-radius:12px;background:var(--surface,#fff)}
+.progress-metrics span,.progress-footnote{font-size:12px;color:var(--muted,#777)}
+.progress-metrics strong{font-size:26px;font-weight:600}
+.progress-bar-heading{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:8px 0}
+.progress-track{height:9px;border-radius:99px;background:var(--border,#e8e8e2);overflow:hidden}
+.progress-track span{display:block;height:100%;border-radius:inherit;background:var(--accent,#6f8c79);transition:width .25s ease}
+.progress-footnote{margin-top:10px}
+/* Staff feedback inbox */
+.feedback-admin-layout{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.5fr);gap:20px;align-items:start}
+.feedback-admin-list,.feedback-admin-detail{background:var(--surface,#fff);border:1px solid var(--border,#e8e8e2);border-radius:16px;padding:20px;min-width:0}
+.feedback-admin-row{display:flex;width:100%;flex-direction:column;gap:9px;text-align:left;padding:14px 10px;border:0;border-top:1px solid var(--border,#e8e8e2);background:transparent;color:inherit;cursor:pointer}
+.feedback-admin-row.selected{background:var(--surface-raised,#f5f5f1);border-radius:10px}
+.feedback-admin-row>strong{font-size:14px}
+.feedback-admin-row small,.feedback-admin-author,.feedback-thread-message small{font-size:11px;color:var(--muted,#777)}
+.feedback-admin-detail h2{font-size:23px;margin:16px 0 8px}
+.feedback-admin-original{white-space:pre-wrap;line-height:1.65;padding:16px;background:var(--surface-raised,#f7f7f3);border-radius:10px;margin:18px 0}
+.feedback-admin-status{display:flex;flex-direction:column;gap:8px;max-width:260px;margin:20px 0}
+.feedback-admin-status select{padding:10px;border:1px solid var(--border,#ddd);border-radius:8px;background:var(--surface,#fff);color:inherit}
+.feedback-admin-thread{margin:24px 0}
+.feedback-admin-thread h3{font-size:16px;margin-bottom:12px}
+.feedback-thread-message{padding:13px;border:1px solid var(--border,#e8e8e2);border-radius:10px;margin:10px 0}
+.feedback-thread-message.staff{background:var(--surface-raised,#f7f7f3)}
+.feedback-thread-message>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.feedback-thread-message p{white-space:pre-wrap;line-height:1.55;margin:10px 0 0}
+.feedback-user-replies{margin-top:14px;padding:12px;border-left:3px solid var(--accent,#6f8c79);background:var(--surface-raised,#f7f7f3)}
+.feedback-user-replies>strong{font-size:12px}
+.feedback-user-replies p{margin:10px 0 0;white-space:pre-wrap}
+.feedback-user-replies small{display:block;margin-top:6px}
+@media(max-width:760px){.progress-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-admin-layout{grid-template-columns:1fr}.feedback-admin-list,.feedback-admin-detail{padding:14px}}
