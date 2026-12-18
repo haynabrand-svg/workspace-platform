@@ -17,7 +17,7 @@ type PageTheme = {
   radius: number;
   depth: number;
 };
-type ThemeMap = Record<string, Partial<PageTheme>>;
+type ThemeMap = Record<string, Partial<PageTheme>> & { custom?: Record<string, PageTheme> };
 
 const STORAGE_KEY = "workspace-page-themes";
 const CHANGE_EVENT = "workspace-page-themes-change";
@@ -91,6 +91,8 @@ export default function PagePersonalization() {
   const theme = useMemo(() => ({ ...DEFAULT_THEME, ...(themes.global || {}), ...(themes[key] || {}) }) as PageTheme, [themes, key]);
   const [open, setOpen] = useState(false);
   const [imageDraft, setImageDraft] = useState("");
+  const [themeName, setThemeName] = useState("");
+  const [previewName, setPreviewName] = useState("");
 
   useEffect(() => {
     const root = document.documentElement;
@@ -147,6 +149,18 @@ export default function PagePersonalization() {
     setImageDraft("");
   }
   function resetAll() { saveMap({}); setImageDraft(""); }
+  function saveNamedTheme() {
+    const name = themeName.trim();
+    if (!name) return;
+    const current = readThemes();
+    saveMap({ ...current, custom: { ...(current.custom || {}), [name]: theme } });
+    setThemeName("");
+    setPreviewName(name);
+  }
+  function applyNamedTheme(name: string) {
+    const saved = readThemes().custom?.[name];
+    if (saved) save(saved);
+  }
 
   return (
     <div className="page-personalization">
@@ -170,6 +184,19 @@ export default function PagePersonalization() {
               ))}
             </div>
           </div>
+          {Object.keys(themes.custom || {}).length > 0 ? (
+            <div className="personalization-group">
+              <span className="personalization-label">Your saved themes</span>
+              <div className="personalization-presets">
+                {Object.entries(themes.custom || {}).map(([name, saved]) => (
+                  <button key={name} type="button" className="personalization-preset" onClick={() => { applyNamedTheme(name); setPreviewName(name); }} title={`Apply ${name}`}>
+                    <span style={{ background: saved.background, borderColor: saved.accent }}><i style={{ background: saved.accent }} /></span>
+                    <small>{name}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <div className="personalization-fields">
             <label>Background<input type="color" value={theme.background} onChange={(event) => save({ ...theme, background: event.target.value })} /></label>
             <label>Cards & panels<input type="color" value={theme.surface} onChange={(event) => save({ ...theme, surface: event.target.value })} /></label>
@@ -198,6 +225,23 @@ export default function PagePersonalization() {
               <button type="button" onClick={applyImage}>Apply</button>
             </div>
             {theme.image ? <div className="personalization-image-actions"><span>Background image active</span><button type="button" onClick={() => save({ ...theme, image: "" })}>Remove image</button></div> : <p className="personalization-help">Use a public HTTPS image link. The image is applied to this page only.</p>}
+          </div>
+          <div className="personalization-group">
+            <label className="personalization-label" htmlFor="personalization-theme-name">Save this design</label>
+            <div className="personalization-image-row">
+              <input id="personalization-theme-name" type="text" maxLength={32} placeholder="Name your theme" value={themeName} onChange={(event) => setThemeName(event.target.value)} />
+              <button type="button" onClick={saveNamedTheme} disabled={!themeName.trim()}>Save theme</button>
+            </div>
+            <p className="personalization-help">Saved themes stay in your account and can be applied to any page.</p>
+          </div>
+          <div className="personalization-preview" aria-label="Live appearance preview">
+            <span className="personalization-label">Live preview{previewName ? ` · ${previewName}` : ""}</span>
+            <div className="personalization-preview-card" style={{ background: theme.surface, color: theme.text, borderColor: theme.border, borderRadius: theme.radius, boxShadow: theme.depth ? `0 ${theme.depth * 2}px ${theme.depth * 8}px rgba(20,30,20,.16)` : "none" }}>
+              <span style={{ color: theme.accent, fontWeight: 700 }}>Workspace</span>
+              <strong>Design your space</strong>
+              <small style={{ color: theme.muted }}>A preview of your colors, surfaces and depth.</small>
+              <span className="personalization-preview-action" style={{ background: theme.accent, borderRadius: Math.max(4, theme.radius / 2), color: isDarkColor(theme.accent) ? "#fff" : "#172018" }}>Example action</span>
+            </div>
           </div>
           <div className="personalization-actions">
             <button type="button" onClick={applyEverywhere}>Apply this theme to all pages</button>
