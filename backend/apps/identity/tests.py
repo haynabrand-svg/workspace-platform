@@ -1,4 +1,6 @@
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -52,3 +54,27 @@ class RegistrationApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class AuthenticationThrottleTests(APITestCase):
+    @override_settings(
+        REST_FRAMEWORK={
+            "DEFAULT_THROTTLE_CLASSES": [
+                "rest_framework.throttling.ScopedRateThrottle",
+            ],
+            "DEFAULT_THROTTLE_RATES": {"auth_register": "5/hour"},
+        }
+    )
+    def test_registration_is_rate_limited(self):
+        cache.clear()
+        payload = {
+            "username": "rate-limited",
+            "email": "rate-limited@example.com",
+            "password": "A-strong-password-2026!",
+        }
+        responses = [
+            self.client.post("/api/v1/auth/register/", payload, format="json")
+            for _ in range(6)
+        ]
+        self.assertEqual(responses[-1].status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        cache.clear()
