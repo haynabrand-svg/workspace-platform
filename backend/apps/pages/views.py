@@ -12,7 +12,7 @@ class PageViewSet(ModelViewSet):
 
     def get_queryset(self):
         queryset = Page.objects.filter(
-            Q(owner=self.request.user) | Q(box__workspace__memberships__user=self.request.user)
+            Q(owner=self.request.user, box__workspace__isnull=True) | Q(box__workspace__memberships__user=self.request.user)
         ).select_related("box").distinct()
         box_id = self.request.query_params.get("box")
         if box_id:
