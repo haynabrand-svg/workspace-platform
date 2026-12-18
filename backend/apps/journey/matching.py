@@ -44,6 +44,11 @@ def match_opportunity(profile,opportunity):
     if preferences and destination:
         if any(p in destination or destination in p for p in preferences): score+=10; reasons.append("The destination matches one of your preferred countries.")
         else: score+=2; reasons.append("The destination is outside your preferred-country list.")
+    if opportunity.academic_requirements:
+        if not profile.academic_results and not profile.test_scores:
+            missing.append("Add your grades and test scores; compare them with the published academic requirements.")
+        else:
+            missing.append("Manually compare your grades and test scores with the provider requirements; grading scales vary.")
     required={_n(v) for v in opportunity.languages}; langs={_n(v) for v in profile.languages}
     if required:
         if any(req==lang or req in lang or lang in req for req in required for lang in langs): score+=10; reasons.append("Your listed languages match at least one language requirement.")

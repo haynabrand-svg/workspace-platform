@@ -10,7 +10,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
         if value is not None and not 13 <= value <= 100: raise serializers.ValidationError("Enter an age between 13 and 100.")
         return value
     def validate(self,attrs):
-        for f in ["fields_of_interest","preferred_countries","languages","skills","experiences","achievements"]:
+        for f in ["fields_of_interest","preferred_countries","languages","skills","experiences","achievements","academic_results","test_scores"]:
             v=attrs.get(f,getattr(self.instance,f,[]) if self.instance else [])
             if not isinstance(v,list) or len(v)>50: raise serializers.ValidationError({f:"Provide a list of up to 50 items."})
         return attrs
