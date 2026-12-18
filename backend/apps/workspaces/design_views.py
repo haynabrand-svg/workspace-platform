@@ -42,8 +42,8 @@ def validate_pages(pages):
     for page in pages:
         if not isinstance(page, dict) or not isinstance(page.get("id"), str) or len(page["id"]) > 80:
             return "Each page needs a valid identifier."
-        if not isinstance(page.get("background", "#ffffff"), str) or len(page.get("background", "#ffffff")) > 40:
-            return "Page background must be a short color value."
+        if not isinstance(page.get("background", "#ffffff"), str) or not COLOR_PATTERN.fullmatch(page.get("background", "#ffffff")):
+            return "Page background must be a valid hexadecimal color."
         elements = page.get("elements", [])
         if not isinstance(elements, list):
             return "Page elements must be a list."
@@ -64,6 +64,10 @@ def validate_pages(pages):
                 return "Elements must have a positive size."
             if not isinstance(item.get("text", ""), str) or len(item.get("text", "")) > 3000:
                 return "Element text is limited to 3,000 characters."
+            for color_field in ("color", "background"):
+                color = item.get(color_field)
+                if color is not None and (not isinstance(color, str) or not COLOR_PATTERN.fullmatch(color)):
+                    return "Element colors must be valid hexadecimal colors."
             if item["type"] == "image":
                 url = item.get("src", "")
                 parsed = urlparse(url) if isinstance(url, str) else None
