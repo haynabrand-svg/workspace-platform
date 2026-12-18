@@ -21,7 +21,7 @@ class FileFolderViewSet(ModelViewSet):
 class FileAssetViewSet(ModelViewSet):
     serializer_class = FileAssetSerializer
     permission_classes = [IsAuthenticated]
-    http_method_names = ["get", "post", "delete", "head", "options"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
         # File bytes live in PostgreSQL. Exclude this large column from library
