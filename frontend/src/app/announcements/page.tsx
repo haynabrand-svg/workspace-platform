@@ -6,7 +6,7 @@ import LogoutButton from "../logout-button";
 
 type Announcement = { id: number; subject: string; message: string; release_date: string | null; status: string; created_at: string; updated_at: string };
 
-type DeliveryInfo = { delivery_enabled: boolean; delivery_block_reason: string };
+type DeliveryInfo = { delivery_enabled: boolean; delivery_block_reason: string; opted_in_count?: number; verified_recipient_count?: number };
 
 export default function AnnouncementsPage() {
   const [items, setItems] = useState<Announcement[]>([]);
@@ -28,7 +28,7 @@ export default function AnnouncementsPage() {
       if (response.status === 403) throw new Error("This area is restricted to administrators.");
       if (!response.ok) throw new Error(payload.detail || "Could not load release announcements.");
       setItems(payload.results ?? []);
-      setDeliveryInfo({ delivery_enabled: Boolean(payload.delivery_enabled), delivery_block_reason: payload.delivery_block_reason || "Email delivery is not configured." });
+      setDeliveryInfo({ delivery_enabled: Boolean(payload.delivery_enabled), delivery_block_reason: payload.delivery_block_reason || "Email delivery is not configured.", opted_in_count: payload.opted_in_count ?? 0, verified_recipient_count: payload.verified_recipient_count ?? 0 });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not load release announcements.");
     } finally { setLoading(false); }
@@ -68,7 +68,7 @@ export default function AnnouncementsPage() {
         {error && <p className="boxes-error" role="alert">{error}</p>}
         {!error && <>
           <section className="box-content-panel announcement-panel">
-            <div className="announcement-delivery-state"><strong>Email delivery: {deliveryInfo.delivery_enabled ? "Available" : "Disabled"}</strong><p>{deliveryInfo.delivery_block_reason} Sending remains unavailable in this prototype; saving or previewing a draft never emails users.</p></div>
+            <div className="announcement-delivery-state"><strong>Email delivery: {deliveryInfo.delivery_enabled ? "Available" : "Disabled"}</strong><p>{deliveryInfo.delivery_block_reason} Sending remains unavailable in this prototype; saving or previewing a draft never emails users.</p><div className="announcement-recipient-stats"><span><strong>{deliveryInfo.opted_in_count ?? 0}</strong> opted-in accounts</span><span><strong>{deliveryInfo.verified_recipient_count ?? 0}</strong> verified recipients</span></div></div>
             <form id="announcement-editor" className="feedback-form" onSubmit={createDraft}>
               <h2>{editingId ? "Edit draft" : "Create a draft"}</h2>
               <label><span>Subject</span><input value={subject} onChange={(event) => setSubject(event.target.value)} maxLength={180} required placeholder="What changed?" /></label>
