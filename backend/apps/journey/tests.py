@@ -29,17 +29,17 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(m["eligibility"],"ineligible"); self.assertGreaterEqual(len(m["blockers"]),2)
     def test_numeric_grade_threshold_uses_matching_scale_and_explains_subject_review(self):
         profile=StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="high_school",age=18,qualification_name="Senegal Baccalauréat",overall_grade=17,grade_scale=20)
-        self.opportunity.minimum_grade=16
-        self.opportunity.minimum_grade_scale=20
-        self.opportunity.accepted_qualifications=["Senegal Baccalauréat"]
-        self.opportunity.academic_requirements="Good scores in each subject."
-        self.opportunity.save()
-        result=match_opportunity(profile,self.opportunity)
+        self.op.minimum_grade=16
+        self.op.minimum_grade_scale=20
+        self.op.accepted_qualifications=["Senegal Baccalauréat"]
+        self.op.academic_requirements="Good scores in each subject."
+        self.op.save()
+        result=match_opportunity(profile,self.op)
         self.assertIn("Your recorded overall grade meets the published minimum.",result["reasons"])
         self.assertTrue(any("subject-level marks" in item for item in result["missing_information"]))
         profile.grade_scale=100
         profile.save()
-        result=match_opportunity(profile,self.opportunity)
+        result=match_opportunity(profile,self.op)
         self.assertTrue(any("grading scale differs" in item for item in result["missing_information"]))
 
     def test_student_can_save_and_track_application_privately(self):
