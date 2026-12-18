@@ -30,6 +30,7 @@ class Task(models.Model):
     PRIORITY_CHOICES = Project.PRIORITY_CHOICES
 
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="tasks")
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="assigned_workspace_tasks")
     parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True, related_name="subtasks")
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
