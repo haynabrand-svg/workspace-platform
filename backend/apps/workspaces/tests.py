@@ -116,6 +116,33 @@ class WorkspaceApiTests(APITestCase):
         accepted = self.client.post("/api/v1/workspaces/invitations/accept/", {"token": created.data["token"]}, format="json")
         self.assertEqual(accepted.status_code, 410)
 
+    def test_owner_can_promote_member_to_admin(self):
+        workspace_id = self.create_workspace()
+        workspace = Workspace.objects.get(pk=workspace_id)
+        membership = WorkspaceMembership.objects.create(workspace=workspace, user=self.member)
+        response = self.client.patch(
+            f"/api/v1/workspaces/{workspace_id}/members/{membership.id}/",
+            {"role": WorkspaceMembership.ADMIN},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        membership.refresh_from_db()
+        self.assertEqual(membership.role, WorkspaceMembership.ADMIN)
+
+    def test_admin_cannot_change_member_roles(self):
+        workspace_id = self.create_workspace()
+        workspace = Workspace.objects.get(pk=workspace_id)
+        admin = User.objects.create_user(username="admin", password="Test-password-2026!")
+        WorkspaceMembership.objects.create(workspace=workspace, user=admin, role=WorkspaceMembership.ADMIN)
+        membership = WorkspaceMembership.objects.create(workspace=workspace, user=self.member)
+        self.client.force_authenticate(admin)
+        response = self.client.patch(
+            f"/api/v1/workspaces/{workspace_id}/members/{membership.id}/",
+            {"role": WorkspaceMembership.ADMIN},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+
     def test_unauthenticated_users_cannot_list_workspaces(self):
         self.client.force_authenticate(user=None)
         response = self.client.get("/api/v1/workspaces/")
