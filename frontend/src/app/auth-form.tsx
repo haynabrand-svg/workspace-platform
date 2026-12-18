@@ -29,7 +29,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
         setError(typeof detail === "string" ? detail : "Please check your details and try again.");
         return;
       }
-      window.location.assign("/");
+      const next = new URLSearchParams(window.location.search).get("next");
+      window.location.assign(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
     } catch {
       setError("The service is unavailable. Please try again.");
     } finally {
