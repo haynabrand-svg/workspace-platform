@@ -78,3 +78,21 @@ class AuthenticationThrottleTests(APITestCase):
         ]
         self.assertEqual(responses[-1].status_code, status.HTTP_429_TOO_MANY_REQUESTS)
         cache.clear()
+
+    @override_settings(
+        REST_FRAMEWORK={
+            "DEFAULT_THROTTLE_CLASSES": [
+                "rest_framework.throttling.ScopedRateThrottle",
+            ],
+            "DEFAULT_THROTTLE_RATES": {"auth_login": "10/minute"},
+        }
+    )
+    def test_login_is_rate_limited(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        payload = {"username": "unknown", "password": "not-the-password"}
+        responses = [
+            self.client.post("/api/v1/auth/token/", payload, format="json")
+            for _ in range(11)
+        ]
+        self.assertEqual(responses[-1].status_code, status.HTTP_429_TOO_MANY_REQUESTS)
