@@ -7,11 +7,15 @@ import LogoutButton from "../logout-button";
 type Workspace = { id: number; name: string; description: string; role: "owner" | "admin" | "member"; member_count: number; created_at: string };
 type Member = { id: number; user_id: number; username: string; role: string; joined_at: string };
 type Invitation = { id: number; token: string; join_path: string; expires_at: string; detail: string };
+type SharedBox = { id: number; name: string; description: string; workspace: number | null; color: string };
 
 export default function WorkspacesWorkspace() {
   const [items, setItems] = useState<Workspace[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
+  const [sharedBoxes, setSharedBoxes] = useState<SharedBox[]>([]);
+  const [boxName, setBoxName] = useState("");
+  const [boxDescription, setBoxDescription] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [inviteUrl, setInviteUrl] = useState("");
@@ -38,15 +42,21 @@ export default function WorkspacesWorkspace() {
   useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
-    if (!selected) { setMembers([]); return; }
+    if (!selected) { setMembers([]); setSharedBoxes([]); return; }
     let active = true;
-    fetch(`/api/workspaces/${selected}/members`, { cache: "no-store" })
-      .then(async response => {
-        if (!response.ok) throw new Error();
-        return response.json();
+    Promise.all([
+      fetch(`/api/workspaces/${selected}/members`, { cache: "no-store" }),
+      fetch("/api/boxes", { cache: "no-store" }),
+    ])
+      .then(async ([membersResponse, boxesResponse]) => {
+        if (!membersResponse.ok || !boxesResponse.ok) throw new Error();
+        const [memberData, boxData] = await Promise.all([membersResponse.json(), boxesResponse.json()]);
+        return { memberData: memberData as Member[], boxData: boxData as SharedBox[] };
       })
-      .then((data: Member[]) => { if (active) setMembers(data); })
-      .catch(() => { if (active) setError("The member list couldn't be loaded."); });
+      .then(({ memberData, boxData }) => {
+        if (active) { setMembers(memberData); setSharedBoxes(boxData.filter(box => box.workspace === selected)); }
+      })
+      .catch(() => { if (active) setError("The member or shared Box list couldn't be loaded."); });
     return () => { active = false; };
   }, [selected]);
 
