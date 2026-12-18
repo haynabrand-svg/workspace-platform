@@ -20,10 +20,10 @@ A release is not successful merely because each module exists independently. The
 - [x] Personal Space and shared Workspace are distinct; private content is never exposed by membership alone. Server-side query scoping and cross-account permission tests cover Boxes, Projects, Notes, Pages and Files.
 - [x] Create a shared Workspace and invite members; support owner/admin/member roles, one-use invitation links, expiry and revocation. Email delivery is deliberately not required for this first version.
 - [x] Create shared Boxes and Projects with server-enforced membership and resource permissions; tasks, Notes, Pages and Files inherit access through their shared Box or Project.
-- [ ] Create, assign, update and complete tasks with status, priority and due date.
+- [x] Create, assign tasks to Workspace members, update and complete tasks with status, priority and due date. Personal project tasks remain assignable only to their owner.
 - [x] Link Notes and Files to the relevant Box or Project so shared members can work with the same resources.
 - [ ] Show useful activity history and in-app notifications for invitations and task-relevant changes.
-- [ ] Verify the main journey with at least two separate accounts and devices, including negative tests for cross-account access.
+- [ ] Verify the main journey on at least two separate devices. Automated cross-account API tests are in place; manual device testing remains.
 
 **P1 — differentiators after the core journey works**
 - [ ] A lightweight Ideas & Decisions board for a shared Workspace: submit an idea, discuss it in context, and track statuses such as new, discussing, accepted, declined or converted to a task.
@@ -131,9 +131,9 @@ This is the working sequence for improving the existing prototype. It complement
 - Basic Box layout and customization.
 
 ### Productivity
-- Projects.
-- Tasks, subtasks and priorities.
-- Basic due dates and calendar view.
+- [x] Projects and shared project membership.
+- [x] Tasks, subtasks, priorities, due dates and assignment to Workspace members.
+- [ ] Basic calendar view.
 
 ### Collaboration
 - [x] Resource sharing through Boxes and Projects, including Notes, Pages and Files.
