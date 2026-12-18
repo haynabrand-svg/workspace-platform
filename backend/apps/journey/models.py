@@ -33,7 +33,7 @@ class StudentProfile(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 class Opportunity(models.Model):
-    CATEGORIES = [("university","University"),("internship","Internship"),("scholarship","Scholarship"),("summer_program","Summer program"),("competition","Competition")]
+    CATEGORIES = [("university","University"),("internship","Internship"),("scholarship","Scholarship"),("summer_program","Summer program"),("competition","Competition"),("volunteer","Volunteer opportunity")]
     STATUSES = [("draft","Draft"),("published","Published"),("archived","Archived")]
     category = models.CharField(max_length=24,choices=CATEGORIES)
     title = models.CharField(max_length=220)
