@@ -1187,3 +1187,17 @@ body {
 .personalization-contrast-ok { margin:10px 0; padding:10px 12px; border:1px solid var(--theme-border, #e8ebe4); border-radius:9px; font-size:11px; line-height:1.55; }
 .personalization-contrast-warning { color:#8a4b13; background:#fff7e9; border-color:#edcf9e; }
 .personalization-contrast-ok { color:#286044; background:#edf7f0; border-color:#c6e3cf; }
+
+/* Cross-module file-to-project drag and drop. */
+.project-file-drop-list { display:grid; gap:8px; }
+.project-file-drop-item { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 13px; border:1px solid var(--theme-border, #e8ebe4); border-radius:var(--theme-radius, 12px); background:var(--theme-surface, #fff); cursor:grab; transition:border-color .16s ease, background .16s ease, opacity .16s ease; }
+.project-file-drop-item:active { cursor:grabbing; }
+.project-file-drop-item.is-file-dragging { opacity:.5; border-style:dashed; }
+.project-file-drop-copy { display:grid; gap:4px; min-width:0; }
+.project-file-drop-copy strong { overflow-wrap:anywhere; color:var(--theme-text, #20251f); font-size:12px; }
+.project-file-drop-copy small { color:var(--theme-muted, #747b71); font-size:10px; }
+.project-file-drop-item select { max-width:190px; min-width:130px; padding:8px 10px; border:1px solid var(--theme-border, #e8ebe4); border-radius:8px; background:var(--theme-surface, #fff); color:var(--theme-text, #20251f); font-size:11px; }
+.project-drop-target { transition:border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.project-drop-target.is-drop-active { border:2px dashed var(--page-accent, #7c8c70); background:color-mix(in srgb, var(--theme-surface, #fff) 88%, var(--page-accent, #7c8c70)); box-shadow:0 0 0 3px color-mix(in srgb, var(--page-accent, #7c8c70) 16%, transparent); }
+.project-drop-hint { padding:8px 10px; border-radius:8px; background:color-mix(in srgb, var(--page-accent, #7c8c70) 13%, transparent); color:var(--theme-text, #20251f) !important; font-size:11px; font-weight:700; }
+@media (max-width: 600px) { .project-file-drop-item { align-items:stretch; flex-direction:column; } .project-file-drop-item select { width:100%; max-width:none; } }
