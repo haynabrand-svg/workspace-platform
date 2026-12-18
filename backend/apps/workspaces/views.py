@@ -124,6 +124,9 @@ class WorkspaceViewSet(ModelViewSet):
         if not can_manage(actor):
             raise PermissionDenied("Only workspace owners and admins can invite members.")
 
+        if not isinstance(request.data, dict):
+            return Response({"detail": "Invitation options must be a JSON object."}, status=400)
+
         try:
             days = int(request.data.get("expires_in_days", 7))
         except (TypeError, ValueError):
