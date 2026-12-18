@@ -49,3 +49,18 @@ class WorkspaceInvitation(models.Model):
     @property
     def is_usable(self):
         return not self.revoked_at and not self.accepted_at and self.expires_at > timezone.now()
+
+
+class StudioBoard(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="studio_boards")
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, null=True, blank=True, related_name="studio_boards")
+    title = models.CharField(max_length=140, default="Untitled board")
+    content = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+
+    def __str__(self):
+        return self.title
