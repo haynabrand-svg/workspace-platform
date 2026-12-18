@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import LogoutButton from "../../logout-button";
 
 export default function JoinWorkspace({ token }: { token: string }) {
   const [loading, setLoading] = useState(false);
@@ -34,9 +33,8 @@ export default function JoinWorkspace({ token }: { token: string }) {
       <h1>Join a shared Workspace.</h1>
       <p className="auth-intro">Accept this invitation to collaborate with the group. The link can only be used once and may expire.</p>
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button type="button" onClick={() => void acceptInvitation()} disabled={loading}>{loading ? "Joining..." : "Accept invitation"} <span>→</span></button>
+      <button className="note-save-button" type="button" onClick={() => void acceptInvitation()} disabled={loading}>{loading ? "Joining..." : "Accept invitation"} <span>→</span></button>
     </>}
     <div className="auth-switch"><Link href="/workspaces">Go to your Workspaces</Link></div>
-    <div className="auth-footnote"><LogoutButton /></div>
   </section></main>;
 }
