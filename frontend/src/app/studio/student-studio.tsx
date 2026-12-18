@@ -1,0 +1,159 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import LogoutButton from "../logout-button";
+
+type BoardItem = { id: string; type: "note" | "text" | "rect" | "circle" | "line"; x: number; y: number; width: number; height: number; text?: string; color?: string };
+type Board = { id: number; title: string; workspace: number | null; workspace_name: string | null; content: { items: BoardItem[] }; updated_at: string };
+type Workspace = { id: number; name: string; role: string };
+
+const palette = ["#fff0b8", "#dcebd8", "#e6e3f5", "#f7dfdf", "#e1edf2"];
+
+export default function StudentStudio() {
+  const [boards, setBoards] = useState<Board[]>([]);
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [active, setActive] = useState<Board | null>(null);
+  const [items, setItems] = useState<BoardItem[]>([]);
+  const [title, setTitle] = useState("");
+  const [workspaceId, setWorkspaceId] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragRef = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const activeItem = useMemo(() => items.find(item => item.id === selected) || null, [items, selected]);
+
+  const loadBoards = useCallback(async () => {
+    const [boardResponse, workspaceResponse] = await Promise.all([fetch("/api/studio/boards", { cache: "no-store" }), fetch("/api/workspaces", { cache: "no-store" })]);
+    if (!boardResponse.ok) throw new Error("Your boards could not be loaded.");
+    const boardData = await boardResponse.json() as Board[];
+    setBoards(boardData);
+    if (workspaceResponse.ok) setWorkspaces(await workspaceResponse.json() as Workspace[]);
+    return boardData;
+  }, []);
+
+  useEffect(() => { void loadBoards().catch(err => setError(err.message)); }, [loadBoards]);
+
+  async function openBoard(board: Board) {
+    if (dirty && !window.confirm("You have unsaved changes. Discard them and open another board?")) return;
+    setBusy(true); setError("");
+    try {
+      const response = await fetch(`/api/studio/boards/${board.id}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "This board could not be opened.");
+      setActive(data); setTitle(data.title); setItems(data.content?.items || []); setSelected(null); setDirty(false); setMessage("");
+    } catch (err) { setError(err instanceof Error ? err.message : "Board unavailable."); }
+    finally { setBusy(false); }
+  }
+
+  async function createBoard() {
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/studio/boards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: "Untitled board", workspace: workspaceId || null }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "The board could not be created.");
+      await loadBoards(); setActive(data); setTitle(data.title); setItems([]); setDirty(false); setSelected(null); setMessage("New board created.");
+    } catch (err) { setError(err instanceof Error ? err.message : "Board creation failed."); }
+    finally { setBusy(false); }
+  }
+
+  function addItem(type: BoardItem["type"]) {
+    if (!active) { setError("Create or open a board first."); return; }
+    const id = crypto.randomUUID();
+    const item: BoardItem = { id, type, x: 150 + (items.length % 5) * 24, y: 110 + (items.length % 5) * 22, width: type === "line" ? 190 : type === "circle" ? 110 : type === "text" ? 260 : 190, height: type === "line" ? 4 : type === "circle" ? 110 : type === "text" ? 56 : type === "note" ? 135 : 110, text: type === "note" ? "Write an idea…" : type === "text" ? "Add a heading" : "", color: palette[items.length % palette.length] };
+    setItems(current => [...current, item]); setSelected(id); setDirty(true);
+  }
+
+  function point(event: React.PointerEvent<SVGSVGElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return { x: (event.clientX - rect.left) * 1000 / rect.width, y: (event.clientY - rect.top) * 650 / rect.height };
+  }
+
+  function startDrag(event: React.PointerEvent<SVGElement>, item: BoardItem) {
+    event.stopPropagation();
+    const p = point(event as unknown as React.PointerEvent<SVGSVGElement>);
+    dragRef.current = { id: item.id, dx: p.x - item.x, dy: p.y - item.y };
+    setSelected(item.id);
+    (event.currentTarget as SVGElement).setPointerCapture?.(event.pointerId);
+  }
+
+  function movePointer(event: React.PointerEvent<SVGSVGElement>) {
+    if (!dragRef.current) return;
+    const p = point(event);
+    const drag = dragRef.current;
+    setItems(current => current.map(item => item.id === drag.id ? { ...item, x: Math.max(0, Math.min(1000 - item.width, p.x - drag.dx)), y: Math.max(0, Math.min(650 - item.height, p.y - drag.dy)) } : item));
+    setDirty(true);
+  }
+
+  async function saveBoard() {
+    if (!active) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch(`/api/studio/boards/${active.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, content: { items } }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Your changes could not be saved.");
+      setActive(data); setDirty(false); setMessage("All changes saved."); await loadBoards();
+    } catch (err) { setError(err instanceof Error ? err.message : "Save failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function removeBoard() {
+    if (!active || !window.confirm("Delete this board permanently?")) return;
+    const response = await fetch(`/api/studio/boards/${active.id}`, { method: "DELETE" });
+    if (!response.ok) { setError("This board could not be deleted."); return; }
+    setActive(null); setItems([]); setTitle(""); setDirty(false); setSelected(null); await loadBoards();
+  }
+
+  function updateSelected(patch: Partial<BoardItem>) {
+    if (!selected) return;
+    setItems(current => current.map(item => item.id === selected ? { ...item, ...patch } : item)); setDirty(true);
+  }
+
+  return <div className="workspace-app">
+    <aside className="sidebar" aria-label="Workspace sidebar">
+      <Link className="brand" href="/">workspace<span>.</span></Link>
+      <div className="sidebar-label">YOUR SPACE</div>
+      <nav className="side-nav">
+        <Link className="nav-link" href="/">⌂ Overview</Link>
+        <Link className="nav-link" href="/projects">◷ Projects</Link>
+        <Link className="nav-link" href="/workspaces">◎ Shared Workspaces</Link>
+        <Link className="nav-link active" href="/studio">✎ Student Studio</Link>
+      </nav>
+      <div className="sidebar-bottom"><div className="sidebar-label">STUDIO</div><p className="sidebar-caption">A space to sketch, map and develop ideas.</p></div>
+    </aside>
+    <main className="main-content studio-main">
+      <header className="topbar"><div><p className="topbar-kicker">CREATE & THINK</p><p className="topbar-title">Student Studio</p></div><LogoutButton /></header>
+      <div className="studio-content">
+        <section className="studio-intro"><div><p className="eyebrow">YOUR CREATIVE WORKSPACE</p><h1>Think it. Map it.<br/><span>Make it visible.</span></h1><p>Build visual notes, diagrams and early project ideas. Boards save to your account or a shared Workspace.</p></div><div className="studio-create"><label htmlFor="studio-workspace">Save new board in</label><select id="studio-workspace" value={workspaceId} onChange={e => setWorkspaceId(e.target.value)}><option value="">My personal space</option>{workspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}</select><button onClick={createBoard} disabled={busy}>＋ New board</button></div></section>
+        <div className="studio-layout">
+          <aside className="studio-board-list"><h2>Your boards</h2>{boards.length ? boards.map(board => <button key={board.id} className={active?.id === board.id ? "studio-board-choice active" : "studio-board-choice"} onClick={() => void openBoard(board)}><strong>{board.title}</strong><small>{board.workspace_name || "Personal board"}</small></button>) : <p className="studio-muted">No boards yet. Create your first one.</p>}</aside>
+          <section className="studio-editor">
+            {active ? <>
+              <div className="studio-editor-head"><input aria-label="Board title" value={title} maxLength={140} onChange={e => { setTitle(e.target.value); setDirty(true); }} /><div><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Unsaved changes" : "Saved"}</span><button className="studio-save" onClick={saveBoard} disabled={busy || !dirty}>{busy ? "Saving…" : "Save board"}</button></div></div>
+              <div className="studio-toolbar"><span>ADD TO BOARD</span><button onClick={() => addItem("note")}>▤ Sticky note</button><button onClick={() => addItem("text")}>T Text</button><button onClick={() => addItem("rect")}>□ Rectangle</button><button onClick={() => addItem("circle")}>○ Circle</button><button onClick={() => addItem("line")}>／ Connector</button>{selected && <button className="studio-delete-item" onClick={() => { setItems(current => current.filter(item => item.id !== selected)); setSelected(null); setDirty(true); }}>Delete selected</button>}</div>
+              <div className="studio-canvas-wrap"><svg ref={svgRef} viewBox="0 0 1000 650" className="studio-canvas" role="img" aria-label="Editable visual board" onPointerMove={movePointer} onPointerUp={() => { dragRef.current = null; }} onPointerLeave={() => { dragRef.current = null; }} onPointerDown={() => setSelected(null)}>
+                <defs><pattern id="studio-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#dfe4da"/></pattern></defs><rect width="1000" height="650" fill="url(#studio-dots)"/>
+                {items.map(item => <g key={item.id} onPointerDown={event => startDrag(event, item)} className="studio-canvas-object" style={{ cursor: "grab" }}>
+                  {item.type === "note" && <><rect x={item.x} y={item.y} width={item.width} height={item.height} rx="5" fill={item.color || "#fff0b8"} stroke={selected === item.id ? "#687d5d" : "#e8dcae"} strokeWidth={selected === item.id ? 3 : 1}/><foreignObject x={item.x+12} y={item.y+10} width={item.width-24} height={item.height-20}><div contentEditable suppressContentEditableWarning onBlur={e => updateSelected({ text: e.currentTarget.textContent || "" })} className="studio-note-text">{item.text}</div></foreignObject></>}
+                  {item.type === "text" && <><rect x={item.x} y={item.y} width={item.width} height={item.height} rx="4" fill={selected === item.id ? "#eef2e9" : "transparent"} stroke={selected === item.id ? "#9ba991" : "transparent"}/><foreignObject x={item.x+8} y={item.y+4} width={item.width-16} height={item.height-8}><div contentEditable suppressContentEditableWarning onBlur={e => updateSelected({ text: e.currentTarget.textContent || "" })} className="studio-heading-text">{item.text}</div></foreignObject></>}
+                  {item.type === "rect" && <rect x={item.x} y={item.y} width={item.width} height={item.height} rx="8" fill="white" fillOpacity=".75" stroke={selected === item.id ? "#687d5d" : "#9ba991"} strokeWidth={selected === item.id ? 4 : 2}/>}
+                  {item.type === "circle" && <circle cx={item.x+item.width/2} cy={item.y+item.height/2} r={item.width/2} fill="#e6edf0" fillOpacity=".8" stroke={selected === item.id ? "#687d5d" : "#8ba1a8"} strokeWidth={selected === item.id ? 4 : 2}/>}
+                  {item.type === "line" && <line x1={item.x} y1={item.y} x2={item.x+item.width} y2={item.y+item.height} stroke="#7c8c70" strokeWidth="4" strokeLinecap="round"/>}
+                  {selected === item.id && <rect x={item.x-5} y={item.y-5} width={item.width+10} height={item.height+10} fill="none" stroke="#687d5d" strokeDasharray="5 5" pointerEvents="none"/>}
+                </g>)}
+                {!items.length && <text x="500" y="320" textAnchor="middle" fill="#a1a99a" fontSize="22">Choose a tool above to start creating</text>}
+              </svg></div>
+              {activeItem && <div className="studio-selection"><span>Selected: {activeItem.type}</span>{activeItem.type !== "line" && activeItem.type !== "rect" && activeItem.type !== "circle" && <input aria-label="Selected text" value={activeItem.text || ""} onChange={e => updateSelected({ text: e.target.value })} placeholder="Edit selected text"/>}<label>Colour <select value={activeItem.color || "#fff0b8"} onChange={e => updateSelected({ color: e.target.value })}>{palette.map(color => <option key={color} value={color}>{color}</option>)}</select></label></div>}
+              <div className="studio-editor-foot"><span>{items.length} objects · {active.workspace_name || "Private to you"}</span><button onClick={removeBoard}>Delete board</button></div>
+            </> : <div className="studio-empty"><div className="studio-empty-mark">✳</div><h2>Start with a blank board</h2><p>Create a personal board or choose a shared Workspace above. Add sticky notes, text, shapes and connectors, then save your work.</p><button onClick={createBoard} disabled={busy}>Create your first board</button></div>}
+            {message && <p className="studio-feedback">{message}</p>}{error && <p className="studio-error" role="alert">{error}</p>}
+          </section>
+        </div>
+        <p className="studio-disclaimer">Prototype note: boards are saved persistently. Editing is not yet live-synced between collaborators; members with access can open and save changes, one save at a time.</p>
+      </div>
+    </main>
+  </div>;
+}
