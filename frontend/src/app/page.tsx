@@ -9,7 +9,7 @@ type BoxItem = { id: number; name: string; description: string; color: string; u
 type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 type PageItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 type ActivityItem = { id: number; event_type: "created" | "updated" | "deleted"; object_type: string; title: string; url: string; created_at: string };
-type OverviewData = { counts: { boxes: number; notes: number; pages: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; activity: ActivityItem[]; connected: boolean };
+type OverviewData = { counts: { boxes: number; notes: number; pages: number; projects: number; tasks: number; tasks_done: number; tasks_in_progress: number; tasks_overdue: number; task_completion_percent: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; activity: ActivityItem[]; connected: boolean };
 
 async function getWorkspaceData(): Promise<OverviewData> {
   try {
@@ -18,7 +18,7 @@ async function getWorkspaceData(): Promise<OverviewData> {
     const overview = await response.json();
     return { ...overview, connected: true } as OverviewData;
   } catch {
-    return { counts: { boxes: 0, notes: 0, pages: 0 }, boxes: [], notes: [], pages: [], activity: [], connected: false };
+    return { counts: { boxes: 0, notes: 0, pages: 0, projects: 0, tasks: 0, tasks_done: 0, tasks_in_progress: 0, tasks_overdue: 0, task_completion_percent: 0 }, boxes: [], notes: [], pages: [], activity: [], connected: false };
   }
 }
 export default async function HomePage() {
@@ -71,6 +71,18 @@ export default async function HomePage() {
               <div><p className="eyebrow">YOUR WORKSPACE</p><h1>A little more room<br /><span>for what matters.</span></h1><p className="welcome-copy">A home for your ideas, resources and projects. Start with one space, then shape it around the way you work.</p></div>
               <div className="welcome-aside"><span className="welcome-mark">w.</span><span className="welcome-aside-caption">YOUR SPACE<br />YOUR PACE</span></div>
             </section> },
+            { id: "progress-overview", label: "Progress overview", content: <article className="dashboard-panel progress-overview">
+              <div className="panel-heading"><div><p className="eyebrow">YOUR PROGRESS</p><h2>Work at a glance</h2></div><Link className="panel-link" href="/projects">Open projects →</Link></div>
+              <div className="progress-metrics">
+                <div><span>Projects</span><strong>{data.counts.projects}</strong></div>
+                <div><span>All tasks</span><strong>{data.counts.tasks}</strong></div>
+                <div><span>In progress</span><strong>{data.counts.tasks_in_progress}</strong></div>
+                <div><span>Overdue</span><strong>{data.counts.tasks_overdue}</strong></div>
+              </div>
+              <div className="progress-bar-heading"><span>Tasks completed</span><strong>{data.counts.task_completion_percent}%</strong></div>
+              <div className="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={data.counts.task_completion_percent}><span style={{ width: data.counts.task_completion_percent + "%" }} /></div>
+              <p className="progress-footnote">{data.counts.tasks_done} of {data.counts.tasks} tasks completed. Shared workspace tasks are included where you are a member.</p>
+            </article> },
             { id: "stat-boxes", label: "Boxes count", content: <article className="stat-card"><span className="stat-label">YOUR BOXES</span><strong>{data.counts.boxes}</strong><Link href="/boxes">View all spaces →</Link></article> },
             { id: "stat-notes", label: "Notes count", content: <article className="stat-card"><span className="stat-label">NOTES</span><strong>{data.counts.notes}</strong><Link href="/notes">Browse your notes →</Link></article> },
             { id: "stat-pages", label: "Pages count", content: <article className="stat-card"><span className="stat-label">PAGES</span><strong>{data.counts.pages}</strong><Link href="/pages">Browse your Pages →</Link></article> },
