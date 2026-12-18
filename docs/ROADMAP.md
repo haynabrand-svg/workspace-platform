@@ -139,7 +139,8 @@ These requests are now part of the product backlog. They are not considered ship
 - [x] Deleting a Note removes its linked private recording. Dedicated retention settings remain future work.
 
 ### Product announcements by email
-- [x] Create the administrator-only API foundation for release announcement drafts with subject, message, release date, validation and draft editing. A staff-facing UI and preview are still needed.
+- [x] Create the administrator-only API foundation for release announcement drafts with subject, message, release date, validation and draft editing.
+- [x] Add a staff-only interface to create, edit and preview saved drafts; previews are explicitly marked as unsent.
 - [ ] Send announcements to verified, opted-in user email addresses; provide notification preferences and unsubscribe controls for non-essential product announcements. No recipient selection or sending endpoint exists yet.
 - [ ] Use queued, rate-limited delivery with retry handling, delivery status and audit records. Never expose recipient lists to other users.
 - [ ] Configure a verified sender and email transport before enabling live sending. Do not claim emails are sent until a provider is configured and delivery is tested. Avoid introducing a paid dependency without approval.
