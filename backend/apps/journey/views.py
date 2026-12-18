@@ -1,0 +1,75 @@
+from django.db.models import Q
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.permissions import IsAdminUser,IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet
+from rest_framework.views import APIView
+from .matching import match_opportunity
+from .models import Application,Opportunity,SavedOpportunity,StudentDocument,StudentProfile
+from .serializers import ApplicationSerializer,OpportunitySerializer,SavedOpportunitySerializer,StudentDocumentSerializer,StudentProfileSerializer
+
+class StudentProfileView(APIView):
+    permission_classes=[IsAuthenticated]
+    def get(self,request):
+        obj,_=StudentProfile.objects.get_or_create(owner=request.user)
+        return Response(StudentProfileSerializer(obj).data)
+    def put(self,request): return self._save(request,False)
+    def patch(self,request): return self._save(request,True)
+    def _save(self,request,partial):
+        obj,_=StudentProfile.objects.get_or_create(owner=request.user)
+        s=StudentProfileSerializer(obj,data=request.data,partial=partial); s.is_valid(raise_exception=True); s.save()
+        return Response(s.data)
+
+class OpportunityViewSet(ModelViewSet):
+    serializer_class=OpportunitySerializer
+    permission_classes=[IsAuthenticated]
+    def get_queryset(self):
+        qs=Opportunity.objects.filter(status="published")
+        cat=self.request.query_params.get("category")
+        if cat in dict(Opportunity.CATEGORIES): qs=qs.filter(category=cat)
+        q=self.request.query_params.get("q","").strip()
+        if q: qs=qs.filter(Q(title__icontains=q)|Q(organization__icontains=q)|Q(summary__icontains=q)|Q(country__icontains=q))
+        return qs
+    def get_permissions(self): return [IsAdminUser()] if self.action in {"create","update","partial_update","destroy"} else [IsAuthenticated()]
+    def perform_create(self,serializer): serializer.save(created_by=self.request.user)
+    @action(detail=False,methods=["get"])
+    def matches(self,request):
+        profile=StudentProfile.objects.filter(owner=request.user).first()
+        if not profile: return Response({"matches":[],"detail":"Complete your student profile to receive matches."})
+        results=[{"opportunity":OpportunitySerializer(o).data,"match":match_opportunity(profile,o)} for o in self.get_queryset()]
+        order={"likely_eligible":0,"needs_review":1,"ineligible":2}
+        results.sort(key=lambda x:(order[x["match"]["eligibility"]],-x["match"]["score"]))
+        return Response({"matches":results,"profile_updated_at":profile.updated_at})
+
+class SavedOpportunityViewSet(ModelViewSet):
+    serializer_class=SavedOpportunitySerializer; permission_classes=[IsAuthenticated]
+    http_method_names=["get","post","delete","head","options"]
+    def get_queryset(self): return SavedOpportunity.objects.filter(user=self.request.user).select_related("opportunity")
+    def perform_create(self,s): s.save(user=self.request.user)
+
+class ApplicationViewSet(ModelViewSet):
+    serializer_class=ApplicationSerializer; permission_classes=[IsAuthenticated]
+    http_method_names=["get","post","patch","delete","head","options"]
+    def get_queryset(self): return Application.objects.filter(user=self.request.user).select_related("opportunity")
+    def perform_create(self,s): s.save(user=self.request.user)
+
+class StudentDocumentViewSet(ModelViewSet):
+    serializer_class=StudentDocumentSerializer; permission_classes=[IsAuthenticated]
+    http_method_names=["get","post","patch","delete","head","options"]
+    def get_queryset(self): return StudentDocument.objects.filter(user=self.request.user)
+    def perform_create(self,s): s.save(user=self.request.user)
+    @action(detail=False,methods=["post"])
+    def generate_template(self,request):
+        kind=request.data.get("kind")
+        if kind not in {"cv","personal_statement","essay"}: return Response({"detail":"Choose cv, personal_statement or essay."},status=400)
+        p=StudentProfile.objects.filter(owner=request.user).first()
+        if not p: return Response({"detail":"Complete your student profile first."},status=400)
+        if kind=="cv":
+            content="\n".join([p.display_name.upper() or request.user.get_username(),"CONTACT\nAdd your email, phone and location.","PROFILE\nWrite a concise, factual introduction.","EDUCATION\nCurrent level: "+(p.get_education_level_display() or "Add your education level"),"Graduation year: "+str(p.graduation_year or "Add expected year"),"SKILLS\n"+(", ".join(p.skills) or "Add skills you can demonstrate."),"EXPERIENCE & PROJECTS\n"+("\n".join(map(str,p.experiences)) or "Add real projects, volunteering or work."),"ACHIEVEMENTS\n"+("\n".join(map(str,p.achievements)) or "Add verifiable achievements."),"LANGUAGES\n"+(", ".join(p.languages) or "Add languages and proficiency.")])
+            title="My CV draft"
+        else:
+            content="PERSONAL STATEMENT WORKING DRAFT\n1. What do you want to study or achieve, and why?\n2. Which real experience made this goal important to you?\n3. What did you personally do, learn and change?\n4. Why is this university or programme a good fit? Use verified details.\n5. What will you contribute and do next?\n\nPROFILE CONTEXT — EDIT AND VERIFY\nInterests: "+", ".join(p.fields_of_interest)+"\nSkills: "+", ".join(p.skills)+"\nExperiences: "+"; ".join(map(str,p.experiences))+"\nAchievements: "+"; ".join(map(str,p.achievements))+"\n\nDo not claim experiences, results or motivations that are not yours. Replace every prompt with your own facts and voice."
+            title="Personal statement draft" if kind=="personal_statement" else "Application essay draft"
+        doc=StudentDocument.objects.create(user=request.user,kind=kind,title=title,content=content)
+        return Response(StudentDocumentSerializer(doc).data,status=status.HTTP_201_CREATED)

@@ -1,0 +1,49 @@
+from rest_framework import serializers
+from .models import Application,Opportunity,SavedOpportunity,StudentDocument,StudentProfile
+
+class StudentProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=StudentProfile
+        exclude=["owner"]
+        read_only_fields=["updated_at"]
+    def validate_age(self,value):
+        if value is not None and not 13 <= value <= 100: raise serializers.ValidationError("Enter an age between 13 and 100.")
+        return value
+    def validate(self,attrs):
+        for f in ["fields_of_interest","preferred_countries","languages","skills","experiences","achievements"]:
+            v=attrs.get(f,getattr(self.instance,f,[]) if self.instance else [])
+            if not isinstance(v,list) or len(v)>50: raise serializers.ValidationError({f:"Provide a list of up to 50 items."})
+        return attrs
+
+class OpportunitySerializer(serializers.ModelSerializer):
+    is_verified=serializers.SerializerMethodField()
+    class Meta:
+        model=Opportunity
+        fields="__all__"
+        read_only_fields=["created_by","created_at","updated_at","verified_at"]
+    def get_is_verified(self,obj): return bool(obj.verified_at)
+
+class SavedOpportunitySerializer(serializers.ModelSerializer):
+    opportunity_detail=OpportunitySerializer(source="opportunity",read_only=True)
+    opportunity=serializers.PrimaryKeyRelatedField(queryset=Opportunity.objects.filter(status="published"))
+    class Meta:
+        model=SavedOpportunity
+        fields=["id","opportunity","opportunity_detail","note","created_at"]
+        read_only_fields=["id","created_at"]
+
+class ApplicationSerializer(serializers.ModelSerializer):
+    opportunity_detail=OpportunitySerializer(source="opportunity",read_only=True)
+    opportunity=serializers.PrimaryKeyRelatedField(queryset=Opportunity.objects.filter(status="published"))
+    class Meta:
+        model=Application
+        fields=["id","opportunity","opportunity_detail","status","personal_deadline","notes","created_at","updated_at"]
+        read_only_fields=["id","created_at","updated_at"]
+
+class StudentDocumentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=StudentDocument
+        fields=["id","application","kind","title","content","created_at","updated_at"]
+        read_only_fields=["id","created_at","updated_at"]
+    def validate_application(self,value):
+        if value and value.user_id!=self.context["request"].user.id: raise serializers.ValidationError("This application does not belong to you.")
+        return value

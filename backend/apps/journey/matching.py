@@ -1,0 +1,44 @@
+from datetime import date
+
+def _n(v): return str(v or "").strip().casefold()
+
+def match_opportunity(profile,opportunity):
+    score=0; reasons=[]; missing=[]; blockers=[]
+    countries=[_n(v) for v in opportunity.eligible_countries]
+    student={_n(profile.nationality),_n(profile.country_of_residence)}-{""}
+    if countries:
+        if not student: missing.append("Add your nationality or residence to check country eligibility.")
+        elif not student.intersection(countries) and not {"all","worldwide"}.intersection(countries): blockers.append("Published country eligibility does not include your country.")
+        else: score+=25; reasons.append("Your country is included in the published eligibility.")
+    else: score+=10; reasons.append("No country restriction is listed; confirm this with the provider.")
+    levels=[_n(v) for v in opportunity.education_levels]
+    if levels:
+        if not profile.education_level: missing.append("Add your current education level.")
+        elif _n(profile.education_level) in levels: score+=20; reasons.append("Your education level matches.")
+        else: blockers.append("This opportunity is listed for a different education level.")
+    else: score+=8
+    if opportunity.min_age is not None or opportunity.max_age is not None:
+        if profile.age is None: missing.append("Add your age to confirm the age requirement.")
+        elif (opportunity.min_age is not None and profile.age<opportunity.min_age) or (opportunity.max_age is not None and profile.age>opportunity.max_age): blockers.append("Your age is outside the published age range.")
+        else: score+=15; reasons.append("Your age fits the published range.")
+    else: score+=5
+    interests={_n(v) for v in profile.fields_of_interest}; fields={_n(v) for v in opportunity.fields_of_study}
+    if fields:
+        if not interests: missing.append("Add your study or career interests.")
+        elif interests.intersection(fields): score+=20; reasons.append("The subject area matches your interests.")
+        else: score+=3; reasons.append("The subject area is not an exact match to your listed interests.")
+    else: score+=8
+    required={_n(v) for v in opportunity.languages}; langs={_n(v) for v in profile.languages}
+    if required:
+        if langs.intersection(required): score+=10; reasons.append("Your listed languages match at least one language requirement.")
+        else: missing.append("Confirm the language requirement; no matching language is listed in your profile.")
+    else: score+=5
+    if profile.funding_needed:
+        if opportunity.funding=="full": score+=15; reasons.append("The opportunity is listed as fully funded.")
+        elif opportunity.funding=="partial": score+=6; reasons.append("Partial funding is listed; check the remaining cost.")
+        elif opportunity.funding=="none": blockers.append("Your profile requests funding, but this opportunity is listed as unfunded.")
+        else: missing.append("Funding is not specified; confirm the costs.")
+    else: score+=5
+    if opportunity.deadline and opportunity.deadline<date.today(): blockers.append("The listed application deadline has passed.")
+    elif opportunity.deadline: reasons.append("Published deadline: "+opportunity.deadline.isoformat()+".")
+    return {"score":min(score,100),"eligibility":"ineligible" if blockers else ("needs_review" if missing else "likely_eligible"),"reasons":reasons,"blockers":blockers,"missing_information":missing,"disclaimer":"This is a rules-based relevance estimate, not an admission or eligibility guarantee. Confirm all requirements on the official provider page."}

@@ -1,0 +1,39 @@
+from datetime import date,timedelta
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+from rest_framework.test import APITestCase
+from .models import Application,Opportunity,StudentProfile
+from .matching import match_opportunity
+User=get_user_model()
+class JourneyApiTests(APITestCase):
+    def setUp(self):
+        self.user=User.objects.create_user(username="journey-student",password="Test-password-2026!")
+        self.other=User.objects.create_user(username="journey-other",password="Test-password-2026!")
+        self.client.force_authenticate(self.user)
+        self.op=Opportunity.objects.create(category="scholarship",title="Future Scholarship",organization="Example Foundation",summary="Funding for high school students",official_url="https://example.org/apply",eligible_countries=["Senegal"],education_levels=["high_school"],fields_of_study=["business"],languages=["English"],min_age=16,max_age=20,funding="full",deadline=date.today()+timedelta(days=30),status="published",verified_at=timezone.now())
+    def test_profile_is_private_and_persists(self):
+        r=self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18},format="json")
+        self.assertEqual(r.status_code,200)
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get("/api/v1/journey/profile/").data["nationality"],"")
+    def test_matching_explains_why(self):
+        self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18,"fields_of_interest":["business"],"languages":["English"],"funding_needed":True},format="json")
+        r=self.client.get("/api/v1/journey/opportunities/matches/")
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.data["matches"][0]["match"]["eligibility"],"likely_eligible")
+        self.assertTrue(r.data["matches"][0]["match"]["reasons"])
+    def test_country_age_and_expired_deadline_are_blockers(self):
+        p=StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="high_school",age=18)
+        self.op.eligible_countries=["Canada"]; self.op.deadline=date.today()-timedelta(days=1); self.op.save()
+        m=match_opportunity(p,self.op)
+        self.assertEqual(m["eligibility"],"ineligible"); self.assertGreaterEqual(len(m["blockers"]),2)
+    def test_student_can_save_and_track_application_privately(self):
+        r=self.client.post("/api/v1/journey/saved-opportunities/",{"opportunity":self.op.id},format="json"); self.assertEqual(r.status_code,201)
+        a=self.client.post("/api/v1/journey/applications/",{"opportunity":self.op.id,"status":"preparing"},format="json"); self.assertEqual(a.status_code,201)
+        self.client.force_authenticate(self.other); self.assertEqual(self.client.get("/api/v1/journey/applications/").data,[])
+    def test_cv_and_statement_templates_use_only_profile_facts_and_prompts(self):
+        self.client.patch("/api/v1/journey/profile/",{"display_name":"A Student","skills":["Research"],"experiences":["Sourcea project"]},format="json")
+        cv=self.client.post("/api/v1/journey/documents/generate_template/",{"kind":"cv"},format="json")
+        self.assertEqual(cv.status_code,201); self.assertIn("Sourcea project",cv.data["content"])
+        ps=self.client.post("/api/v1/journey/documents/generate_template/",{"kind":"personal_statement"},format="json")
+        self.assertEqual(ps.status_code,201); self.assertIn("Do not claim experiences",ps.data["content"])
