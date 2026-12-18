@@ -88,6 +88,8 @@ class AnnouncementAdminApiTests(APITestCase):
     @override_settings(
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
         EMAIL_HOST="smtp.example.test",
+        EMAIL_HOST_USER="resend",
+        EMAIL_HOST_PASSWORD="test-api-key",
         DEFAULT_FROM_EMAIL="Workspace <no-reply@example.test>",
         FRONTEND_URL="https://workspace.example.test",
     )
