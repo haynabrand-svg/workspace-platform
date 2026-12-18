@@ -26,7 +26,7 @@ A release is not successful merely because each module exists independently. The
 - [ ] Verify the main journey on at least two separate devices. Automated cross-account API tests are in place; manual device testing remains.
 
 **P1 — differentiators after the core journey works**
-- [ ] A lightweight Ideas & Decisions board for a shared Workspace: submit an idea, discuss it in context, and track statuses such as new, discussing, accepted, declined or converted to a task.
+- [x] A lightweight Ideas & Decisions board for a shared Workspace: members can submit ideas and comment; owners/admins can record decisions (discussing, accepted, changes requested or declined); accepted ideas can be converted once into tasks in a Project from the same Workspace. API permission and conversion tests are in place.
 - [ ] Starter templates: Study Group, Student Club and Community Project. Templates preconfigure Boxes, suggested pages and task views; users can edit or start blank.
 - [ ] Member-friendly onboarding that explains where to put information and what is shared before the first contribution.
 - [ ] Basic calendar/reminders for project and study deadlines.
