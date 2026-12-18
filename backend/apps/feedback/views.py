@@ -37,7 +37,10 @@ class FeedbackSubmissionView(APIView):
         ]})
 
     def post(self, request):
-        category = request.data.get("category", "")
+        if not isinstance(request.data, dict):
+            return Response({"detail": "Feedback must be sent as a JSON object."}, status=400)
+        raw_category = request.data.get("category", "")
+        category = raw_category if isinstance(raw_category, str) else ""
         title = request.data.get("title", "") if isinstance(request.data.get("title", ""), str) else ""
         message = request.data.get("message", "") if isinstance(request.data.get("message", ""), str) else ""
         title, message = title.strip(), message.strip()
