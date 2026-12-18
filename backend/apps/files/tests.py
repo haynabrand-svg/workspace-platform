@@ -72,6 +72,22 @@ class FilesAPITests(APITestCase):
         self.assertEqual([item["id"] for item in response.data], [own_file.id])
         self.assertEqual(self.client.get(f"/api/v1/files/?project={foreign_project.id}").data, [])
 
+    def test_file_can_be_linked_to_an_owned_project(self):
+        project = Project.objects.create(owner=self.user, name="Research")
+        asset = FileAsset.objects.create(owner=self.user, original_name="brief.txt", size=1, data=b"x")
+        response = self.client.patch(f"/api/v1/files/{asset.id}/", {"project": project.id}, format="json")
+        self.assertEqual(response.status_code, 200)
+        asset.refresh_from_db()
+        self.assertEqual(asset.project_id, project.id)
+
+    def test_file_cannot_be_linked_to_another_users_project(self):
+        project = Project.objects.create(owner=self.other, name="Private")
+        asset = FileAsset.objects.create(owner=self.user, original_name="brief.txt", size=1, data=b"x")
+        response = self.client.patch(f"/api/v1/files/{asset.id}/", {"project": project.id}, format="json")
+        self.assertEqual(response.status_code, 400)
+        asset.refresh_from_db()
+        self.assertIsNone(asset.project_id)
+
     def test_html_download_preserves_filename_and_attachment_header(self):
         asset = FileAsset.objects.create(
             owner=self.user,
