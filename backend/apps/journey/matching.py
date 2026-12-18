@@ -49,6 +49,14 @@ def match_opportunity(profile,opportunity):
         if any(req==lang or req in lang or lang in req for req in required for lang in langs): score+=10; reasons.append("Your listed languages match at least one language requirement.")
         else: missing.append("Confirm the language requirement; no matching language is listed in your profile.")
     else: score+=5
+    if profile.annual_budget is not None and opportunity.cost_amount is not None:
+        if _n(profile.currency)==_n(opportunity.cost_currency):
+            if opportunity.cost_amount > profile.annual_budget:
+                blockers.append("The listed cost is above your annual budget.")
+            else:
+                score+=10; reasons.append("The listed cost is within your annual budget.")
+        else:
+            missing.append("Compare the opportunity cost and your budget; they use different currencies.")
     if profile.funding_needed:
         if opportunity.funding=="full": score+=15; reasons.append("The opportunity is listed as fully funded.")
         elif opportunity.funding=="partial": score+=6; reasons.append("Partial funding is listed; check the remaining cost.")

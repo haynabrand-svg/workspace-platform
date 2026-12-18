@@ -43,6 +43,8 @@ class Opportunity(models.Model):
     min_age = models.PositiveSmallIntegerField(null=True,blank=True)
     max_age = models.PositiveSmallIntegerField(null=True,blank=True)
     funding = models.CharField(max_length=20,choices=[("full","Fully funded"),("partial","Partially funded"),("none","Not funded"),("unknown","Not specified")],default="unknown")
+    cost_amount = models.DecimalField(max_digits=12,decimal_places=2,null=True,blank=True)
+    cost_currency = models.CharField(max_length=8,blank=True)
     deadline = models.DateField(null=True,blank=True)
     start_date = models.DateField(null=True,blank=True)
     end_date = models.DateField(null=True,blank=True)
