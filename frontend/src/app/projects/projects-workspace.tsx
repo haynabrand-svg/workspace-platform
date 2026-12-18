@@ -64,14 +64,15 @@ export default function ProjectsWorkspace() {
   useEffect(() => {
     const project = projects.find(item => String(item.id) === taskProject);
     if (!taskProject || !project) return;
+    const selectedProject = project;
     let active = true;
     async function loadAssignees() {
       try {
-        if (!project.workspace) {
-          if (active) setTaskAssignees([{ id: project.owner, username: "Project owner" }]);
+        if (!selectedProject.workspace) {
+          if (active) setTaskAssignees([{ id: selectedProject.owner, username: "Project owner" }]);
           return;
         }
-        const response = await fetch(`/api/workspaces/${project.workspace}/members`, { cache: "no-store" });
+        const response = await fetch(`/api/workspaces/${selectedProject.workspace}/members`, { cache: "no-store" });
         if (!response.ok) throw new Error();
         const members: { user_id: number; username: string }[] = await response.json();
         if (active) setTaskAssignees(members.map(member => ({ id: member.user_id, username: member.username })));
