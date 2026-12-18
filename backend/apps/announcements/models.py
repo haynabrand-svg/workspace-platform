@@ -23,3 +23,17 @@ class ReleaseAnnouncement(models.Model):
 
     def __str__(self):
         return self.subject
+
+
+class AnnouncementPreference(models.Model):
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="announcement_preference",
+    )
+    product_updates_opt_in = models.BooleanField(default=False)
+    opted_in_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Announcement preferences for user {self.owner_id}"
