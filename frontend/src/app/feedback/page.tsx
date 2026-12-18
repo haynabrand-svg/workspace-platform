@@ -13,10 +13,12 @@ type FeedbackItem = {
   status: string;
   status_label: string;
   created_at: string;
+  replies: { id: number; message: string; sender: string; is_staff: boolean; created_at: string }[];
 };
 
 export default function FeedbackPage() {
   const [items, setItems] = useState<FeedbackItem[]>([]);
+  const [isStaff, setIsStaff] = useState(false);
   const [category, setCategory] = useState("suggestion");
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
@@ -31,6 +33,7 @@ export default function FeedbackPage() {
       if (!response.ok) throw new Error("Could not load feedback.");
       const payload = await response.json();
       setItems(payload.results ?? []);
+      setIsStaff(Boolean(payload.is_staff));
     } catch {
       setError("We couldn't load your submissions. Please refresh and try again.");
     } finally {
@@ -68,7 +71,7 @@ export default function FeedbackPage() {
     <main className="boxes-page">
       <header className="boxes-topbar">
         <Link className="brand" href="/">workspace<span>.</span></Link>
-        <div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div>
+        <div className="topbar-actions">{isStaff && <Link className="back-link" href="/feedback-admin">Admin inbox →</Link>}<Link className="back-link" href="/">← Overview</Link><LogoutButton /></div>
       </header>
       <div className="boxes-content feedback-content">
         <p className="eyebrow">HELP US IMPROVE</p>
@@ -98,7 +101,7 @@ export default function FeedbackPage() {
           {loading ? <p className="boxes-empty">Loading your submissions...</p> : items.length === 0 ? <div className="boxes-empty"><h3>No feedback sent yet.</h3><p>Your messages will appear here after you submit them.</p></div> : <div className="feedback-list">{items.map((item) => (
             <article className="feedback-item" key={item.id}>
               <div className="feedback-item-top"><span>{item.category_label}</span><span className="feedback-status">{item.status_label}</span></div>
-              <h3>{item.title}</h3><p>{item.message}</p><small>Sent {new Date(item.created_at).toLocaleString()}</small>
+              <h3>{item.title}</h3><p>{item.message}</p><small>Sent {new Date(item.created_at).toLocaleString()}</small>{item.replies?.length > 0 && <div className="feedback-user-replies"><strong>Workplace support</strong>{item.replies.map((reply) => <p key={reply.id}>{reply.message}<small>{new Date(reply.created_at).toLocaleString()}</small></p>)}</div>}
             </article>
           ))}</div>}
         </section>
