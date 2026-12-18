@@ -227,26 +227,35 @@ class StudioBoardListCreateView(APIView):
     def serialize(board):
         return {"id": board.id, "title": board.title, "workspace": board.workspace_id,
                 "workspace_name": board.workspace.name if board.workspace_id else None,
-                "owner": board.owner.get_username(), "content": board.content,
+                "owner": board.owner.get_username(), "content": board.content, "version": board.version,
                 "created_at": board.created_at, "updated_at": board.updated_at}
 
 
 class StudioBoardDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def get_board(self, request, pk):
+    def get_board(self, request, pk, for_update=False):
         from .models import StudioBoard
         from django.db.models import Q
-        return get_object_or_404(
-            StudioBoard.objects.filter(Q(owner=request.user) | Q(workspace__memberships__user=request.user)).distinct(),
-            pk=pk,
-        )
+        queryset = StudioBoard.objects.filter(
+            Q(owner=request.user) | Q(workspace__memberships__user=request.user)
+        ).distinct()
+        if for_update:
+            queryset = queryset.select_for_update()
+        return get_object_or_404(queryset, pk=pk)
 
     def get(self, request, pk):
         return Response(StudioBoardListCreateView.serialize(self.get_board(request, pk)))
 
+    @transaction.atomic
     def patch(self, request, pk):
-        board = self.get_board(request, pk)
+        board = self.get_board(request, pk, for_update=True)
+        expected_version = request.data.get("expected_version")
+        if expected_version is not None and expected_version != board.version:
+            return Response(
+                {"detail": "This board was updated by another member. Reload the latest version before saving.", "current_version": board.version},
+                status=status.HTTP_409_CONFLICT,
+            )
         # get_board() already restricts access to the owner or a workspace member.
         # All members may contribute; only the owner may delete the board.
         data = request.data if isinstance(request.data, dict) else {}
@@ -273,6 +282,7 @@ class StudioBoardDetailView(APIView):
                 if len(str(item.get("text", ""))) > 2000:
                     return Response({"detail": "Text objects are limited to 2,000 characters."}, status=400)
             board.content = {"items": items}
+        board.version += 1
         board.save()
         return Response(StudioBoardListCreateView.serialize(board))
 
