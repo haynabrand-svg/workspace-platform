@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LogoutButton from "../logout-button";
 
 type BoardItem = { id: string; type: "note" | "text" | "rect" | "circle" | "line"; x: number; y: number; width: number; height: number; text?: string; color?: string };
-type Board = { id: number; title: string; workspace: number | null; workspace_name: string | null; content: { items: BoardItem[] }; version: number; updated_at: string };
+type Slide = { id: string; title: string; body: string; notes: string };
+type Board = { id: number; title: string; workspace: number | null; workspace_name: string | null; content: { items: BoardItem[] }; slides: Slide[]; version: number; updated_at: string };
 type Workspace = { id: number; name: string; role: string };
 
 const palette = ["#fff0b8", "#dcebd8", "#e6e3f5", "#f7dfdf", "#e1edf2"];
@@ -15,6 +16,9 @@ export default function StudentStudio() {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [active, setActive] = useState<Board | null>(null);
   const [items, setItems] = useState<BoardItem[]>([]);
+  const [slides, setSlides] = useState<Slide[]>([]);
+  const [activeSlideId, setActiveSlideId] = useState<string | null>(null);
+  const [studioMode, setStudioMode] = useState<"board" | "presentation">("board");
   const [title, setTitle] = useState("");
   const [workspaceId, setWorkspaceId] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
@@ -53,6 +57,8 @@ export default function StudentStudio() {
         setActive(latest);
         setTitle(latest.title);
         setItems(latest.content?.items || []);
+        setSlides(latest.slides || []);
+        setActiveSlideId(latest.slides?.[0]?.id || null);
         setSelected(null);
         setMessage("Board updated with the latest changes from your Workspace.");
       } catch {
@@ -69,7 +75,7 @@ export default function StudentStudio() {
       const response = await fetch(`/api/studio/boards/${board.id}`, { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "This board could not be opened.");
-      setActive(data); setTitle(data.title); setItems(data.content?.items || []); setSelected(null); setDirty(false); setMessage("");
+      setActive(data); setTitle(data.title); setItems(data.content?.items || []); setSlides(data.slides || []); setActiveSlideId(data.slides?.[0]?.id || null); setSelected(null); setStudioMode("board"); setDirty(false); setMessage("");
     } catch (err) { setError(err instanceof Error ? err.message : "Board unavailable."); }
     finally { setBusy(false); }
   }
@@ -80,7 +86,7 @@ export default function StudentStudio() {
       const response = await fetch("/api/studio/boards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: "Untitled board", workspace: workspaceId || null }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "The board could not be created.");
-      await loadBoards(); setActive(data); setTitle(data.title); setItems([]); setDirty(false); setSelected(null); setMessage("New board created.");
+      await loadBoards(); setActive(data); setTitle(data.title); setItems([]); setSlides(data.slides || []); setActiveSlideId(null); setStudioMode("board"); setDirty(false); setSelected(null); setMessage("New board created.");
     } catch (err) { setError(err instanceof Error ? err.message : "Board creation failed."); }
     finally { setBusy(false); }
   }
@@ -117,14 +123,14 @@ export default function StudentStudio() {
     if (!active) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const response = await fetch(`/api/studio/boards/${active.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, content: { items }, expected_version: active.version }) });
+      const response = await fetch(`/api/studio/boards/${active.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, content: { items }, slides, expected_version: active.version }) });
       const data = await response.json();
       if (response.status === 409) {
         setMessage("Someone else saved a newer version. Reload this board before making another save.");
         throw new Error(data.detail || "This board changed in another session.");
       }
       if (!response.ok) throw new Error(data.detail || "Your changes could not be saved.");
-      setActive(data); setDirty(false); setMessage("All changes saved."); await loadBoards();
+      setActive(data); setSlides(data.slides || []); setDirty(false); setMessage("All changes saved."); await loadBoards();
     } catch (err) { setError(err instanceof Error ? err.message : "Save failed."); }
     finally { setBusy(false); }
   }
@@ -133,7 +139,7 @@ export default function StudentStudio() {
     if (!active || !window.confirm("Delete this board permanently?")) return;
     const response = await fetch(`/api/studio/boards/${active.id}`, { method: "DELETE" });
     if (!response.ok) { setError("This board could not be deleted."); return; }
-    setActive(null); setItems([]); setTitle(""); setDirty(false); setSelected(null); await loadBoards();
+    setActive(null); setItems([]); setSlides([]); setTitle(""); setDirty(false); setSelected(null); await loadBoards();
   }
 
   function updateSelected(patch: Partial<BoardItem>) {
