@@ -22,6 +22,8 @@ This is the working sequence for improving the existing prototype. It complement
 6. [x] **Focus Mode (first version)** — provide a persistent, accessible toggle across authenticated pages that hides the sidebar and expands the current work area. The preference is stored locally and syncs to the signed-in account.
 7. [x] **Personalization (appearance, first version)** — let users customize each authenticated page independently with color presets, custom background/accent colors and an optional HTTPS background image. Preferences persist locally per page, sync to the signed-in account and can be reset. Overview widgets and module-page sections can be independently shown/hidden and reordered with account-synced preferences. Pointer-based drag controls support touch, pen and mouse, with keyboard and arrow alternatives.
 8. [ ] **Intelligent drag-and-drop** — make moving or linking resources between modules clear, preserve relationships, and confirm destructive actions.
+   - [x] First cross-module workflow: drag a file onto a Project card to link it, with an accessible Project selector as a touch/keyboard alternative.
+   - [x] Allow file-to-Project relationship updates through an authenticated, owner-checked API; add tests for valid and cross-account linking.
 
 ### Collaboration follow-through (currently parked)
 
