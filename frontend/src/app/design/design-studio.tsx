@@ -55,6 +55,10 @@ export default function DesignStudio() {
   const [newTemplate, setNewTemplate] = useState("blank");
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
+  const undoStackRef = useRef<Page[][]>([]);
+  const redoStackRef = useRef<Page[][]>([]);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
   const page = pages[pageIndex];
   const selectedElement = useMemo(() => page?.elements.find(item => item.id === selected) || null, [page, selected]);
 
@@ -66,9 +70,33 @@ export default function DesignStudio() {
   }
   useEffect(() => { let alive = true; Promise.all([fetch("/api/designs", { cache: "no-store" }), fetch("/api/workspaces", { cache: "no-store" })]).then(async ([d, w]) => { if (!d.ok) throw new Error("Your designs could not be loaded."); const ds = await d.json() as Design[]; const ws = w.ok ? await w.json() as Workspace[] : []; if (alive) { setDocuments(ds); setWorkspaces(ws); } }).catch(e => { if (alive) setError(e instanceof Error ? e.message : "Design Studio could not be loaded."); }); return () => { alive = false; }; }, []);
 
-  function markPages(next: Page[]) { setPages(next); setDirty(true); }
-  function updateElement(id: string, patch: Partial<ElementItem>) {
-    markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: p.elements.map(el => el.id === id ? { ...el, ...patch } : el) } : p));
+  function rememberCurrent() {
+    undoStackRef.current = [...undoStackRef.current.slice(-49), JSON.parse(JSON.stringify(pages)) as Page[]];
+    redoStackRef.current = [];
+    setCanUndo(true); setCanRedo(false);
+  }
+  function resetHistory() {
+    undoStackRef.current = []; redoStackRef.current = [];
+    setCanUndo(false); setCanRedo(false);
+  }
+  function markPages(next: Page[], record = true) {
+    if (record) rememberCurrent();
+    setPages(next); setDirty(true);
+  }
+  function updateElement(id: string, patch: Partial<ElementItem>, record = true) {
+    markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: p.elements.map(el => el.id === id ? { ...el, ...patch } : el) } : p), record);
+  }
+  function undo() {
+    const previous = undoStackRef.current.pop();
+    if (!previous) return;
+    redoStackRef.current.push(JSON.parse(JSON.stringify(pages)) as Page[]);
+    setPages(previous); setDirty(true); setCanUndo(undoStackRef.current.length > 0); setCanRedo(true); setSelected(null);
+  }
+  function redo() {
+    const next = redoStackRef.current.pop();
+    if (!next) return;
+    undoStackRef.current.push(JSON.parse(JSON.stringify(pages)) as Page[]);
+    setPages(next); setDirty(true); setCanUndo(true); setCanRedo(redoStackRef.current.length > 0); setSelected(null);
   }
   async function createDesign() {
     setBusy(true); setError(""); setMessage("");
@@ -77,13 +105,13 @@ export default function DesignStudio() {
       let data = await response.json(); if (!response.ok) throw new Error(data.detail || "Design could not be created.");
       const format = formats.find(f => f.id === newFormat) || formats[0]; const starter = starterPage(newTemplate, format.width, format.height);
       if (newTemplate !== "blank") { const saved = await fetch(`/api/designs/${data.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ pages: [starter], expected_version: data.version }) }); data = await saved.json(); if (!saved.ok) throw new Error(data.detail || "The starter template could not be applied."); }
-      await load(); setActive(data); setTitle(data.title); setPages(data.pages); setPageIndex(0); setSelected(null); setDirty(false); setMessage(newTemplate === "blank" ? "New blank design created." : "Starter template added. Customize every element.");
+      await load(); setActive(data); setTitle(data.title); setPages(data.pages); resetHistory(); setPageIndex(0); setSelected(null); setDirty(false); setMessage(newTemplate === "blank" ? "New blank design created." : "Starter template added. Customize every element.");
     } catch (e) { setError(e instanceof Error ? e.message : "Design creation failed."); } finally { setBusy(false); }
   }
   async function openDesign(item: Design) {
     if (dirty && !window.confirm("Discard unsaved changes and open another design?")) return;
     setBusy(true); setError("");
-    try { const response = await fetch(`/api/designs/${item.id}`, { cache: "no-store" }); const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Design could not be opened."); setActive(data); setTitle(data.title); setPages(data.pages); setPageIndex(0); setSelected(null); setDirty(false); setMessage(""); }
+    try { const response = await fetch(`/api/designs/${item.id}`, { cache: "no-store" }); const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Design could not be opened."); setActive(data); setTitle(data.title); setPages(data.pages); resetHistory(); setPageIndex(0); setSelected(null); setDirty(false); setMessage(""); }
     catch (e) { setError(e instanceof Error ? e.message : "Design could not be opened."); } finally { setBusy(false); }
   }
   async function saveDesign() {
@@ -120,6 +148,7 @@ export default function DesignStudio() {
   function onStagePointerDown(event: React.PointerEvent<HTMLElement>, item: ElementItem, mode: "move" | "resize" = "move") {
     event.stopPropagation(); const rect = stageRef.current?.getBoundingClientRect(); if (!rect || !active) return;
     const scaleX = active.width / rect.width, scaleY = active.height / rect.height;
+    rememberCurrent();
     dragRef.current = { id: item.id, mode, startX: event.clientX, startY: event.clientY, x: item.x, y: item.y, width: item.width, height: item.height };
     (event.currentTarget as HTMLDivElement).setPointerCapture(event.pointerId); setSelected(item.id);
     (stageRef.current as HTMLDivElement).dataset.scale = `${scaleX},${scaleY}`;
@@ -128,8 +157,8 @@ export default function DesignStudio() {
     const drag = dragRef.current; if (!drag || !active || !stageRef.current) return;
     const [sx, sy] = (stageRef.current.dataset.scale || "1,1").split(",").map(Number);
     const dx = (event.clientX - drag.startX) * sx, dy = (event.clientY - drag.startY) * sy;
-    if (drag.mode === "move") updateElement(drag.id, { x: Math.max(0, Math.min(active.width - 20, drag.x + dx)), y: Math.max(0, Math.min(active.height - 20, drag.y + dy)) });
-    else updateElement(drag.id, { width: Math.max(30, Math.min(active.width - drag.x, drag.width + dx)), height: Math.max(30, Math.min(active.height - drag.y, drag.height + dy)) });
+    if (drag.mode === "move") updateElement(drag.id, { x: Math.max(0, Math.min(active.width - 20, drag.x + dx)), y: Math.max(0, Math.min(active.height - 20, drag.y + dy)) }, false);
+    else updateElement(drag.id, { width: Math.max(30, Math.min(active.width - drag.x, drag.width + dx)), height: Math.max(30, Math.min(active.height - drag.y, drag.height + dy)) }, false);
   }
   function addPage() { const p: Page = { id: crypto.randomUUID(), background: "#ffffff", elements: [] }; markPages([...pages, p]); setPageIndex(pages.length); setSelected(null); }
   function duplicatePage() { if (!page) return; const copy: Page = { ...page, id: crypto.randomUUID(), elements: page.elements.map(el => ({ ...el, id: crypto.randomUUID() })) }; markPages([...pages, copy]); setPageIndex(pages.length); }
@@ -182,7 +211,7 @@ export default function DesignStudio() {
       <div className="design-layout"><aside className="design-library"><h2>Your designs</h2>{documents.length ? documents.map(item => <button key={item.id} className={active?.id === item.id ? "studio-board-choice active" : "studio-board-choice"} onClick={() => void openDesign(item)}><strong>{item.title}</strong><small>{item.workspace_name || "Personal design"} · {item.format}</small></button>) : <p className="studio-muted">No designs yet. Create your first one.</p>}</aside>
       <section className="design-workspace">{active && page ? <>
         {imagePickerOpen ? <div className="files-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setImagePickerOpen(false); }}><section className="files-preview-dialog" role="dialog" aria-modal="true" aria-label="Choose an image from Files"><header><div><p className="eyebrow">YOUR RESOURCE LIBRARY</p><h2>Choose an image</h2></div><button type="button" className="box-delete-button" onClick={() => setImagePickerOpen(false)}>Close</button></header><p className="studio-muted">Select an image already stored in your Files library. Access permissions remain the same as the original file.</p>{imagePickerLoading ? <p>Loading images…</p> : imagePickerError ? <p className="form-error">{imagePickerError}</p> : libraryImages.length ? <div className="design-image-picker">{libraryImages.map(asset => <button type="button" key={asset.id} onClick={() => insertLibraryImage(asset)}><img src={"/api/files/" + asset.id + "/preview"} alt="" /><span>{asset.original_name}</span></button>)}</div> : <div className="boxes-empty"><h3>No supported images found.</h3><p>Upload a PNG, JPG, GIF, WebP or SVG in Files, then return here.</p><Link className="box-open-button" href="/files">Open Files library</Link></div>}</section></div> : null}
-        <div className="design-topbar"><input aria-label="Design title" value={title} onChange={e => { setTitle(e.target.value); setDirty(true); }} maxLength={140}/><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Unsaved changes" : "Saved"}</span><button className="studio-save" onClick={saveDesign} disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button><button className="design-export-button" onClick={downloadPng}>PNG</button><button className="design-export-button" onClick={downloadSvg}>SVG</button><button className="design-export-button" onClick={() => window.print()}>Print / PDF</button></div>
+        <div className="design-topbar"><input aria-label="Design title" value={title} onChange={e => { setTitle(e.target.value); setDirty(true); }} maxLength={140}/><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Unsaved changes" : "Saved"}</span><button className="design-export-button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/Cmd + Z)">Undo</button><button className="design-export-button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl/Cmd + Shift + Z)">Redo</button><button className="studio-save" onClick={saveDesign} disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button><button className="design-export-button" onClick={downloadPng}>PNG</button><button className="design-export-button" onClick={downloadSvg}>SVG</button><button className="design-export-button" onClick={() => window.print()}>Print / PDF</button></div>
         <div className="design-toolbar"><span>ADD</span><button onClick={() => addElement("text")}>T Text</button><button onClick={() => addElement("rect")}>□ Shape</button><button onClick={() => addElement("circle")}>○ Circle</button><button onClick={() => addElement("line")}>／ Line</button><button onClick={() => addElement("image")}>▧ Choose image from Files</button><span className="design-toolbar-spacer"/><button onClick={duplicateSelected} disabled={!selected}>Duplicate element</button><button onClick={() => moveLayer(1)} disabled={!selected}>Bring forward</button><button onClick={() => moveLayer(-1)} disabled={!selected}>Send backward</button><button onClick={() => { if (selected) { markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: p.elements.filter(el => el.id !== selected) } : p)); setSelected(null); } }} disabled={!selected}>Delete selected</button><button onClick={deleteDesign}>Delete design</button></div>
         <div className="design-canvas-area"><div className="design-stage" ref={stageRef} style={{ width: "min(100%, 820px)", aspectRatio: `${active.width}/${active.height}`, background: page.background }} onPointerDown={() => setSelected(null)} onPointerMove={moveStagePointer} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
           {page.elements.map(el => <div key={el.id} className={selected === el.id ? "design-element selected" : "design-element"} style={{ left: `${el.x / active.width * 100}%`, top: `${el.y / active.height * 100}%`, width: `${el.width / active.width * 100}%`, height: `${el.height / active.height * 100}%`, transform: `rotate(${el.rotation || 0}deg)`, color: el.color || "#20251f", background: el.type === "text" || el.type === "line" || el.type === "image" ? "transparent" : el.background || "#dce8e5", fontSize: `clamp(10px, ${(el.fontSize || 44) / active.width * 100}cqw, 100px)` }} onPointerDown={e => onStagePointerDown(e, el)}>{el.type === "text" ? <span>{el.text}</span> : el.type === "image" ? <img src={el.src} alt="" draggable={false}/> : el.type === "line" ? <div className="design-line" style={{ background: el.color || "#20251f" }}/> : null}{selected === el.id ? <button className="design-resize" aria-label="Resize element" onPointerDown={e => onStagePointerDown(e, el, "resize")}/> : null}</div>)}
