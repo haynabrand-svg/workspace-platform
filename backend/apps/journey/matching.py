@@ -1,6 +1,9 @@
 from datetime import date
+import unicodedata
 
-def _n(v): return str(v or "").strip().casefold()
+def _n(v):
+    value=unicodedata.normalize("NFKD",str(v or "").strip().casefold())
+    return "".join(char for char in value if not unicodedata.combining(char))
 
 AFRICAN_COUNTRIES = {"algeria","angola","benin","botswana","burkina faso","burundi","cabo verde","cape verde","cameroon","central african republic","chad","comoros","congo","democratic republic of the congo","djibouti","egypt","equatorial guinea","eritrea","eswatini","ethiopia","gabon","gambia","ghana","guinea","guinea-bissau","ivory coast","cote d'ivoire","kenya","lesotho","liberia","libya","madagascar","malawi","mali","mauritania","mauritius","morocco","mozambique","namibia","niger","nigeria","rwanda","sao tome and principe","senegal","seychelles","sierra leone","somalia","south africa","south sudan","sudan","tanzania","togo","tunisia","uganda","zambia","zimbabwe"}
 
