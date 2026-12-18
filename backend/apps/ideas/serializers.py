@@ -15,7 +15,7 @@ class IdeaSerializer(serializers.ModelSerializer):
     author_username = serializers.CharField(source="author.get_username", read_only=True)
     decision_by_username = serializers.CharField(source="decision_by.get_username", read_only=True)
     comments = IdeaCommentSerializer(many=True, read_only=True)
-    comment_count = serializers.IntegerField(read_only=True)
+    comment_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Idea
