@@ -1,11 +1,10 @@
-import os
-
 from cryptography.fernet import Fernet, InvalidToken
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 
 def _fernet():
-    key = os.environ.get("AI_CREDENTIAL_ENCRYPTION_KEY", "").strip()
+    key = getattr(settings, "AI_CREDENTIAL_ENCRYPTION_KEY", "").strip()
     if not key:
         raise ImproperlyConfigured("AI_CREDENTIAL_ENCRYPTION_KEY is required before provider credentials can be stored.")
     try:
