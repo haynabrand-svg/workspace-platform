@@ -109,7 +109,7 @@ This is the working sequence for improving the existing prototype. It complement
 - [x] Multiple pages with add, duplicate and delete controls.
 - [x] Starter layouts: blank, event flyer, social post, project poster, CV and presentation cover.
 - [x] PNG and SVG export for the current page; print-to-PDF view for all pages.
-- [ ] Upload images directly to the Workspace file library; current image insertion accepts direct HTTPS image URLs.
+- [x] Insert supported images directly from the existing Files library using authenticated preview URLs; file permissions and storage limits remain enforced by the Files API.
 - [ ] Undo/redo, keyboard shortcuts, alignment guides, richer typography and template gallery.
 - [ ] Browser/device interaction and export fidelity checks beyond CI.
 
@@ -333,3 +333,36 @@ Do not add a feature merely because it is technically interesting.
 - [ ] Charts backed by editable data.
 
 The current Studio includes a visual board and a basic slide editor. Shared boards refresh after a member saves (within the polling interval), and revision checks reject stale writes. This is not live simultaneous editing: members should coordinate while editing the same objects until presence, cursors and conflict-aware merging are implemented. Slide decks can be printed or saved as PDF through the browser; PPTX export is not implemented.
+
+
+## CampusFlow — connected student journey direction
+
+The product direction is to evolve the current workspace into **CampusFlow: a personal student workspace, from school life to future opportunities**. Do not implement five isolated products. Reuse the existing account, personal/shared spaces, Boxes, Projects, Tasks, Notes, Pages and Files wherever they fit, and introduce new data models only for workflows that cannot be represented cleanly by existing entities.
+
+### Five connected areas
+
+- **School Life** — courses, assignments, exams, calendar, study planning and academic goals. Planned; not yet represented as a complete module.
+- **Application Center** — university shortlist, application deadlines, required documents, application statuses and essay/interview preparation. Planned; not yet represented as a complete module.
+- **Opportunity Radar** — save and track scholarships, internships, competitions and programs. Planned; discovery/search automation is explicitly later work.
+- **Team Workspace** — shared workspaces, collaborative projects, tasks, teammates, deadlines and blockers. Build on existing Shared Workspaces, Projects, Boxes and Tasks.
+- **Personal Portfolio & Projects** — personal projects, skills, experiences, research and achievements. Partially supported by existing Projects, Pages and Files; profile and portfolio presentation need definition.
+
+### Product experience and onboarding
+
+- [x] Add an in-app page-by-page User Guide describing the current prototype areas, their purpose and first useful actions.
+- [x] Explain the planned CampusFlow areas separately from features already available; do not imply planned modules are shipped.
+- [x] Link the guide from the main navigation and Design Studio.
+- [ ] Add a concise purpose subtitle to every dashboard/module card and important workspace panel; labels should explain the job-to-be-done, not just repeat the page name.
+- [ ] Add contextual empty states with a clear first action for each major page.
+- [ ] Add a first-visit walkthrough that can be skipped and reopened from the guide.
+- [ ] Validate labels and first-run guidance with students who have not seen the product before.
+
+### MVP sequencing and scope control
+
+1. Make the current workspace understandable and reliable: navigation, guide, page subtitles, contextual empty states, and a complete first-time journey.
+2. Build the connected student record foundations needed by School Life and Application Center (academic items, institutions, application requirements and deadlines) without duplicating the task/calendar system.
+3. Add saved opportunities with eligibility notes, deadlines and status tracking; defer global automated discovery.
+4. Improve portfolio presentation by reusing project, page and file assets.
+5. Polish shared team workflows and cross-area links so a task, achievement or project can be referenced from the relevant student journey.
+
+The first hackathon MVP should not attempt to ship all five areas in full. Select the first cohort and the highest-value connected journey before committing to the full module scope.
