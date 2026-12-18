@@ -172,6 +172,21 @@ export default function ProjectsWorkspace() {
         <button className="note-save-button" disabled={saving || !taskTitle.trim() || !taskProject}>Add Task <span>→</span></button>
       </form></div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
+      <section className="notes-list-section project-file-organizer" aria-label="Organize files into projects">
+        <div className="boxes-section-title"><div><p className="eyebrow">MOVE RESOURCES</p><h2>Organize files into Projects</h2></div><span className="boxes-count">{files.length} FILES</span></div>
+        <p className="files-limit-note">Drag a file onto a Project below to link it. On touch devices, or if you prefer, use the Project selector beside each file. This changes the file’s Project link; it does not move or duplicate the file.</p>
+        {files.length ? <div className="project-file-drop-list">{files.map(file => (
+          <article className={"project-file-drop-item" + (draggedFileId === file.id ? " is-file-dragging" : "")} key={file.id} draggable={linkingFileId !== file.id}
+            onDragStart={event => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("application/x-workspace-file", String(file.id)); setDraggedFileId(file.id); }}
+            onDragEnd={() => { setDraggedFileId(null); setDropTargetProjectId(null); }}>
+            <div className="project-file-drop-copy"><strong>▤ {file.original_name}</strong><small>{file.project ? "Linked to " + (projects.find(item => item.id === file.project)?.name ?? "a Project") : "Not linked to a Project"}</small></div>
+            <label><span className="sr-only">Project for {file.original_name}</span><select value={file.project ? String(file.project) : ""} disabled={linkingFileId === file.id} onChange={event => void linkFileToProject(file.id, event.target.value ? Number(event.target.value) : null)}>
+              <option value="">No Project</option>{projects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select></label>
+            {linkingFileId === file.id && <small role="status">Saving…</small>}
+          </article>
+        ))}</div> : <p className="files-limit-note">No files yet. Upload files in the Files library, then return here to organize them.</p>}
+      </section>
       <section className="notes-list-section" data-workspace-layout-section="project-overview"><div className="boxes-section-title"><div><p className="eyebrow">YOUR WORK</p><h2>Project overview</h2></div></div>
         {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article className="note-card" id={`project-${project.id}`} key={project.id}>
           <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "No description yet."}</p>
