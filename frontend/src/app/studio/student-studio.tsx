@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LogoutButton from "../logout-button";
 
 type BoardItem = { id: string; type: "note" | "text" | "rect" | "circle" | "line"; x: number; y: number; width: number; height: number; text?: string; color?: string };
-type Board = { id: number; title: string; workspace: number | null; workspace_name: string | null; content: { items: BoardItem[] }; updated_at: string };
+type Board = { id: number; title: string; workspace: number | null; workspace_name: string | null; content: { items: BoardItem[] }; version: number; updated_at: string };
 type Workspace = { id: number; name: string; role: string };
 
 const palette = ["#fff0b8", "#dcebd8", "#e6e3f5", "#f7dfdf", "#e1edf2"];
@@ -36,6 +36,31 @@ export default function StudentStudio() {
   }, []);
 
   useEffect(() => { void loadBoards().catch(err => setError(err.message)); }, [loadBoards]);
+
+  useEffect(() => {
+    if (!active) return;
+    const boardId = active.id;
+    const timer = window.setInterval(async () => {
+      try {
+        const response = await fetch(`/api/studio/boards/${boardId}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const latest = await response.json() as Board;
+        if (latest.version === active.version) return;
+        if (dirty) {
+          setMessage("A teammate has saved a newer version. Save is paused to protect your edits; reload the board to merge their changes.");
+          return;
+        }
+        setActive(latest);
+        setTitle(latest.title);
+        setItems(latest.content?.items || []);
+        setSelected(null);
+        setMessage("Board updated with the latest changes from your Workspace.");
+      } catch {
+        // A temporary polling failure should not interrupt editing.
+      }
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [active, dirty]);
 
   async function openBoard(board: Board) {
     if (dirty && !window.confirm("You have unsaved changes. Discard them and open another board?")) return;
@@ -92,8 +117,12 @@ export default function StudentStudio() {
     if (!active) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const response = await fetch(`/api/studio/boards/${active.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, content: { items } }) });
+      const response = await fetch(`/api/studio/boards/${active.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, content: { items }, expected_version: active.version }) });
       const data = await response.json();
+      if (response.status === 409) {
+        setMessage("Someone else saved a newer version. Reload this board before making another save.");
+        throw new Error(data.detail || "This board changed in another session.");
+      }
       if (!response.ok) throw new Error(data.detail || "Your changes could not be saved.");
       setActive(data); setDirty(false); setMessage("All changes saved."); await loadBoards();
     } catch (err) { setError(err instanceof Error ? err.message : "Save failed."); }
