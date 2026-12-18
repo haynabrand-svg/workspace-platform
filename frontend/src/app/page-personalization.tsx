@@ -9,6 +9,7 @@ type PageTheme = {
   background: string;
   accent: string;
   image: string;
+  imageOverlay: number;
   surface: string;
   text: string;
   muted: string;
@@ -22,7 +23,7 @@ type ThemeMap = Record<string, Partial<PageTheme>> & { custom?: Record<string, P
 const STORAGE_KEY = "workspace-page-themes";
 const CHANGE_EVENT = "workspace-page-themes-change";
 const DEFAULT_THEME: PageTheme = {
-  background: "#fbfcf9", accent: "#7c8c70", image: "", surface: "#ffffff",
+  background: "#fbfcf9", accent: "#7c8c70", image: "", imageOverlay: 18, surface: "#ffffff",
   text: "#20251f", muted: "#747b71", border: "#e8ebe4", style: "soft", radius: 14, depth: 2,
 };
 type ColorPreset = {
@@ -106,6 +107,7 @@ export default function PagePersonalization() {
     root.style.setProperty("--theme-border", theme.border);
     root.style.setProperty("--theme-radius", theme.radius + "px");
     root.style.setProperty("--theme-depth", String(theme.depth));
+    root.style.setProperty("--theme-image-overlay", `${theme.imageOverlay ?? 18}%`);
     root.style.setProperty("--theme-shadow-y", (theme.depth * 2) + "px");
     root.style.setProperty("--theme-shadow-blur", (theme.depth * 8) + "px");
     root.style.setProperty("--theme-shadow-y-strong", (theme.depth * 3 + 3) + "px");
@@ -119,6 +121,9 @@ export default function PagePersonalization() {
   function saveMap(next: ThemeMap) { savePreference(next); }
   function save(next: PageTheme) {
     saveMap({ ...readThemes(), [key]: next });
+  }
+  function updateColor(field: "background" | "surface" | "accent" | "text" | "muted" | "border", value: string) {
+    if (/^#[0-9a-fA-F]{6}$/.test(value)) save({ ...theme, [field]: value });
   }
   function choosePreset(preset: ColorPreset) {
     save({
@@ -218,13 +223,27 @@ export default function PagePersonalization() {
               </div>
             </div>
           ) : null}
-          <div className="personalization-fields">
-            <label>Background<input type="color" value={theme.background} onChange={(event) => save({ ...theme, background: event.target.value })} /></label>
-            <label>Cards & panels<input type="color" value={theme.surface} onChange={(event) => save({ ...theme, surface: event.target.value })} /></label>
-            <label>Accent<input type="color" value={theme.accent} onChange={(event) => save({ ...theme, accent: event.target.value })} /></label>
-            <label>Text<input type="color" value={theme.text} onChange={(event) => save({ ...theme, text: event.target.value })} /></label>
-            <label>Secondary text<input type="color" value={theme.muted} onChange={(event) => save({ ...theme, muted: event.target.value })} /></label>
-            <label>Borders<input type="color" value={theme.border} onChange={(event) => save({ ...theme, border: event.target.value })} /></label>
+          <div className="personalization-group">
+            <span className="personalization-label">Build your own color palette</span>
+            <p className="personalization-help">Choose any color or enter its exact HEX code. Every role can be customized independently.</p>
+            <div className="personalization-fields">
+              {([
+                ["background", "Page background"],
+                ["surface", "Cards & panels"],
+                ["accent", "Accent / buttons"],
+                ["text", "Main text"],
+                ["muted", "Secondary text"],
+                ["border", "Borders & dividers"],
+              ] as const).map(([field, label]) => (
+                <label className="personalization-color-field" key={field}>
+                  <span>{label}</span>
+                  <span className="personalization-color-controls">
+                    <input aria-label={label + " color picker"} type="color" value={theme[field]} onChange={(event) => updateColor(field, event.target.value)} />
+                    <input aria-label={label + " HEX value"} type="text" value={theme[field].toUpperCase()} maxLength={7} pattern="^#[0-9A-Fa-f]{6}$" onChange={(event) => updateColor(field, event.target.value)} />
+                  </span>
+                </label>
+              ))}
+            </div>
           </div>
           <div className="personalization-group">
             <label className="personalization-label" htmlFor="personalization-style">Visual style</label>
@@ -249,7 +268,10 @@ export default function PagePersonalization() {
               <input id="personalization-image" type="url" placeholder="https://example.com/image.jpg" value={imageDraft} onChange={(event) => setImageDraft(event.target.value)} />
               <button type="button" onClick={applyImage}>Apply</button>
             </div>
-            {theme.image ? <div className="personalization-image-actions"><span>Background image active</span><button type="button" onClick={() => save({ ...theme, image: "" })}>Remove image</button></div> : null}
+            {theme.image ? <>
+              <div className="personalization-image-actions"><span>Background image active</span><button type="button" onClick={() => save({ ...theme, image: "" })}>Remove image</button></div>
+              <label className="personalization-image-strength">Image visibility <output>{100 - (theme.imageOverlay ?? 18)}%</output><input type="range" min="0" max="75" step="5" value={theme.imageOverlay ?? 18} onChange={(event) => save({ ...theme, imageOverlay: Number(event.target.value) })} /><small>Lower the overlay to make the image clearer. Increase it to soften the image behind text.</small></label>
+            </> : null}
           </div>
           <div className="personalization-group">
             <label className="personalization-label" htmlFor="personalization-theme-name">Save this design</label>
