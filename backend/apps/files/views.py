@@ -17,6 +17,15 @@ class FileFolderViewSet(ModelViewSet):
     def get_queryset(self):
         return FileFolder.objects.filter(owner=self.request.user).select_related("parent")
 
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+
+class FileAssetViewSet(ModelViewSet):
+    serializer_class = FileAssetSerializer
+    permission_classes = [IsAuthenticated]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
     def _ensure_can_manage(self, asset):
         if asset.owner_id == self.request.user.id:
             return
@@ -36,15 +45,6 @@ class FileFolderViewSet(ModelViewSet):
     def perform_destroy(self, instance):
         self._ensure_can_manage(instance)
         instance.delete()
-
-    def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)
-
-
-class FileAssetViewSet(ModelViewSet):
-    serializer_class = FileAssetSerializer
-    permission_classes = [IsAuthenticated]
-    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
         # File bytes live in PostgreSQL. Exclude this large column from library
