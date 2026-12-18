@@ -24,6 +24,8 @@ class ProjectViewSet(ModelViewSet):
         serializer.save(owner=self.request.user)
 
     def _ensure_can_manage(self, project):
+        if project.owner_id == self.request.user.id:
+            return
         if project.workspace_id is None:
             if project.owner_id != self.request.user.id:
                 raise PermissionDenied("You cannot manage this project.")
