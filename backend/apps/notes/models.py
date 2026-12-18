@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 
 from apps.boxes.models import Box
+from apps.files.models import FileAsset
 
 
 class Note(models.Model):
@@ -10,6 +11,13 @@ class Note(models.Model):
         Box,
         on_delete=models.SET_NULL,
         related_name="notes",
+        null=True,
+        blank=True,
+    )
+    audio_file = models.ForeignKey(
+        FileAsset,
+        on_delete=models.SET_NULL,
+        related_name="voice_notes",
         null=True,
         blank=True,
     )
