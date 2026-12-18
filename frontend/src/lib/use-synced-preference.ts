@@ -7,6 +7,8 @@ type SyncStatus = "loading" | "synced" | "local";
 export function useSyncedPreference(storageKey: string, changeEvent: string) {
   const [status, setStatus] = useState<SyncStatus>("loading");
   const edited = useRef(false);
+  const writeQueue = useRef<Promise<void>>(Promise.resolve());
+  const latestWrite = useRef(0);
   const endpoint = `/api/preferences/${storageKey.replace(/^workspace-/, "")}`;
 
   useEffect(() => {
@@ -42,33 +44,34 @@ export function useSyncedPreference(storageKey: string, changeEvent: string) {
     return () => { active = false; };
   }, [endpoint, storageKey, changeEvent]);
 
+  const queueWrite = useCallback((value: Record<string, unknown>) => {
+    const writeId = ++latestWrite.current;
+    writeQueue.current = writeQueue.current.catch(() => undefined).then(async () => {
+      const response = await fetch(endpoint, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ value }),
+      });
+      if (!response.ok) throw new Error("Preference sync unavailable");
+      if (writeId === latestWrite.current) setStatus("synced");
+    }).catch(() => {
+      if (writeId === latestWrite.current) setStatus("local");
+    });
+  }, [endpoint]);
+
   const savePreference = useCallback((value: Record<string, unknown>) => {
     edited.current = true;
     window.localStorage.setItem(storageKey, JSON.stringify(value));
     window.dispatchEvent(new Event(changeEvent));
-    void fetch(endpoint, {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ value }),
-    }).then((response) => {
-      if (!response.ok) throw new Error("Preference sync unavailable");
-      setStatus("synced");
-    }).catch(() => setStatus("local"));
-  }, [endpoint, storageKey, changeEvent]);
+    queueWrite(value);
+  }, [storageKey, changeEvent, queueWrite]);
 
   const resetPreference = useCallback(() => {
     edited.current = true;
     window.localStorage.removeItem(storageKey);
     window.dispatchEvent(new Event(changeEvent));
-    void fetch(endpoint, {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ value: {} }),
-    }).then((response) => {
-      if (!response.ok) throw new Error("Preference sync unavailable");
-      setStatus("synced");
-    }).catch(() => setStatus("local"));
-  }, [endpoint, storageKey, changeEvent]);
+    queueWrite({});
+  }, [storageKey, changeEvent, queueWrite]);
 
   return { savePreference, resetPreference, syncStatus: status };
 }
