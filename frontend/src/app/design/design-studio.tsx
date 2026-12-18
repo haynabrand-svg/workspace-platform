@@ -1,0 +1,158 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import LogoutButton from "../logout-button";
+
+type Kind = "text" | "rect" | "circle" | "line" | "image";
+type ElementItem = { id: string; type: Kind; x: number; y: number; width: number; height: number; text?: string; src?: string; color?: string; background?: string; fontSize?: number; rotation?: number };
+type Page = { id: string; background: string; elements: ElementItem[] };
+type Design = { id: number; title: string; workspace: number | null; workspace_name: string | null; format: string; width: number; height: number; pages: Page[]; version: number };
+type Workspace = { id: number; name: string };
+type Drag = { id: string; mode: "move" | "resize"; startX: number; startY: number; x: number; y: number; width: number; height: number };
+
+const formats = [
+  { id: "a4-portrait", label: "A4 · Portrait", width: 794, height: 1123 },
+  { id: "a4-landscape", label: "A4 · Landscape", width: 1123, height: 794 },
+  { id: "presentation", label: "Presentation · 16:9", width: 1280, height: 720 },
+  { id: "square", label: "Square · Social post", width: 1080, height: 1080 },
+  { id: "social-story", label: "Story · 9:16", width: 1080, height: 1920 },
+  { id: "poster", label: "Poster", width: 900, height: 1200 },
+];
+const swatches = ["#20251f", "#ffffff", "#7c8c70", "#e8c7bd", "#f3e6c8", "#dce8e5", "#dce1f0", "#e8d8ef"];
+
+export default function DesignStudio() {
+  const [documents, setDocuments] = useState<Design[]>([]);
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [workspaceId, setWorkspaceId] = useState("");
+  const [active, setActive] = useState<Design | null>(null);
+  const [title, setTitle] = useState("");
+  const [pages, setPages] = useState<Page[]>([]);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [newFormat, setNewFormat] = useState("a4-portrait");
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const page = pages[pageIndex];
+  const currentFormat = active ? formats.find(f => f.id === active.format) || formats[0] : formats[0];
+  const selectedElement = useMemo(() => page?.elements.find(item => item.id === selected) || null, [page, selected]);
+
+  async function load() {
+    const [designResponse, workspaceResponse] = await Promise.all([fetch("/api/designs", { cache: "no-store" }), fetch("/api/workspaces", { cache: "no-store" })]);
+    if (!designResponse.ok) throw new Error("Your designs could not be loaded.");
+    setDocuments(await designResponse.json() as Design[]);
+    if (workspaceResponse.ok) setWorkspaces(await workspaceResponse.json() as Workspace[]);
+  }
+  useEffect(() => { let alive = true; Promise.all([fetch("/api/designs", { cache: "no-store" }), fetch("/api/workspaces", { cache: "no-store" })]).then(async ([d, w]) => { if (!d.ok) throw new Error("Your designs could not be loaded."); const ds = await d.json() as Design[]; const ws = w.ok ? await w.json() as Workspace[] : []; if (alive) { setDocuments(ds); setWorkspaces(ws); } }).catch(e => { if (alive) setError(e instanceof Error ? e.message : "Design Studio could not be loaded."); }); return () => { alive = false; }; }, []);
+
+  function markPages(next: Page[]) { setPages(next); setDirty(true); }
+  function updateElement(id: string, patch: Partial<ElementItem>) {
+    markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: p.elements.map(el => el.id === id ? { ...el, ...patch } : el) } : p));
+  }
+  async function createDesign() {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/designs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: "Untitled design", format: newFormat, workspace: workspaceId || null }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Design could not be created.");
+      await load(); setActive(data); setTitle(data.title); setPages(data.pages); setPageIndex(0); setSelected(null); setDirty(false); setMessage("New design created.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Design creation failed."); } finally { setBusy(false); }
+  }
+  async function openDesign(item: Design) {
+    if (dirty && !window.confirm("Discard unsaved changes and open another design?")) return;
+    setBusy(true); setError("");
+    try { const response = await fetch(`/api/designs/${item.id}`, { cache: "no-store" }); const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Design could not be opened."); setActive(data); setTitle(data.title); setPages(data.pages); setPageIndex(0); setSelected(null); setDirty(false); setMessage(""); }
+    catch (e) { setError(e instanceof Error ? e.message : "Design could not be opened."); } finally { setBusy(false); }
+  }
+  async function saveDesign() {
+    if (!active) return; setBusy(true); setError(""); setMessage("");
+    try { const response = await fetch(`/api/designs/${active.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, pages, expected_version: active.version }) }); const data = await response.json(); if (response.status === 409) throw new Error(data.detail || "This design has changed elsewhere. Reload before saving."); if (!response.ok) throw new Error(data.detail || "Design could not be saved."); setActive(data); setDirty(false); setMessage("Design saved."); await load(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Save failed."); } finally { setBusy(false); }
+  }
+  async function deleteDesign() {
+    if (!active || !window.confirm("Delete this design permanently?")) return;
+    const response = await fetch(`/api/designs/${active.id}`, { method: "DELETE" });
+    if (!response.ok) { setError("Design could not be deleted."); return; }
+    setActive(null); setPages([]); setTitle(""); setDirty(false); setSelected(null); await load();
+  }
+  function addElement(type: Kind) {
+    if (!page) return;
+    if (type === "image") {
+      const src = window.prompt("Paste a direct HTTPS image URL:");
+      if (!src) return;
+      try { const url = new URL(src); if (url.protocol !== "https:") throw new Error(); }
+      catch { setError("Please use a valid HTTPS image URL."); return; }
+      const item: ElementItem = { id: crypto.randomUUID(), type, x: 140, y: 130, width: 300, height: 220, src, color: "#ffffff" };
+      markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: [...p.elements, item] } : p)); setSelected(item.id); return;
+    }
+    const item: ElementItem = { id: crypto.randomUUID(), type, x: 100 + page.elements.length * 14, y: 100 + page.elements.length * 14, width: type === "text" ? 340 : type === "line" ? 260 : 220, height: type === "text" ? 90 : type === "line" ? 8 : 180, text: type === "text" ? "Your text here" : "", color: "#20251f", background: type === "text" || type === "line" ? "transparent" : "#dce8e5", fontSize: 44 };
+    markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: [...p.elements, item] } : p)); setSelected(item.id);
+  }
+  function onStagePointerDown(event: React.PointerEvent<HTMLDivElement>, item: ElementItem, mode: "move" | "resize" = "move") {
+    event.stopPropagation(); const rect = stageRef.current?.getBoundingClientRect(); if (!rect || !active) return;
+    const scaleX = active.width / rect.width, scaleY = active.height / rect.height;
+    dragRef.current = { id: item.id, mode, startX: event.clientX, startY: event.clientY, x: item.x, y: item.y, width: item.width, height: item.height };
+    (event.currentTarget as HTMLDivElement).setPointerCapture(event.pointerId); setSelected(item.id);
+    (stageRef.current as HTMLDivElement).dataset.scale = `${scaleX},${scaleY}`;
+  }
+  function moveStagePointer(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current; if (!drag || !active || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect(); const [sx, sy] = (stageRef.current.dataset.scale || "1,1").split(",").map(Number);
+    const dx = (event.clientX - drag.startX) * sx, dy = (event.clientY - drag.startY) * sy;
+    if (drag.mode === "move") updateElement(drag.id, { x: Math.max(0, Math.min(active.width - 20, drag.x + dx)), y: Math.max(0, Math.min(active.height - 20, drag.y + dy)) });
+    else updateElement(drag.id, { width: Math.max(30, Math.min(active.width - drag.x, drag.width + dx)), height: Math.max(30, Math.min(active.height - drag.y, drag.height + dy)) });
+  }
+  function addPage() { const p: Page = { id: crypto.randomUUID(), background: "#ffffff", elements: [] }; markPages([...pages, p]); setPageIndex(pages.length); setSelected(null); }
+  function duplicatePage() { if (!page) return; const copy: Page = { ...page, id: crypto.randomUUID(), elements: page.elements.map(el => ({ ...el, id: crypto.randomUUID() })) }; markPages([...pages, copy]); setPageIndex(pages.length); }
+  function removePage() { if (pages.length <= 1) return; markPages(pages.filter((_, i) => i !== pageIndex)); setPageIndex(Math.max(0, pageIndex - 1)); setSelected(null); }
+  function downloadSvg() {
+    if (!active || !page) return;
+    const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] || c));
+    const nodes = page.elements.map(el => {
+      const transform = `transform="rotate(${el.rotation || 0} ${el.x + el.width / 2} ${el.y + el.height / 2})"`;
+      if (el.type === "text") return `<text x="${el.x}" y="${el.y + (el.fontSize || 44)}" fill="${esc(el.color || "#20251f")}" font-family="Arial,sans-serif" font-size="${el.fontSize || 44}" ${transform}>${esc(el.text || "")}</text>`;
+      if (el.type === "image") return `<image href="${esc(el.src || "")}" x="${el.x}" y="${el.y}" width="${el.width}" height="${el.height}" preserveAspectRatio="xMidYMid slice" />`;
+      if (el.type === "line") return `<path d="M ${el.x} ${el.y} l ${el.width} 0" stroke="${esc(el.color || "#20251f")}" stroke-width="${el.height}" ${transform}/>`;
+      if (el.type === "circle") return `<ellipse cx="${el.x + el.width / 2}" cy="${el.y + el.height / 2}" rx="${el.width / 2}" ry="${el.height / 2}" fill="${esc(el.background || "#dce8e5")}" stroke="${esc(el.color || "none")}" ${transform}/>`;
+      return `<rect x="${el.x}" y="${el.y}" width="${el.width}" height="${el.height}" rx="8" fill="${esc(el.background || "#dce8e5")}" stroke="${esc(el.color || "none")}" ${transform}/>`;
+    }).join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${active.width}" height="${active.height}" viewBox="0 0 ${active.width} ${active.height}"><rect width="100%" height="100%" fill="${page.background}"/>${nodes}</svg>`;
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `${title || "design"}-page-${pageIndex + 1}.svg`; link.click(); URL.revokeObjectURL(url);
+  }
+  function downloadPng() {
+    if (!active || !page) return;
+    const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] || c));
+    const nodes = page.elements.map(el => {
+      if (el.type === "text") return `<text x="${el.x}" y="${el.y + (el.fontSize || 44)}" fill="${esc(el.color || "#20251f")}" font-family="Arial,sans-serif" font-size="${el.fontSize || 44}">${esc(el.text || "")}</text>`;
+      if (el.type === "image") return `<image href="${esc(el.src || "")}" x="${el.x}" y="${el.y}" width="${el.width}" height="${el.height}" preserveAspectRatio="xMidYMid slice"/>`;
+      if (el.type === "circle") return `<ellipse cx="${el.x + el.width / 2}" cy="${el.y + el.height / 2}" rx="${el.width / 2}" ry="${el.height / 2}" fill="${esc(el.background || "#dce8e5")}"/>`;
+      if (el.type === "line") return `<path d="M ${el.x} ${el.y} l ${el.width} 0" stroke="${esc(el.color || "#20251f")}" stroke-width="${el.height}"/>`;
+      return `<rect x="${el.x}" y="${el.y}" width="${el.width}" height="${el.height}" rx="8" fill="${esc(el.background || "#dce8e5")}"/>`;
+    }).join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${active.width}" height="${active.height}" viewBox="0 0 ${active.width} ${active.height}"><rect width="100%" height="100%" fill="${page.background}"/>${nodes}</svg>`;
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" }); const url = URL.createObjectURL(blob); const image = new Image(); image.onload = () => { const canvas = document.createElement("canvas"); canvas.width = active.width; canvas.height = active.height; const ctx = canvas.getContext("2d"); if (ctx) { ctx.drawImage(image, 0, 0); const a = document.createElement("a"); a.download = `${title || "design"}-page-${pageIndex + 1}.png`; a.href = canvas.toDataURL("image/png"); a.click(); } URL.revokeObjectURL(url); }; image.onerror = () => { URL.revokeObjectURL(url); setError("PNG export failed. Try SVG or print to PDF."); }; image.src = url;
+  }
+
+  return <div className="workspace-app">
+    <aside className="sidebar" aria-label="Workspace sidebar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="sidebar-label">YOUR SPACE</div><nav className="side-nav"><Link className="nav-link" href="/">⌂ Overview</Link><Link className="nav-link" href="/studio">✎ Student Studio</Link><Link className="nav-link active" href="/design">▧ Design Studio</Link><Link className="nav-link" href="/ai">✧ AI providers</Link></nav><div className="sidebar-bottom"><div className="sidebar-label">DESIGN STUDIO</div><p className="sidebar-caption">Create posters, social posts, CVs and visual project materials.</p></div></aside>
+    <main className="main-content"><header className="topbar"><div><p className="topbar-kicker">CREATE & COMMUNICATE</p><p className="topbar-title">Design Studio</p></div><LogoutButton /></header>
+      <div className="studio-content"><section className="studio-intro"><div><p className="eyebrow">YOUR VISUAL WORKSPACE</p><h1>Make your ideas<br/><span>look like something.</span></h1><p>Start with a blank canvas, build your pages and export your work.</p></div><div className="studio-create"><label htmlFor="design-format">Page format</label><select id="design-format" value={newFormat} onChange={e => setNewFormat(e.target.value)}>{formats.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</select><label htmlFor="design-workspace">Save in</label><select id="design-workspace" value={workspaceId} onChange={e => setWorkspaceId(e.target.value)}><option value="">My personal space</option>{workspaces.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select><button onClick={createDesign} disabled={busy}>＋ New design</button></div></section>
+      <div className="design-layout"><aside className="design-library"><h2>Your designs</h2>{documents.length ? documents.map(item => <button key={item.id} className={active?.id === item.id ? "studio-board-choice active" : "studio-board-choice"} onClick={() => void openDesign(item)}><strong>{item.title}</strong><small>{item.workspace_name || "Personal design"} · {item.format}</small></button>) : <p className="studio-muted">No designs yet. Create your first one.</p>}</aside>
+      <section className="design-workspace">{active && page ? <>
+        <div className="design-topbar"><input aria-label="Design title" value={title} onChange={e => { setTitle(e.target.value); setDirty(true); }} maxLength={140}/><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Unsaved changes" : "Saved"}</span><button className="studio-save" onClick={saveDesign} disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button><button className="design-export-button" onClick={downloadPng}>PNG</button><button className="design-export-button" onClick={downloadSvg}>SVG</button><button className="design-export-button" onClick={() => window.print()}>Print / PDF</button></div>
+        <div className="design-toolbar"><span>ADD</span><button onClick={() => addElement("text")}>T Text</button><button onClick={() => addElement("rect")}>□ Shape</button><button onClick={() => addElement("circle")}>○ Circle</button><button onClick={() => addElement("line")}>／ Line</button><button onClick={() => addElement("image")}>▧ Image URL</button><span className="design-toolbar-spacer"/><button onClick={() => { if (selected) { markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: p.elements.filter(el => el.id !== selected) } : p)); setSelected(null); } }} disabled={!selected}>Delete selected</button><button onClick={deleteDesign}>Delete design</button></div>
+        <div className="design-canvas-area"><div className="design-stage" ref={stageRef} style={{ width: "min(100%, 820px)", aspectRatio: `${active.width}/${active.height}`, background: page.background }} onPointerDown={() => setSelected(null)} onPointerMove={moveStagePointer} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
+          {page.elements.map(el => <div key={el.id} className={selected === el.id ? "design-element selected" : "design-element"} style={{ left: `${el.x / active.width * 100}%`, top: `${el.y / active.height * 100}%`, width: `${el.width / active.width * 100}%`, height: `${el.height / active.height * 100}%`, transform: `rotate(${el.rotation || 0}deg)`, color: el.color || "#20251f", background: el.type === "text" || el.type === "line" || el.type === "image" ? "transparent" : el.background || "#dce8e5", fontSize: `clamp(10px, ${(el.fontSize || 44) / active.width * 100}cqw, 100px)` }} onPointerDown={e => onStagePointerDown(e, el)}>{el.type === "text" ? <span>{el.text}</span> : el.type === "image" ? <img src={el.src} alt="" draggable={false}/> : el.type === "line" ? <div className="design-line" style={{ background: el.color || "#20251f" }}/> : null}{selected === el.id ? <button className="design-resize" aria-label="Resize element" onPointerDown={e => onStagePointerDown(e, el, "resize")}/> : null}</div>)}
+          {!page.elements.length ? <div className="design-empty">Choose a tool above to start designing</div> : null}
+        </div></div>
+        <div className="design-page-controls"><span>Page {pageIndex + 1} of {pages.length}</span><button onClick={addPage}>＋ Add page</button><button onClick={duplicatePage}>Duplicate page</button><button onClick={removePage} disabled={pages.length <= 1}>Delete page</button><div className="design-page-list">{pages.map((p, i) => <button key={p.id} className={i === pageIndex ? "active" : ""} onClick={() => { setPageIndex(i); setSelected(null); }}>{i + 1}</button>)}</div></div>
+        <section className="design-properties"><div><strong>Page background</strong><div className="design-swatches">{swatches.map(c => <button key={c} aria-label={`Set background ${c}`} style={{ background: c }} onClick={() => markPages(pages.map((p, i) => i === pageIndex ? { ...p, background: c } : p))}/>)}</div></div>{selectedElement ? <div className="design-property-fields"><strong>Selected {selectedElement.type}</strong>{selectedElement.type === "text" ? <label>Text<textarea rows={2} value={selectedElement.text || ""} onChange={e => updateElement(selectedElement.id, { text: e.target.value })}/></label> : null}<label>Color<input type="color" value={selectedElement.color || "#20251f"} onChange={e => updateElement(selectedElement.id, { color: e.target.value })}/></label>{selectedElement.type !== "text" && selectedElement.type !== "line" && selectedElement.type !== "image" ? <label>Fill<input type="color" value={selectedElement.background || "#dce8e5"} onChange={e => updateElement(selectedElement.id, { background: e.target.value })}/></label> : null}{selectedElement.type === "text" ? <label>Font size<input type="range" min="16" max="120" value={selectedElement.fontSize || 44} onChange={e => updateElement(selectedElement.id, { fontSize: Number(e.target.value) })}/></label> : null}<label>Rotation<input type="range" min="-180" max="180" value={selectedElement.rotation || 0} onChange={e => updateElement(selectedElement.id, { rotation: Number(e.target.value) })}/></label></div> : <p className="studio-muted">Select an element to edit its properties. Drag to move; use the corner handle to resize.</p>}</section>
+      </> : <div className="design-welcome"><h2>Your canvas is waiting.</h2><p>Create a new design or open one from your library.</p></div>}</section></div>
+      {error ? <p className="form-error" role="alert">{error}</p> : null}{message ? <p className="form-success" role="status">{message}</p> : null}
+      </div>
+    </main>
+  </div>;
+}
