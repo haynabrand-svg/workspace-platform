@@ -79,7 +79,7 @@ export default function ProjectsWorkspace() {
         if (active) setTaskAssignees([]);
       }
     }
-    void loadAssignees();
+    void Promise.resolve().then(loadAssignees);
     return () => { active = false; };
   }, [taskProject, projects]);
 
