@@ -127,5 +127,7 @@ REST_FRAMEWORK = {
         "auth_register": "5/hour",
         "feedback_create": "5/hour",
         "announcement_verification": "3/hour",
+        "workspace_invitation": "10/hour",
+        "workspace_invitation_accept": "10/minute",
     },
 }
