@@ -10,8 +10,10 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get("token");
     if (!token) {
-      setState("error");
-      setMessage("This verification link is missing its token.");
+      Promise.resolve().then(() => {
+        setState("error");
+        setMessage("This verification link is missing its token.");
+      });
       return;
     }
     fetch("/api/announcement-preferences/verify", {
