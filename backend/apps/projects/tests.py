@@ -11,6 +11,16 @@ class ProjectAPITests(APITestCase):
         self.other = User.objects.create_user(username="other", password="test-pass-123")
         self.client.force_authenticate(self.user)
 
+    def test_personal_task_cannot_be_assigned_to_another_user(self):
+        project = Project.objects.create(owner=self.user, name="Personal")
+        response = self.client.post(
+            "/api/v1/projects/tasks/",
+            {"project": project.id, "title": "Private task", "assignee": self.other.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Task.objects.filter(title="Private task").exists())
+
     def test_create_project_and_task(self):
         response = self.client.post("/api/v1/projects/", {"name": "Sourcea", "status": "active"}, format="json")
         self.assertEqual(response.status_code, 201)
