@@ -1,10 +1,10 @@
 # Workspace Platform
 
-A modular digital workspace for file management, customizable workspaces, project management and collaboration.
+A collaborative workspace for students and communities to organize ideas, coordinate people and move projects forward.
 
 ## Vision
 
-Workspace Platform brings personal organization and team collaboration into one coherent environment. Users can manage files, notes, projects, tasks and shared workspaces without having to treat every resource as a separate application.
+Workspace helps student groups, clubs, associations and community project teams bring people, ideas and shared work together. The product focuses on a clear group workflow: create a shared home, invite members, collect ideas and resources, turn agreed work into assigned tasks, and make progress visible.
 
 ## Product principles
 
@@ -49,7 +49,7 @@ AI services, full messenger, advanced integrations, advanced offline synchroniza
 
 ## Status
 
-The repository now contains an early working web prototype: account registration and login, a personal dashboard, private Boxes, and Pages & Notes inside each Box. Files and Projects are visible as upcoming modules, not yet functional. The prototype is still under active development and has not yet been verified through a complete browser-based user journey.
+The repository contains an early web prototype: account registration and login, a personal dashboard, private Boxes, and Pages & Notes inside each Box. Files and Projects are visible as upcoming modules, not yet functional. The prototype is still under active development and has not yet been verified through a complete browser-based user journey.
 
 ## Development approach
 
