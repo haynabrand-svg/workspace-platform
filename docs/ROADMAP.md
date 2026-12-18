@@ -249,3 +249,28 @@ Prioritize work that:
 4. Can be tested and maintained by a small development effort.
 
 Do not add a feature merely because it is technically interesting.
+
+
+### Feedback routing and personal progress dashboard
+- [x] Add a staff-only feedback inbox for suggestions, complaints and bug reports.
+- [x] Allow authorized staff to update case status and send private in-app replies to the original submitter.
+- [x] Show support replies in the user's submission history and expose the admin inbox only to staff in the feedback area.
+- [x] Add real dashboard metrics for accessible projects and tasks: total, completed, in progress, overdue and completion percentage.
+- [ ] Add explicit notifications when staff reply or a feedback status changes.
+- [ ] Add an admin audit trail and configurable assignment to individual support staff.
+
+### Student Studio — whiteboard and presentations
+- [ ] Create a dedicated Studio area with persistent, user-owned and Workspace-shared documents.
+- [ ] First release: collaborative canvas with text, shapes, connectors, sticky notes and simple diagrams.
+- [ ] Add presentation mode with slides, reusable layouts, text and media placement, speaker notes and export.
+- [ ] Add chart blocks driven by editable tabular data; support basic bar, line and pie charts.
+- [ ] Support safe import/export workflows (initially PDF and common image formats; evaluate PPTX interoperability separately).
+- [ ] Add permissions, autosave, version history and low-bandwidth-friendly editing before advanced real-time collaboration.
+
+### Multi-provider AI connections
+- [ ] Design a provider-neutral integration layer for ChatGPT, Claude, Gemini and additional compatible providers.
+- [ ] Let users connect their own provider credentials securely; never expose secrets to the browser or other Workspace members.
+- [ ] Start with opt-in, read-only context selection; clearly show which notes/files/projects are shared with each provider.
+- [ ] Require confirmation before AI-generated content is written back or actions are taken.
+- [ ] Show provider availability, usage limits and potential API costs transparently; do not assume consumer subscriptions include API credits.
+- [ ] Keep all core Workspace and Studio workflows usable without AI.
