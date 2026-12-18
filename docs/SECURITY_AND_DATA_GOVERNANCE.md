@@ -116,3 +116,8 @@ Before public use, verify:
 - No secrets committed to the repository.
 
 This document is a product engineering baseline, not a legal compliance certification. Applicable privacy and data-protection obligations must be assessed for the jurisdictions and customers served.
+
+
+## 12. Product announcement safeguards
+
+The prototype stores release announcements as administrator-only drafts. There is intentionally no sending endpoint. Before non-essential product updates can be delivered, implement verified email ownership, explicit opt-in preferences, unsubscribe handling, a configured sender, queued delivery, idempotency, retry limits and restricted delivery/audit records. Never expose recipient lists or infer consent from account registration.
