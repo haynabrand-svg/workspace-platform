@@ -44,15 +44,18 @@ export default function VoiceNoteRecorder({
   const streamRef = useRef<MediaStream | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const transcriptRef = useRef(initialTranscript);
+  const recordingUrlRef = useRef("");
 
   useEffect(() => () => {
     if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
     recognitionRef.current?.stop();
     streamRef.current?.getTracks().forEach((track) => track.stop());
-    if (recordingUrl) URL.revokeObjectURL(recordingUrl);
-  }, [recordingUrl]);
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+  }, []);
 
   function updateTranscript(value: string) {
+    transcriptRef.current = value;
     setTranscript(value);
     onTranscriptChange(value);
   }
@@ -83,10 +86,9 @@ export default function VoiceNoteRecorder({
         }
         if (blob.size) {
           const url = URL.createObjectURL(blob);
-          setRecordingUrl((previous) => {
-            if (previous) URL.revokeObjectURL(previous);
-            return url;
-          });
+          if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+          recordingUrlRef.current = url;
+          setRecordingUrl(url);
           onRecordingReady(blob);
           setMessage("Recording ready. Review it and save your note.");
         }
@@ -94,10 +96,9 @@ export default function VoiceNoteRecorder({
       recorderRef.current = recorder;
       recorder.start(500);
       setRecording(true);
-      setRecordingUrl((previous) => {
-        if (previous) URL.revokeObjectURL(previous);
-        return "";
-      });
+      if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+      recordingUrlRef.current = "";
+      setRecordingUrl("");
       onRecordingReady(null);
 
       const speechConstructor = (window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition;
@@ -113,7 +114,8 @@ export default function VoiceNoteRecorder({
             if (result.isFinal) finalText += result[0].transcript;
           }
           if (finalText.trim()) {
-            const next = transcript + (transcript && !transcript.endsWith(" ") ? " " : "") + finalText.trim();
+            const currentTranscript = transcriptRef.current;
+            const next = currentTranscript + (currentTranscript && !currentTranscript.endsWith(" ") ? " " : "") + finalText.trim();
             updateTranscript(next);
           }
         };
@@ -152,10 +154,9 @@ export default function VoiceNoteRecorder({
 
   function clearRecording() {
     if (recording) stopRecording();
-    setRecordingUrl((previous) => {
-      if (previous) URL.revokeObjectURL(previous);
-      return "";
-    });
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    recordingUrlRef.current = "";
+    setRecordingUrl("");
     onRecordingReady(null);
     updateTranscript("");
     setMessage("");
