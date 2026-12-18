@@ -10,4 +10,5 @@ urlpatterns = [
     path("api/v1/files/", include("apps.files.urls")),
     path("api/v1/meetings/", include("apps.meetings.urls")),
     path("api/v1/feedback/", include("apps.feedback.urls")),
+    path("api/v1/announcements/", include("apps.announcements.urls")),
 ]
