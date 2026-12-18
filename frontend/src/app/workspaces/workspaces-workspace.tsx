@@ -59,12 +59,20 @@ export default function WorkspacesWorkspace() {
       fetch(`/api/workspaces/${selected}/ideas`, { cache: "no-store" }),
       fetch("/api/projects", { cache: "no-store" }),
     ])
-      .then(async ([membersResponse, boxesResponse]) => {
-        if (!membersResponse.ok || !boxesResponse.ok) throw new Error();
-        const [memberData, boxData] = await Promise.all([membersResponse.json(), boxesResponse.json()]);
-        return { memberData: memberData as Member[], boxData: boxData as SharedBox[] };
+      .then(async ([membersResponse, boxesResponse, ideasResponse, projectsResponse]) => {
+        if (!membersResponse.ok || !boxesResponse.ok || !ideasResponse.ok || !projectsResponse.ok) throw new Error();
+        const [memberData, boxData, ideaData, projectPayload] = await Promise.all([
+          membersResponse.json(), boxesResponse.json(), ideasResponse.json(), projectsResponse.json(),
+        ]);
+        const projectData = Array.isArray(projectPayload) ? projectPayload : projectPayload.results ?? [];
+        return {
+          memberData: memberData as Member[],
+          boxData: boxData as SharedBox[],
+          ideaData: ideaData as Idea[],
+          projectData: projectData as WorkspaceProject[],
+        };
       })
-      .then(({ memberData, boxData }) => {
+      .then(({ memberData, boxData, ideaData, projectData }) => {
         if (active) {
           setMembers(memberData);
           setSharedBoxes(boxData.filter(box => box.workspace === selected));
@@ -72,7 +80,7 @@ export default function WorkspacesWorkspace() {
           setWorkspaceProjects(projectData.filter(project => project.workspace === selected));
         }
       })
-      .catch(() => { if (active) setError("The member or shared Box list couldn't be loaded."); });
+      .catch(() => { if (active) setError("The member, shared Box or Ideas list couldn't be loaded."); });
     return () => { active = false; };
   }, [selected]);
 
