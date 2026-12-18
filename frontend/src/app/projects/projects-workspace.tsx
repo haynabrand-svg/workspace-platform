@@ -5,8 +5,8 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 
-type Task = { id: number; title: string; status: "todo" | "in_progress" | "done"; priority: string; due_date: string | null; parent: number | null };
-type Project = { id: number; name: string; description: string; status: string; priority: string; due_date: string | null; box: number | null; tasks: Task[]; task_count: number; completed_task_count: number };
+type Task = { id: number; title: string; status: "todo" | "in_progress" | "done"; priority: string; due_date: string | null; parent: number | null; assignee: number | null; assignee_username: string | null };
+type Project = { id: number; owner: number; workspace: number | null; name: string; description: string; status: string; priority: string; due_date: string | null; box: number | null; tasks: Task[]; task_count: number; completed_task_count: number };
 type Box = { id: number; name: string };
 type ProjectFile = { id: number; project: number | null; original_name: string; content_type: string; size: number; created_at: string };
 type LinkedNote = { id: number; box: number | null; title: string; content: string; updated_at: string };
@@ -27,6 +27,8 @@ export default function ProjectsWorkspace() {
   const [box, setBox] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
   const [taskProject, setTaskProject] = useState("");
+  const [taskAssignee, setTaskAssignee] = useState("");
+  const [taskAssignees, setTaskAssignees] = useState<{ id: number; username: string }[]>([]);
   const [taskDueDate, setTaskDueDate] = useState("");
   const [taskPriority, setTaskPriority] = useState("medium");
   const [loading, setLoading] = useState(true);
@@ -60,6 +62,28 @@ export default function ProjectsWorkspace() {
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
   useEffect(() => {
+    const project = projects.find(item => String(item.id) === taskProject);
+    if (!taskProject || !project) return;
+    let active = true;
+    async function loadAssignees() {
+      try {
+        if (!project.workspace) {
+          if (active) setTaskAssignees([{ id: project.owner, username: "Project owner" }]);
+          return;
+        }
+        const response = await fetch(`/api/workspaces/${project.workspace}/members`, { cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const members: { user_id: number; username: string }[] = await response.json();
+        if (active) setTaskAssignees(members.map(member => ({ id: member.user_id, username: member.username })));
+      } catch {
+        if (active) setTaskAssignees([]);
+      }
+    }
+    void loadAssignees();
+    return () => { active = false; };
+  }, [taskProject, projects]);
+
+  useEffect(() => {
     if (targetTaskId) document.getElementById(`task-${targetTaskId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     else if (targetProjectId) document.getElementById(`project-${targetProjectId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [projects, targetProjectId, targetTaskId]);
@@ -85,9 +109,9 @@ export default function ProjectsWorkspace() {
   async function createTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!taskProject) return; setSaving(true); setError("");
     try {
-      const response = await fetch("/api/projects/tasks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project: Number(taskProject), title: taskTitle.trim(), due_date: taskDueDate || null, priority: taskPriority }) });
+      const response = await fetch("/api/projects/tasks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project: Number(taskProject), title: taskTitle.trim(), due_date: taskDueDate || null, priority: taskPriority, assignee: taskAssignee ? Number(taskAssignee) : null }) });
       if (!response.ok) throw new Error();
-      setTaskTitle(""); setTaskDueDate(""); await load();
+      setTaskTitle(""); setTaskDueDate(""); setTaskAssignee(""); await load();
     } catch { setError("The task couldn't be created. Please try again."); }
     finally { setSaving(false); }
   }
@@ -165,7 +189,8 @@ export default function ProjectsWorkspace() {
         <div className="note-editor-heading"><h3>Add a Task</h3></div>
         <label><span>Task</span><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="What needs to get done?" required/></label>
         <div className="projects-fields">
-          <label><span>Project</span><select value={taskProject} onChange={e=>setTaskProject(e.target.value)} required><option value="">Choose a project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label><span>Project</span><select value={taskProject} onChange={e=>{setTaskProject(e.target.value);setTaskAssignee("");setTaskAssignees([]);}} required><option value="">Choose a project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label><span>Assign to</span><select value={taskAssignee} onChange={e=>setTaskAssignee(e.target.value)} disabled={!taskProject}><option value="">Unassigned</option>{taskAssignees.map(person=><option key={person.id} value={person.id}>{person.username}</option>)}</select></label>
           <label><span>Priority</span><select value={taskPriority} onChange={e=>setTaskPriority(e.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
           <label><span>Due date</span><input type="date" value={taskDueDate} onChange={e=>setTaskDueDate(e.target.value)}/></label>
         </div>
@@ -207,7 +232,7 @@ export default function ProjectsWorkspace() {
           <div className="project-linked-files"><div className="library-note-meta"><strong>Project files</strong><span>{files.filter(file=>file.project===project.id).length} attached</span></div>
             {files.filter(file=>file.project===project.id).length > 0 ? files.filter(file=>file.project===project.id).map(file=><div className="project-task" key={file.id}><span>▤ {file.original_name}</span><small>{file.size < 1024 ? `${file.size} B` : `${(file.size/1024).toFixed(1)} KB`}</small><div className="note-card-actions"><Link className="box-open-button" href={`/files?file=${file.id}`}>Preview</Link><a className="box-open-button" href={`/api/files/${file.id}/download`}>Download</a></div></div>) : <p className="files-limit-note">No files linked yet. Upload a file from Files and select this Project.</p>}
           </div>
-          {project.tasks.map(task=><div className="project-task" id={`task-${task.id}`} key={task.id}><span>{task.title}</span><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select><small>{task.priority}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Delete ${task.title}`}>×</button></div>)}
+          {project.tasks.map(task=><div className="project-task" id={`task-${task.id}`} key={task.id}><span>{task.title}</span><small>{task.assignee_username ? `Assigned to ${task.assignee_username}` : "Unassigned"}</small><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select><small>{task.priority}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Delete ${task.title}`}>×</button></div>)}
           </div><div className="note-card-actions"><button className="box-edit-button" type="button" onClick={()=>editProject(project)}>Edit</button><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Delete</button></div>
         </article>)}</div>}
       </section>
