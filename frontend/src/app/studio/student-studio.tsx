@@ -39,7 +39,21 @@ export default function StudentStudio() {
     return boardData;
   }, []);
 
-  useEffect(() => { void loadBoards().catch(err => setError(err.message)); }, [loadBoards]);
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([
+      fetch("/api/studio/boards", { cache: "no-store" }),
+      fetch("/api/workspaces", { cache: "no-store" }),
+    ]).then(async ([boardResponse, workspaceResponse]) => {
+      if (!boardResponse.ok) throw new Error("Your boards could not be loaded.");
+      const boardData = await boardResponse.json() as Board[];
+      const workspaceData = workspaceResponse.ok ? await workspaceResponse.json() as Workspace[] : [];
+      if (!mounted) return;
+      setBoards(boardData);
+      setWorkspaces(workspaceData);
+    }).catch(err => { if (mounted) setError(err instanceof Error ? err.message : "Student Studio could not be loaded."); });
+    return () => { mounted = false; };
+  }, []);
 
   useEffect(() => {
     if (!active) return;
