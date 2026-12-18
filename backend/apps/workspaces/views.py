@@ -32,6 +32,7 @@ def can_manage(membership):
 
 
 class WorkspaceViewSet(ModelViewSet):
+    throttle_scope = "workspace_invitation"
     serializer_class = WorkspaceSerializer
     permission_classes = [IsAuthenticated]
 
@@ -117,7 +118,7 @@ class WorkspaceViewSet(ModelViewSet):
             invitation.save(update_fields=["revoked_at"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    @action(detail=True, methods=["post"], url_path="invitations", throttle_classes=[ScopedRateThrottle], throttle_scope="workspace_invitation")
+    @action(detail=True, methods=["post"], url_path="invitations", throttle_classes=[ScopedRateThrottle])
     def create_invitation(self, request, pk=None):
         workspace = self.get_object()
         actor = membership_for(request.user, workspace)
