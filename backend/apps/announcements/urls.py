@@ -1,0 +1,8 @@
+from django.urls import path
+
+from .views import AnnouncementCollectionView, AnnouncementDetailView
+
+urlpatterns = [
+    path("", AnnouncementCollectionView.as_view(), name="announcement-list-create"),
+    path("<int:pk>/", AnnouncementDetailView.as_view(), name="announcement-detail"),
+]
