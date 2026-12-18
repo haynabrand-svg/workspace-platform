@@ -125,6 +125,14 @@ This is the working sequence for improving the existing prototype. It complement
 - Controlled automation builder.
 - More advanced Workspace and Organization administration.
 
+
+## No-cost AI connector exploration (deferred)
+
+- [ ] Keep the platform architecture provider-neutral so a future connector can support MCP (Model Context Protocol) without coupling core workspace features to one AI provider.
+- [ ] Do not purchase API credits, add paid AI subscriptions, or introduce a paid hosting dependency for this phase. Revisit only when a genuinely no-additional-cost route is available and the user explicitly chooses to proceed.
+- [ ] If implemented later, begin with user-authorized, read-only access; require confirmation for any write action; scope access to the signed-in user's resources; and keep an audit trail.
+- [ ] Treat ChatGPT, Claude and Gemini as separate optional clients with their own account eligibility and terms. Existing consumer subscriptions must not be assumed to include API usage.
+
 ## Phase 4 — Optional intelligent features
 
 Only after the core platform is stable and only if the product direction still supports it:
