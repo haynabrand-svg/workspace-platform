@@ -107,3 +107,54 @@ class NoteApiTests(APITestCase):
         response = self.client.get("/api/v1/notes/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual([item["title"] for item in response.data], ["Standalone"])
+
+    def test_note_can_reference_an_owned_audio_recording(self):
+        from apps.files.models import FileAsset
+
+        audio = FileAsset.objects.create(
+            owner=self.user,
+            original_name="voice-note.webm",
+            content_type="audio/webm",
+            size=4,
+            data=b"audio",
+        )
+        response = self.client.post(
+            "/api/v1/notes/",
+            {"title": "Voice capture", "content": "Transcribed words", "audio_file": audio.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["audio_file"], audio.id)
+
+    def test_cannot_attach_another_users_audio_recording(self):
+        from apps.files.models import FileAsset
+
+        audio = FileAsset.objects.create(
+            owner=self.other_user,
+            original_name="private.webm",
+            content_type="audio/webm",
+            size=4,
+            data=b"audio",
+        )
+        response = self.client.post(
+            "/api/v1/notes/",
+            {"title": "Intrusion", "audio_file": audio.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Note.objects.filter(title="Intrusion").exists())
+
+    def test_deleting_voice_note_also_deletes_its_recording(self):
+        from apps.files.models import FileAsset
+
+        audio = FileAsset.objects.create(
+            owner=self.user,
+            original_name="voice-note.webm",
+            content_type="audio/webm",
+            size=4,
+            data=b"audio",
+        )
+        note = Note.objects.create(owner=self.user, title="Voice capture", audio_file=audio)
+        response = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(FileAsset.objects.filter(pk=audio.pk).exists())
