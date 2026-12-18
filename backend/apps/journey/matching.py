@@ -86,7 +86,7 @@ def match_opportunity(profile,opportunity):
                 score+=10; reasons.append("The listed cost is within your annual budget.")
         else:
             missing.append("Compare the opportunity cost and your budget; they use different currencies.")
-    if profile.funding_needed:
+    if profile.funding_needed and opportunity.category != "volunteer":
         if opportunity.funding=="full": score+=15; reasons.append("The opportunity is listed as fully funded.")
         elif opportunity.funding=="partial": score+=6; reasons.append("Partial funding is listed; check the remaining cost.")
         elif opportunity.funding=="none": blockers.append("Your profile requests funding, but this opportunity is listed as unfunded.")
