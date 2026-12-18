@@ -2,13 +2,24 @@ from datetime import date
 
 def _n(v): return str(v or "").strip().casefold()
 
+AFRICAN_COUNTRIES = {"algeria","angola","benin","botswana","burkina faso","burundi","cabo verde","cape verde","cameroon","central african republic","chad","comoros","congo","democratic republic of the congo","djibouti","egypt","equatorial guinea","eritrea","eswatini","ethiopia","gabon","gambia","ghana","guinea","guinea-bissau","ivory coast","cote d'ivoire","kenya","lesotho","liberia","libya","madagascar","malawi","mali","mauritania","mauritius","morocco","mozambique","namibia","niger","nigeria","rwanda","sao tome and principe","senegal","seychelles","sierra leone","somalia","south africa","south sudan","sudan","tanzania","togo","tunisia","uganda","zambia","zimbabwe"}
+
+def _country_match(eligible, student):
+    if "worldwide" in eligible or "all" in eligible:
+        return True
+    if "international" in eligible:
+        return bool(student) and not student.intersection({"united kingdom","uk","great britain"})
+    if "africa" in eligible:
+        return bool(student.intersection(AFRICAN_COUNTRIES))
+    return bool(student.intersection(eligible))
+
 def match_opportunity(profile,opportunity):
     score=0; reasons=[]; missing=[]; blockers=[]
     countries=[_n(v) for v in opportunity.eligible_countries]
     student={_n(profile.nationality),_n(profile.country_of_residence)}-{""}
     if countries:
         if not student: missing.append("Add your nationality or residence to check country eligibility.")
-        elif not student.intersection(countries) and not {"all","worldwide"}.intersection(countries): blockers.append("Published country eligibility does not include your country.")
+        elif not _country_match(countries,student): blockers.append("Published country eligibility does not include your country.")
         else: score+=25; reasons.append("Your country is included in the published eligibility.")
     else: score+=10; reasons.append("No country restriction is listed; confirm this with the provider.")
     levels=[_n(v) for v in opportunity.education_levels]

@@ -53,7 +53,7 @@ class Opportunity(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
         ordering = ["deadline","title"]
-        indexes = [models.Index(fields=["category","status"]),models.Index(fields=["deadline"])]
+        indexes = [models.Index(fields=["category","status"],name="journey_opp_cat_status"),models.Index(fields=["deadline"],name="journey_opp_deadline")]
 
 class SavedOpportunity(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="saved_opportunities")
