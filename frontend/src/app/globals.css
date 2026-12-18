@@ -1201,3 +1201,96 @@ body {
 .project-drop-target.is-drop-active { border:2px dashed var(--page-accent, #7c8c70); background:color-mix(in srgb, var(--theme-surface, #fff) 88%, var(--page-accent, #7c8c70)); box-shadow:0 0 0 3px color-mix(in srgb, var(--page-accent, #7c8c70) 16%, transparent); }
 .project-drop-hint { padding:8px 10px; border-radius:8px; background:color-mix(in srgb, var(--page-accent, #7c8c70) 13%, transparent); color:var(--theme-text, #20251f) !important; font-size:11px; font-weight:700; }
 @media (max-width: 600px) { .project-file-drop-item { align-items:stretch; flex-direction:column; } .project-file-drop-item select { width:100%; max-width:none; } }
+
+/* Voice note capture */
+.voice-note-panel,
+.existing-voice-note {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border, rgba(120, 120, 120, .22));
+  border-radius: 14px;
+  background: var(--surface-soft, rgba(120, 120, 120, .045));
+}
+.voice-note-heading,
+.voice-note-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.voice-note-heading strong,
+.existing-voice-note > span {
+  font-size: .95rem;
+  font-weight: 650;
+}
+.voice-note-heading p,
+.voice-note-help {
+  margin: 4px 0 0;
+  color: var(--muted, #777);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+.voice-note-language,
+.voice-note-transcript {
+  display: grid;
+  gap: 6px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.voice-note-language select,
+.voice-note-transcript textarea {
+  min-width: 0;
+  border: 1px solid var(--border, rgba(120, 120, 120, .25));
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: var(--surface, transparent);
+  color: inherit;
+  font: inherit;
+}
+.voice-note-transcript textarea {
+  width: 100%;
+  resize: vertical;
+  font-weight: 400;
+}
+.voice-note-start,
+.voice-note-stop,
+.voice-note-clear {
+  border: 1px solid var(--border, rgba(120, 120, 120, .25));
+  border-radius: 999px;
+  padding: 9px 14px;
+  background: var(--surface, transparent);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: .82rem;
+}
+.voice-note-start { border-color: #39845f; }
+.voice-note-stop { border-color: #b65b52; }
+.voice-note-live {
+  color: #b65b52;
+  font-size: .8rem;
+  font-weight: 650;
+}
+.voice-note-audio,
+.note-card-audio,
+.existing-voice-note audio {
+  width: 100%;
+  max-width: 440px;
+}
+.voice-note-message {
+  margin: 0;
+  color: var(--muted, #777);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.existing-voice-note {
+  padding: 12px 14px;
+}
+@media (max-width: 620px) {
+  .voice-note-heading { align-items: stretch; flex-direction: column; }
+  .voice-note-language { width: 100%; }
+  .voice-note-language select { width: 100%; }
+  .voice-note-controls { align-items: flex-start; }
+}
