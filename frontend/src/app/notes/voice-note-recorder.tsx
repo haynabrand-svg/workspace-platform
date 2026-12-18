@@ -185,7 +185,7 @@ export default function VoiceNoteRecorder({
       <label className="voice-note-transcript">Transcription (you can edit this after recording)
         <textarea value={transcript} onChange={(event) => updateTranscript(event.target.value)} rows={3} placeholder="Your recognized words will appear here. You can also type them yourself." />
       </label>
-      <p className="voice-note-help">Live transcription uses your browser's speech recognition when available. Browser and language support varies. Audio stays attached to your private note; each recording is limited to 5 MB.</p>
+      <p className="voice-note-help">Live transcription uses your browser&apos;s speech recognition when available. Browser and language support varies. Audio stays attached to your private note; each recording is limited to 5 MB.</p>
       {message && <p className="voice-note-message" role="status">{message}</p>}
     </section>
   );
