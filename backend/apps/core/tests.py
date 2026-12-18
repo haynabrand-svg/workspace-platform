@@ -40,7 +40,7 @@ class OverviewEndpointTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         payload = response.json()
-        self.assertEqual(payload["counts"], {"boxes": 1, "notes": 6, "pages": 6})
+        self.assertEqual(payload["counts"], {"boxes": 1, "notes": 6, "pages": 6, "projects": 0, "tasks": 0, "tasks_done": 0, "tasks_in_progress": 0, "tasks_overdue": 0, "task_completion_percent": 0})
         self.assertEqual(len(payload["boxes"]), 1)
         self.assertEqual(len(payload["notes"]), 4)
         self.assertEqual(len(payload["pages"]), 4)
@@ -55,10 +55,30 @@ class OverviewEndpointTests(APITestCase):
         response = self.client.get("/api/v1/overview/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["counts"], {"boxes": 0, "notes": 0, "pages": 0})
+        self.assertEqual(response.json()["counts"], {"boxes": 0, "notes": 0, "pages": 0, "projects": 0, "tasks": 0, "tasks_done": 0, "tasks_in_progress": 0, "tasks_overdue": 0, "task_completion_percent": 0})
         self.assertEqual(response.json()["boxes"], [])
         self.assertEqual(response.json()["notes"], [])
         self.assertEqual(response.json()["pages"], [])
+
+
+    def test_overview_reports_task_completion_and_overdue_metrics(self):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        project = Project.objects.create(owner=self.user, name="Study project")
+        Task.objects.create(project=project, title="Done", status="done")
+        Task.objects.create(project=project, title="In progress", status="in_progress")
+        Task.objects.create(project=project, title="Late", due_date=timezone.localdate() - timedelta(days=1))
+
+        response = self.client.get("/api/v1/overview/")
+        counts = response.json()["counts"]
+
+        self.assertEqual(counts["projects"], 1)
+        self.assertEqual(counts["tasks"], 3)
+        self.assertEqual(counts["tasks_done"], 1)
+        self.assertEqual(counts["tasks_in_progress"], 1)
+        self.assertEqual(counts["tasks_overdue"], 1)
+        self.assertEqual(counts["task_completion_percent"], 33)
 
     def test_overview_requires_authentication(self):
         response = APIClient().get("/api/v1/overview/")
