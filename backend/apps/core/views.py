@@ -13,6 +13,7 @@ from apps.files.models import FileAsset, FileFolder
 from apps.notes.models import Note
 from apps.pages.models import Page
 from apps.projects.models import Project, Task
+from apps.workspaces.models import WorkspaceMembership
 
 from .models import ActivityEvent, UserPreference
 
@@ -57,6 +58,19 @@ class OverviewView(APIView):
                 for item in items
             ]
 
+        shared_workspace_ids = WorkspaceMembership.objects.filter(user=user).values_list("workspace_id", flat=True)
+        projects = Project.objects.filter(
+            Q(owner=user, workspace__isnull=True) | Q(workspace_id__in=shared_workspace_ids)
+        ).distinct()
+        tasks = Task.objects.filter(
+            Q(project__owner=user, project__workspace__isnull=True) | Q(project__workspace_id__in=shared_workspace_ids)
+        ).distinct()
+        task_total = tasks.count()
+        task_done = tasks.filter(status="done").count()
+        task_in_progress = tasks.filter(status="in_progress").count()
+        from django.utils import timezone
+        task_overdue = tasks.exclude(status="done").filter(due_date__lt=timezone.localdate()).count()
+
         activity = list(
             ActivityEvent.objects.filter(owner=user)
             .order_by("-created_at", "-id")
@@ -71,6 +85,12 @@ class OverviewView(APIView):
                     "boxes": Box.objects.filter(owner=user).count(),
                     "notes": Note.objects.filter(owner=user).count(),
                     "pages": Page.objects.filter(owner=user).count(),
+                    "projects": projects.count(),
+                    "tasks": task_total,
+                    "tasks_done": task_done,
+                    "tasks_in_progress": task_in_progress,
+                    "tasks_overdue": task_overdue,
+                    "task_completion_percent": round((task_done / task_total) * 100) if task_total else 0,
                 },
                 "boxes": boxes,
                 "notes": format_items(notes),
