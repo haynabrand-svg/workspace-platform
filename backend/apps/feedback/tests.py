@@ -43,6 +43,10 @@ class FeedbackSubmissionEndpointTests(APITestCase):
         }, format="json")
         self.assertEqual(response.status_code, 400)
 
+    def test_malformed_feedback_payload_is_rejected(self):
+        response = self.client.post("/api/v1/feedback/", ["not", "an", "object"], format="json")
+        self.assertEqual(response.status_code, 400)
+
     def test_feedback_requires_authentication(self):
         response = APIClient().get("/api/v1/feedback/")
         self.assertEqual(response.status_code, 401)
