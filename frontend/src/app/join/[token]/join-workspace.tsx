@@ -24,9 +24,9 @@ export default function JoinWorkspace({ token }: { token: string }) {
 
   return <main className="auth-page"><section className="auth-card">
     <Link className="brand" href="/">workspace<span>.</span></Link>
-    <p className="eyebrow">YOU'VE BEEN INVITED</p>
+    <p className="eyebrow">YOU&apos;VE BEEN INVITED</p>
     {joined ? <>
-      <h1>You're in.</h1>
+      <h1>You&apos;re in.</h1>
       <p className="auth-intro">You joined <strong>{joined.workspace_name}</strong> as a {joined.role}.</p>
       <Link className="note-save-button" href="/workspaces">Open shared Workspaces →</Link>
     </> : <>
