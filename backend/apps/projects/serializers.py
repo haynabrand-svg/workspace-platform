@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import serializers
 
 from apps.boxes.models import Box
@@ -18,7 +19,7 @@ class TaskSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if request and request.user.is_authenticated:
             fields["project"].queryset = Project.objects.filter(
-                serializers.models.Q(owner=request.user) | serializers.models.Q(workspace__memberships__user=request.user)
+                Q(owner=request.user) | Q(workspace__memberships__user=request.user)
             ).distinct()
         return fields
 
