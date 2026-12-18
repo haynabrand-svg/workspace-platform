@@ -283,10 +283,11 @@ Do not add a feature merely because it is technically interesting.
 - [x] Initial visual canvas with sticky notes, text blocks, rectangles, circles and connectors.
 - [x] Explicit save, board listing and owner-controlled deletion.
 - [x] API validation for supported object types, text length, coordinates and board size.
-- [ ] Live multi-user presence and conflict-safe simultaneous editing.
+- [x] Shared-board refresh polling (5-second interval) and revision checks to prevent stale saves overwriting a teammate's work.
+- [ ] Live multi-user presence, cursors and conflict-safe simultaneous object editing.
 - [ ] Rich diagram connectors, grouping, resize handles and undo/redo.
 - [ ] Presentation editor with multiple slides, layouts and speaker notes.
 - [ ] Export to PDF and evaluate PPTX export.
 - [ ] Charts backed by editable data.
 
-The current canvas is an early single-board editor. Shared boards are accessible to Workspace members, but changes are not live-synchronized; members should coordinate saves until collaborative editing is implemented.
+The current canvas is an early single-board editor. Shared boards refresh after a member saves (within the polling interval), and revision checks reject stale writes. This is not live simultaneous editing: members should coordinate while editing the same objects until presence, cursors and conflict-aware merging are implemented.
