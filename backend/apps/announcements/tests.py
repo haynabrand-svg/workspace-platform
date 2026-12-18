@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core import mail
 from django.test import override_settings
 from django.utils import timezone
@@ -12,6 +13,7 @@ User = get_user_model()
 
 class AnnouncementAdminApiTests(APITestCase):
     def setUp(self):
+        cache.clear()
         self.admin = User.objects.create_superuser(
             username="admin", email="admin@example.com", password="A-strong-password-2026!"
         )
