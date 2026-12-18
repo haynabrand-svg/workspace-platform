@@ -1,4 +1,7 @@
+from django.db.models import Q
 from django.http import FileResponse
+from rest_framework.exceptions import PermissionDenied
+from apps.workspaces.models import WorkspaceMembership
 import mimetypes
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -14,6 +17,26 @@ class FileFolderViewSet(ModelViewSet):
     def get_queryset(self):
         return FileFolder.objects.filter(owner=self.request.user).select_related("parent")
 
+    def _ensure_can_manage(self, asset):
+        if asset.owner_id == self.request.user.id:
+            return
+        workspace_id = asset.box.workspace_id if asset.box_id and asset.box.workspace_id else (
+            asset.project.workspace_id if asset.project_id else None
+        )
+        role = WorkspaceMembership.objects.filter(
+            workspace_id=workspace_id, user=self.request.user
+        ).values_list("role", flat=True).first() if workspace_id else None
+        if role not in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
+            raise PermissionDenied("Only the file owner or a workspace owner/admin can change or delete this file.")
+
+    def perform_update(self, serializer):
+        self._ensure_can_manage(self.get_object())
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._ensure_can_manage(instance)
+        instance.delete()
+
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
@@ -26,9 +49,11 @@ class FileAssetViewSet(ModelViewSet):
     def get_queryset(self):
         # File bytes live in PostgreSQL. Exclude this large column from library
         # listings and fetch it lazily only when previewing or downloading.
-        queryset = FileAsset.objects.filter(owner=self.request.user).select_related(
-            "folder", "box", "project"
-        ).defer("data")
+        queryset = FileAsset.objects.filter(
+            Q(owner=self.request.user)
+            | Q(box__workspace__memberships__user=self.request.user)
+            | Q(project__workspace__memberships__user=self.request.user)
+        ).select_related("folder", "box", "project").defer("data").distinct()
         folder_id = self.request.query_params.get("folder")
         project_id = self.request.query_params.get("project")
         box_id = self.request.query_params.get("box")
