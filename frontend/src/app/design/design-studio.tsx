@@ -50,7 +50,6 @@ export default function DesignStudio() {
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
   const page = pages[pageIndex];
-  const currentFormat = active ? formats.find(f => f.id === active.format) || formats[0] : formats[0];
   const selectedElement = useMemo(() => page?.elements.find(item => item.id === selected) || null, [page, selected]);
 
   async function load() {
@@ -105,7 +104,7 @@ export default function DesignStudio() {
     const item: ElementItem = { id: crypto.randomUUID(), type, x: 100 + page.elements.length * 14, y: 100 + page.elements.length * 14, width: type === "text" ? 340 : type === "line" ? 260 : 220, height: type === "text" ? 90 : type === "line" ? 8 : 180, text: type === "text" ? "Your text here" : "", color: "#20251f", background: type === "text" || type === "line" ? "transparent" : "#dce8e5", fontSize: 44 };
     markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: [...p.elements, item] } : p)); setSelected(item.id);
   }
-  function onStagePointerDown(event: React.PointerEvent<HTMLDivElement>, item: ElementItem, mode: "move" | "resize" = "move") {
+  function onStagePointerDown(event: React.PointerEvent<HTMLElement>, item: ElementItem, mode: "move" | "resize" = "move") {
     event.stopPropagation(); const rect = stageRef.current?.getBoundingClientRect(); if (!rect || !active) return;
     const scaleX = active.width / rect.width, scaleY = active.height / rect.height;
     dragRef.current = { id: item.id, mode, startX: event.clientX, startY: event.clientY, x: item.x, y: item.y, width: item.width, height: item.height };
@@ -114,7 +113,7 @@ export default function DesignStudio() {
   }
   function moveStagePointer(event: React.PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current; if (!drag || !active || !stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect(); const [sx, sy] = (stageRef.current.dataset.scale || "1,1").split(",").map(Number);
+    const [sx, sy] = (stageRef.current.dataset.scale || "1,1").split(",").map(Number);
     const dx = (event.clientX - drag.startX) * sx, dy = (event.clientY - drag.startY) * sy;
     if (drag.mode === "move") updateElement(drag.id, { x: Math.max(0, Math.min(active.width - 20, drag.x + dx)), y: Math.max(0, Math.min(active.height - 20, drag.y + dy)) });
     else updateElement(drag.id, { width: Math.max(30, Math.min(active.width - drag.x, drag.width + dx)), height: Math.max(30, Math.min(active.height - drag.y, drag.height + dy)) });
