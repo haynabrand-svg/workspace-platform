@@ -1,7 +1,9 @@
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from rest_framework import serializers
+
 from apps.boxes.models import Box
 from apps.projects.models import Project
+from apps.workspaces.models import WorkspaceMembership
 from .models import FileAsset, FileFolder
 
 
@@ -32,6 +34,12 @@ class FileAssetSerializer(serializers.ModelSerializer):
         path = f"/api/files/{obj.id}/download"
         return request.build_absolute_uri(path) if request else path
 
+    def _can_access_resource(self, obj, user):
+        workspace_id = getattr(obj, "workspace_id", None)
+        if workspace_id:
+            return WorkspaceMembership.objects.filter(workspace_id=workspace_id, user=user).exists()
+        return obj.owner_id == user.id
+
     def validate(self, attrs):
         request = self.context.get("request")
         upload = attrs.get("upload")
@@ -43,10 +51,19 @@ class FileAssetSerializer(serializers.ModelSerializer):
             used = FileAsset.objects.filter(owner=request.user).aggregate(total=Sum("size"))["total"] or 0
             if used + upload.size > FileAsset.OWNER_QUOTA:
                 raise serializers.ValidationError({"upload": "Your Files storage limit is 25 MB per account."})
-        for field, label in [("folder", "folder"), ("box", "Box"), ("project", "Project")]:
-            obj = attrs.get(field)
-            if obj and obj.owner_id != request.user.id:
-                raise serializers.ValidationError({field: f"You do not have access to this {label}."})
+
+        folder = attrs.get("folder")
+        if folder and folder.owner_id != request.user.id:
+            raise serializers.ValidationError({"folder": "You do not have access to this folder."})
+
+        box = attrs.get("box", self.instance.box if self.instance else None)
+        project = attrs.get("project", self.instance.project if self.instance else None)
+        if box and not self._can_access_resource(box, request.user):
+            raise serializers.ValidationError({"box": "You do not have access to this Box."})
+        if project and not self._can_access_resource(project, request.user):
+            raise serializers.ValidationError({"project": "You do not have access to this Project."})
+        if box and project and box.workspace_id != project.workspace_id:
+            raise serializers.ValidationError({"project": "The Box and Project must belong to the same Workspace."})
         return attrs
 
     def create(self, validated_data):
