@@ -56,6 +56,7 @@ class StudioBoard(models.Model):
     workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, null=True, blank=True, related_name="studio_boards")
     title = models.CharField(max_length=140, default="Untitled board")
     content = models.JSONField(default=dict, blank=True)
+    version = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
