@@ -17,7 +17,7 @@ Protect account access, personal information, shared resources and connected-pro
 
 ## 3. Authentication and sessions
 
-Prototype implementation (in progress): Django accounts with password hashing and short-lived JWT access tokens are being introduced. The frontend is intended to hold tokens only in HttpOnly cookies. These controls must be verified end-to-end before any public use; email verification, password recovery, rate limiting and MFA are not yet implemented.
+Prototype implementation: Django accounts use password hashing, 15-minute access tokens, 7-day rotating refresh tokens and HttpOnly frontend cookies. Registration and login endpoints have scoped throttles (5/hour and 10/minute). Email verification, password recovery and MFA are not yet implemented. The default DEBUG setting is now false when unset; production security headers include HSTS, frame denial, content-type protection and a same-origin referrer policy. The throttle cache and proxy-aware client IP behavior still require a multi-instance production review.
 
 The implementation should support secure password handling and may add supported identity providers later.
 
