@@ -17,6 +17,11 @@ class IdeaSerializer(serializers.ModelSerializer):
     comments = IdeaCommentSerializer(many=True, read_only=True)
     comment_count = serializers.SerializerMethodField()
 
+    def get_comment_count(self, obj):
+        if hasattr(obj, "comment_count"):
+            return obj.comment_count
+        return obj.comments.count()
+
     class Meta:
         model = Idea
         fields = [
