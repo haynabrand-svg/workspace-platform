@@ -57,6 +57,7 @@ class StudioBoard(models.Model):
     title = models.CharField(max_length=140, default="Untitled board")
     content = models.JSONField(default=dict, blank=True)
     version = models.PositiveIntegerField(default=1)
+    slides = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
