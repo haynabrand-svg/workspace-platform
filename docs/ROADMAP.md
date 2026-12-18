@@ -126,6 +126,41 @@ This is the working sequence for improving the existing prototype. It complement
 - More advanced Workspace and Organization administration.
 
 
+## Newly requested user-facing features
+
+These requests are now part of the product backlog. They are not considered shipped until the API, interface, privacy controls and automated tests are implemented and verified.
+
+### Voice Notes and transcription
+- [ ] Add a Voice Note capture flow inside Notes and Quick Capture: record, pause/resume, stop, replay and discard before saving.
+- [ ] Save the original audio as a private, owner-scoped file and link it to the resulting Note.
+- [ ] Offer speech-to-text transcription with editable text, timestamps where supported, and a clear indication when transcription is unavailable or incomplete.
+- [ ] Keep audio recording and transcription optional; request microphone permission only after an explicit user action.
+- [ ] Evaluate browser-native speech recognition as a no-additional-cost first option, with clear browser/language limitations. Do not upload audio to a third-party transcription provider or add paid API usage without explicit approval.
+- [ ] Add retention and deletion controls for the original recording; deleting a voice note must not leave an orphaned private recording.
+
+### Product announcements by email
+- [ ] Create an administrator-only release announcement workflow with subject, message, release date and preview.
+- [ ] Send announcements to verified, opted-in user email addresses; provide notification preferences and unsubscribe controls for non-essential product announcements.
+- [ ] Use queued, rate-limited delivery with retry handling, delivery status and audit records. Never expose recipient lists to other users.
+- [ ] Configure a verified sender and email transport before enabling live sending. Do not claim emails are sent until a provider is configured and delivery is tested. Avoid introducing a paid dependency without approval.
+
+### Suggestions and complaints
+- [ ] Add a clearly accessible Suggestions & Feedback area where signed-in users can submit an idea, complaint or report of a problem.
+- [ ] Allow a category, short title, description and optional contact/follow-up preference; validate and limit input size.
+- [ ] Keep submissions private to the author and authorized administrators. Users must not be able to browse other users' submissions.
+- [ ] Add status tracking for administrators (new, reviewing, planned, resolved, declined) and a safe response workflow.
+- [ ] Add abuse protection, throttling, spam controls and audit history. Do not allow arbitrary file uploads in the first version.
+
+### Security and user protection — strengthened priority
+- [ ] Audit every API endpoint for authenticated access, owner-scoped querysets and cross-account object access; add negative tests for every resource type.
+- [ ] Review production settings, trusted proxy/IP handling, HTTPS, secure cookies, allowed hosts, CORS/CSRF boundaries, security headers and secret management.
+- [ ] Move authentication throttling to a shared cache before scaling to multiple backend replicas; verify IP identification behind the Railway proxy.
+- [ ] Add verified-email flow, secure password recovery, session/device management and optional MFA with recovery codes.
+- [ ] Add security event logging for authentication failures, password changes, session revocation and administrative actions without logging passwords, tokens or sensitive content.
+- [ ] Apply least-privilege administrator permissions, protect administrative actions, and keep user feedback and announcement data private.
+- [ ] Add file upload validation, size/type limits, private access checks and tests against cross-user file retrieval.
+- [ ] Do not weaken account security for convenience; security-sensitive actions should require recent authentication or explicit confirmation.
+
 ## No-cost AI connector exploration (deferred)
 
 - [ ] Keep the platform architecture provider-neutral so a future connector can support MCP (Model Context Protocol) without coupling core workspace features to one AI provider.
