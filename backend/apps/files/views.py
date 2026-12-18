@@ -50,7 +50,7 @@ class FileAssetViewSet(ModelViewSet):
         # File bytes live in PostgreSQL. Exclude this large column from library
         # listings and fetch it lazily only when previewing or downloading.
         queryset = FileAsset.objects.filter(
-            Q(owner=self.request.user)
+            (Q(owner=self.request.user) & (Q(box__isnull=True) | Q(box__workspace__isnull=True)) & (Q(project__isnull=True) | Q(project__workspace__isnull=True)))
             | Q(box__workspace__memberships__user=self.request.user)
             | Q(project__workspace__memberships__user=self.request.user)
         ).select_related("folder", "box", "project").defer("data").distinct()
