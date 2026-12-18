@@ -1318,3 +1318,8 @@ body {
 .feedback-item h3 { margin: 12px 0 6px; font-size: 1.05rem; }
 .feedback-item p { margin: 0 0 12px; white-space: pre-wrap; line-height: 1.6; }
 @media (max-width: 640px) { .feedback-form-footer { align-items: stretch; flex-direction: column; } .feedback-form-footer .note-save-button { width: 100%; } }
+
+.announcement-panel { display: grid; gap: 25px; padding: clamp(20px, 4vw, 38px); }
+.announcement-delivery-state { padding: 15px 17px; border: 1px solid var(--theme-border, #e1e5e0); border-radius: 12px; background: var(--theme-surface, #fff); }
+.announcement-delivery-state strong { font-size: .9rem; }
+.announcement-delivery-state p { margin: 7px 0 0; color: var(--theme-muted, #727b74); font-size: .82rem; line-height: 1.6; }
