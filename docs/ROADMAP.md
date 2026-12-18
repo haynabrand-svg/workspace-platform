@@ -4,6 +4,54 @@
 
 Deliver a small, coherent and reliable product before expanding its scope. Each phase must have working acceptance criteria. Future ideas are not commitments to implement immediately.
 
+## Student and community product strategy
+
+The first market focus is student groups, clubs, associations and youth/community project teams. Keep the underlying platform general, but prioritize workflows and examples for this audience. Do not expand the scope merely to imitate broad productivity suites.
+
+### The first complete user journey
+
+A group creates a shared Workspace → invites its members → creates a project or Box → captures shared ideas and notes → turns agreed work into tasks with owners and due dates → reviews activity and progress.
+
+A release is not successful merely because each module exists independently. The journey above must work end to end with correct permissions and understandable empty, loading and error states.
+
+### Prioritized capabilities
+
+**P0 — required for a useful student/community MVP**
+- [ ] Personal Space and shared Workspace are distinct; private content is never exposed by membership alone.
+- [ ] Create a shared Workspace and invite members; support clear owner/admin/member roles and invitation expiry/revocation.
+- [ ] Create shared Boxes and Projects with server-enforced membership and resource permissions.
+- [ ] Create, assign, update and complete tasks with status, priority and due date.
+- [ ] Link notes and files to the relevant Box or Project so context is not lost.
+- [ ] Show useful activity history and in-app notifications for invitations and task-relevant changes.
+- [ ] Verify the main journey with at least two separate accounts and devices, including negative tests for cross-account access.
+
+**P1 — differentiators after the core journey works**
+- [ ] A lightweight Ideas & Decisions board for a shared Workspace: submit an idea, discuss it in context, and track statuses such as new, discussing, accepted, declined or converted to a task.
+- [ ] Starter templates: Study Group, Student Club and Community Project. Templates preconfigure Boxes, suggested pages and task views; users can edit or start blank.
+- [ ] Member-friendly onboarding that explains where to put information and what is shared before the first contribution.
+- [ ] Basic calendar/reminders for project and study deadlines.
+- [ ] Accessible mobile layouts and efficient low-bandwidth interactions.
+
+**P2 — only after user evidence**
+- [ ] More advanced collaborative editing, group chat/channels and meeting follow-through.
+- [ ] External drive integrations, advanced automation and optional AI features.
+- [ ] Organization-level administration, advanced analytics and billing.
+
+### What not to prioritize now
+
+Do not build a full messenger, complex enterprise administration, AI assistant, custom block builder or deep third-party integrations before the first shared project workflow is reliable. Avoid creating separate products or data models for each template.
+
+### Early validation metrics
+
+Track behavioral measures rather than vanity sign-up counts:
+- Activation: percentage of new groups that create a Workspace and invite at least one other member.
+- Time to first collaboration: time from Workspace creation to the first shared note or assigned task.
+- Core-loop completion: percentage of new groups that create a project, assign a task and update its status.
+- Retained collaboration: groups with at least two contributing members in a later week.
+- Trust and usability: invitation success, permission-related errors and user-reported friction.
+
+Set numeric targets only after observing a first cohort; do not invent baseline conversion rates.
+
 ## Current product experience backlog
 
 This is the working sequence for improving the existing prototype. It complements the broader release phases below; it does not replace their security and MVP requirements.
