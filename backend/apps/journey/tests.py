@@ -153,3 +153,73 @@ class JourneyApiTests(APITestCase):
         result=match_opportunity(profile,self.op)
         self.assertIn("not an admission",result["disclaimer"].lower())
         self.assertIn("not an admission",result["score_meaning"].lower())
+
+
+    def test_matches_creates_a_profile_and_returns_catalogue_without_a_saved_profile(self):
+        response = self.client.get("/api/v1/journey/opportunities/matches/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(StudentProfile.objects.filter(owner=self.user).exists())
+        self.assertTrue(any(item["opportunity"]["id"] == self.op.id for item in response.data["matches"]))
+
+    def test_search_by_university_name_returns_directory_entry(self):
+        university = Opportunity.objects.create(
+            category="university",
+            title="International undergraduate admissions — Example University",
+            organization="Example University",
+            country="France",
+            city="Paris",
+            summary="International undergraduate admissions information.",
+            official_url="https://example.edu/admissions",
+            status="published",
+            verification_status="public_source",
+            verified_at=timezone.now(),
+        )
+        response = self.client.get("/api/v1/journey/opportunities/matches/?q=Example%20University")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["opportunity"]["id"] for item in response.data["matches"]], [university.id])
+
+    def test_city_suggestions_are_grouped_by_country(self):
+        Opportunity.objects.create(
+            category="university",
+            title="Berlin University",
+            organization="Berlin University",
+            country="Germany",
+            city="Berlin",
+            summary="International admissions.",
+            official_url="https://example.edu",
+            status="published",
+        )
+        response = self.client.get("/api/v1/journey/opportunities/locations/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Berlin", response.data["cities_by_country"]["Germany"])
+
+    def test_document_export_accepts_frontend_format_parameter(self):
+        document = StudentDocument.objects.create(user=self.user, kind="cv", title="Export test", content="## CONTACT DETAILS\\nEmail: student@example.org")
+        response = self.client.get(f"/api/v1/journey/documents/{document.id}/export/?format=pdf")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertTrue(response.content.startswith(b"%PDF"))
+
+    def test_structured_document_templates_include_separate_sections(self):
+        StudentProfile.objects.create(owner=self.user, display_name="A Student", contact_email="student@example.org")
+        cv = self.client.post("/api/v1/journey/documents/generate_template/", {"kind": "cv"}, format="json")
+        self.assertEqual(cv.status_code, 201)
+        self.assertIn("## PERSONAL INFORMATION", cv.data["content"])
+        self.assertIn("## CONTACT DETAILS", cv.data["content"])
+        self.assertIn("## EDUCATION", cv.data["content"])
+        statement = self.client.post("/api/v1/journey/documents/generate_template/", {"kind": "personal_statement"}, format="json")
+        self.assertEqual(statement.status_code, 201)
+        self.assertIn("## 1. YOUR ACADEMIC GOAL", statement.data["content"])
+        self.assertIn("## 6. FUTURE PLANS", statement.data["content"])
+
+    def test_student_can_update_own_document_draft(self):
+        document = StudentDocument.objects.create(user=self.user, kind="cv", title="Old title", content="Old content")
+        response = self.client.patch(
+            f"/api/v1/journey/documents/{document.id}/",
+            {"title": "Updated CV", "content": "## CONTACT DETAILS\\nEmail: updated@example.org"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        document.refresh_from_db()
+        self.assertEqual(document.title, "Updated CV")
+        self.assertIn("updated@example.org", document.content)
