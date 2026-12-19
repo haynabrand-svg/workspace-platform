@@ -23,6 +23,12 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(response.status_code,200)
         self.assertEqual([item["opportunity"]["id"] for item in response.data["matches"]],[target.id])
 
+    def test_paid_internship_is_not_marked_unfunded_when_student_needs_funding(self):
+        profile=StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="undergraduate",age=20,funding_needed=True)
+        paid=Opportunity.objects.create(category="internship",title="Paid research role",organization="Institute",country="Germany",summary="Paid role",official_url="https://example.org",eligible_countries=["worldwide"],education_levels=["undergraduate"],funding="none",compensation_type="paid",status="published")
+        result=match_opportunity(profile,paid)
+        self.assertNotIn("Your profile requests funding, but this opportunity is listed as unfunded.",result["blockers"])
+
     def test_matching_explains_why(self):
         self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18,"fields_of_interest":["business"],"languages":["English"],"funding_needed":True},format="json")
         r=self.client.get("/api/v1/journey/opportunities/matches/")
