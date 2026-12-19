@@ -23,6 +23,19 @@ class DesignDocumentApiTests(APITestCase):
         self.assertEqual(len(response.data["pages"]), 1)
         self.assertTrue(DesignDocument.objects.filter(owner=self.owner, title="Club flyer").exists())
 
+    def test_create_design_with_template_pages_in_one_request(self):
+        page = {"id": "starter", "background": "#f3e6c8", "elements": [{"id": "headline", "type": "text", "x": 30, "y": 40, "width": 500, "height": 120, "text": "EVENT FLYER"}]}
+        response = self.create_design(title="Event flyer", format="square", pages=[page])
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["pages"], [page])
+
+    def test_change_saved_design_format_and_dimensions(self):
+        created = self.create_design(title="Resize me", format="a4-portrait")
+        changed = self.client.patch(f"/api/v1/designs/{created.data['id']}/", {"format": "presentation", "expected_version": 1}, format="json")
+        self.assertEqual(changed.status_code, 200)
+        self.assertEqual(changed.data["format"], "presentation")
+        self.assertEqual((changed.data["width"], changed.data["height"]), (1280, 720))
+
     def test_member_can_edit_workspace_design_with_revision_check(self):
         created = self.create_design(title="Shared poster", workspace=self.workspace.id)
         self.assertEqual(created.status_code, 201)
