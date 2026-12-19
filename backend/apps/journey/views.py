@@ -213,16 +213,16 @@ class StudentDocumentViewSet(ModelViewSet):
             if suffix=="docx":
                 from docx import Document
                 source=Document(BytesIO(raw))
-                extracted="\\n".join(paragraph.text for paragraph in source.paragraphs if paragraph.text.strip())
+                extracted="\n".join(paragraph.text for paragraph in source.paragraphs if paragraph.text.strip())
                 for table in source.tables:
                     for row in table.rows:
                         values=[cell.text.strip() for cell in row.cells if cell.text.strip()]
                         if values:
-                            extracted+="\\n"+" | ".join(values)
+                            extracted+="\n"+" | ".join(values)
             elif suffix=="pdf":
                 from pypdf import PdfReader
                 reader=PdfReader(BytesIO(raw))
-                extracted="\\n".join(page.extract_text() or "" for page in reader.pages).strip()
+                extracted="\n".join(page.extract_text() or "" for page in reader.pages).strip()
             elif suffix=="txt":
                 extracted=raw.decode("utf-8-sig")
             else:
@@ -239,12 +239,12 @@ class StudentDocumentViewSet(ModelViewSet):
             data=raw,
         )
         profile=StudentProfile.objects.filter(owner=request.user).first()
-        content="\\n\\n".join([
-            "## PERSONAL INFORMATION\\nFull name: "+(profile.display_name if profile else "")+"\\nFirst name: \\nLast name: \\nNationality: "+(profile.nationality if profile else "")+"\\nLocation: "+(profile.country_of_residence if profile else ""),
-            "## CONTACT DETAILS\\nEmail: "+(profile.contact_email if profile else "")+"\\nPhone: "+(profile.phone if profile else "")+"\\nPortfolio: "+(profile.portfolio_url if profile else ""),
-            "## EDUCATION\\nSchool / institution: "+(profile.school_name if profile else "")+"\\nQualification: "+(profile.qualification_name if profile else "")+"\\nGraduation year: "+(str(profile.graduation_year or "") if profile else ""),
-            "## IMPORTED CV CONTENT — REVIEW AND ORGANISE\\n"+extracted.strip(),
-            "## ATTACHED SOURCE FILE\\nFilename: "+filename+"\\nFiles library: /files?file="+str(asset.id),
+        content="\n\n".join([
+            "## PERSONAL INFORMATION\nFull name: "+(profile.display_name if profile else "")+"\nFirst name: \nLast name: \nNationality: "+(profile.nationality if profile else "")+"\nLocation: "+(profile.country_of_residence if profile else ""),
+            "## CONTACT DETAILS\nEmail: "+(profile.contact_email if profile else "")+"\nPhone: "+(profile.phone if profile else "")+"\nPortfolio: "+(profile.portfolio_url if profile else ""),
+            "## EDUCATION\nSchool / institution: "+(profile.school_name if profile else "")+"\nQualification: "+(profile.qualification_name if profile else "")+"\nGraduation year: "+(str(profile.graduation_year or "") if profile else ""),
+            "## IMPORTED CV CONTENT — REVIEW AND ORGANISE\n"+extracted.strip(),
+            "## ATTACHED SOURCE FILE\nFilename: "+filename+"\nFiles library: /files?file="+str(asset.id),
         ])
         document=StudentDocument.objects.create(user=request.user,kind="cv",title="Imported CV draft",content=content)
         return Response(StudentDocumentSerializer(document).data,status=status.HTTP_201_CREATED)
