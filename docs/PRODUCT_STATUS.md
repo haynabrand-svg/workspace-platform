@@ -4,12 +4,12 @@ Last updated: 19 December 2026
 
 ## Available in the prototype
 
-- **School Life:** course manager, academic planner, assignments, exams, reading and study sessions with due dates, priorities, status tracking and a seven-day summary.
+- **School Life:** course manager, academic planner, assignments, exams, reading and study sessions with due dates, priorities, status tracking, a seven-day summary and a monthly calendar view.
 
 - **Student Journey:** private student profiles, opportunity search, explainable profile matching, saved opportunities, application tracking, editable CV and statement drafts, and PDF/DOCX exports.
 - **Opportunity detail pages:** each listing opens a page with eligibility, location, dates, duration, funding/pay details, official links and a verification label.
 - **Opportunity discovery filters:** category, keyword, country, city, subject, programme year, duration, funding, scholarship basis, delivery format and compensation/expense arrangement. Country and city fields accept free text and suggest locations already present in the catalogue.
-- **Curated catalogue:** 34 records across university programmes, scholarships, internships, summer programmes, competitions and volunteering. Records are based on official public sources. The catalogue is growing, not exhaustive, and is not automatically crawled from every country or institution.
+- **Curated catalogue:** 38 records across university programmes, scholarships, internships, summer programmes, competitions and volunteering. Records are based on official public sources. The catalogue is growing, not exhaustive, and is not automatically crawled from every country or institution.
 - **Staff curation:** staff-only create/edit/archive controls. Published records need an official source and verification. Material edits automatically unpublish a record until staff explicitly re-check the source.
 - **Team projects:** shared projects, access roles, task owners, status/progress, due dates, and dashboard reminders for overdue or next-seven-day deadlines. Reminders are in-app; there is no email/push reminder service yet.
 - **Design Studio:** selectable templates and formats with a live preview, editable designs, direct image upload and images from Files.
