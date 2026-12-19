@@ -1772,3 +1772,4 @@ body {
 .design-mini-cover { background:#20251f; color:#fff; }
 .design-selection-preview>p { grid-column:1/-1; margin:0; }
 @media(max-width:560px){.design-selection-preview{grid-template-columns:1fr 110px;}}
+.project-task-deadline-urgent { color:#a04b32 !important; font-weight:750; }
