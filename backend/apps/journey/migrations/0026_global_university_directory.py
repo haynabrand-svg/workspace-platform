@@ -31,6 +31,10 @@ def seed_global_university_directory(apps, schema_editor):
         ("Arizona State University", "United States", "Tempe", "https://admission.asu.edu/apply/international/first-year", ["business", "engineering", "sustainability", "science", "technology", "design", "innovation"], "ASU provides first-year admission information for international applicants, including secondary-school, competency and English-language requirements. Some programmes have higher requirements; deadlines depend on the intake."),
         ("The University of Arizona", "United States", "Tucson", "https://www.arizona.edu/admissions/undergraduate/international", ["business", "economics", "engineering", "science", "environment", "agriculture", "public policy"], "The University of Arizona provides an international undergraduate application route for first-time and transfer applicants. Entry requirements and application steps depend on academic background and programme."),
         ("Washington State University", "United States", "Pullman", "https://ip.wsu.edu/future-students/how-to-apply-undergraduate/", ["business", "engineering", "agriculture", "environment", "science", "communication", "economics"], "Washington State University explains international undergraduate application steps, required academic records and English-language evidence. Applications are accepted on a rolling basis with priority dates by intake."),
+        ("University of Cape Town", "South Africa", "Cape Town", "https://undergrad.uct.ac.za/students/applications-apply-undergraduate-qualifications/application-procedure", ["business", "economics", "engineering", "science", "humanities", "sustainability", "environment"], "UCT publishes undergraduate application procedures and qualification requirements. Its 2027 application deadline was 31 July 2026 and has passed; check the official site for the next intake's opening and closing dates."),
+        ("University of Ghana", "Ghana", "Accra", "https://admissions.ug.edu.gh/international/requirements", ["business", "economics", "computer science", "agriculture", "engineering", "humanities", "social sciences"], "The University of Ghana provides qualification-specific entry requirements for international undergraduate applicants, including international and non-Ghanaian qualifications. Programme prerequisites and application windows vary."),
+        ("University of Nairobi", "Kenya", "Nairobi", "https://www.uonbi.ac.ke/content/how-apply", ["business", "commerce", "science", "engineering", "agriculture", "environment", "public policy"], "The University of Nairobi explains its online self-sponsored application process, programme requirements and intake information. International applicants should check the current portal for course-specific dates and fees."),
+        ("University of Namibia", "Namibia", "Windhoek", "https://www.unam.edu.na/international-students/", ["business", "economics", "science", "engineering", "agriculture", "environment", "humanities"], "The University of Namibia welcomes international students for undergraduate and postgraduate degree programmes. Entry depends on minimum university and faculty requirements, recognised secondary qualifications and English proficiency.");
     ]
     aliases = {
         "National University of Singapore": "NUS",
@@ -54,6 +58,10 @@ def seed_global_university_directory(apps, schema_editor):
         "Arizona State University": "ASU",
         "The University of Arizona": "UArizona",
         "Washington State University": "WSU",
+        "University of Cape Town": "UCT",
+        "University of Ghana": "UG",
+        "University of Nairobi": "UoN",
+        "University of Namibia": "UNAM",
     }
     for name, country, city, url, fields, detail in rows:
         title = f"International undergraduate admissions — {name}"
