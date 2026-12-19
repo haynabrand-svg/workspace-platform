@@ -1,4 +1,9 @@
+from io import BytesIO
+import re
+import unicodedata
+
 from django.db.models import Q, CharField
+from django.http import HttpResponse
 from django.db.models.functions import Cast
 from django.utils import timezone
 from rest_framework import status
@@ -105,6 +110,60 @@ class StudentDocumentViewSet(ModelViewSet):
     http_method_names=["get","post","patch","delete","head","options"]
     def get_queryset(self): return StudentDocument.objects.filter(user=self.request.user)
     def perform_create(self,s): s.save(user=self.request.user)
+    @action(detail=True,methods=["get"])
+    def export(self,request,pk=None):
+        document=self.get_object()
+        export_format=request.query_params.get("format","docx").lower()
+        safe_title=re.sub(r"[^A-Za-z0-9._-]+","_",document.title).strip("_") or "student-document"
+        if export_format=="docx":
+            from docx import Document
+            output=BytesIO()
+            file=Document()
+            file.core_properties.title=document.title
+            file.add_heading(document.title,0)
+            for line in document.content.splitlines():
+                clean=line.strip()
+                if not clean:
+                    file.add_paragraph()
+                elif clean.isupper() and len(clean)<=72:
+                    file.add_heading(clean,level=1)
+                else:
+                    file.add_paragraph(line)
+            file.save(output)
+            response=HttpResponse(output.getvalue(),content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+            response["Content-Disposition"]=f'attachment; filename="{safe_title}.docx"'
+            return response
+        if export_format=="pdf":
+            from reportlab.lib import colors
+            from reportlab.lib.enums import TA_LEFT
+            from reportlab.lib.pagesizes import A4
+            from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+            from reportlab.lib.units import mm
+            from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+            from xml.sax.saxutils import escape
+            output=BytesIO()
+            pdf=SimpleDocTemplate(output,pagesize=A4,rightMargin=20*mm,leftMargin=20*mm,topMargin=18*mm,bottomMargin=18*mm,title=document.title,author="CampusFlow student workspace")
+            styles=getSampleStyleSheet()
+            body=ParagraphStyle("CampusBody",parent=styles["BodyText"],fontName="Helvetica",fontSize=9.5,leading=14,spaceAfter=5,textColor=colors.HexColor("#252a27"),alignment=TA_LEFT)
+            heading=ParagraphStyle("CampusHeading",parent=styles["Heading2"],fontName="Helvetica-Bold",fontSize=11,leading=15,spaceBefore=10,spaceAfter=5,textColor=colors.HexColor("#405b49"))
+            title_style=ParagraphStyle("CampusTitle",parent=styles["Title"],fontName="Helvetica-Bold",fontSize=20,leading=24,spaceAfter=14,textColor=colors.HexColor("#24382c"))
+            story=[Paragraph(escape(document.title),title_style)]
+            for line in document.content.splitlines():
+                clean=line.strip()
+                if not clean:
+                    story.append(Spacer(1,4))
+                    continue
+                clean=unicodedata.normalize("NFC",clean).replace("’","'").replace("‘","'").replace("“",'"').replace("”",'"').replace("–","-").replace("—","-").replace("•","-")
+                if clean.isupper() and len(clean)<=72:
+                    story.append(Paragraph(escape(clean),heading))
+                else:
+                    story.append(Paragraph(escape(clean),body))
+            pdf.build(story)
+            response=HttpResponse(output.getvalue(),content_type="application/pdf")
+            response["Content-Disposition"]=f'attachment; filename="{safe_title}.pdf"'
+            return response
+        return Response({"detail":"Choose pdf or docx export."},status=400)
+
     @action(detail=False,methods=["post"])
     def generate_template(self,request):
         kind=request.data.get("kind")
