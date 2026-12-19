@@ -57,7 +57,7 @@ const citiesByCountry: Record<string,string[]> = {
   "United States":["Austin","Boston","Chicago","Los Angeles","New York","San Diego","San Francisco","Seattle","Washington, D.C."]
 };
 
-Object.assign(citiesByCountry, {
+Object.assign(citiesByCountry, JSON.parse(String.raw`{
   "Algeria":["Algiers","Annaba","Constantine","Oran","Sétif"],
   "Argentina":["Buenos Aires","Córdoba","La Plata","Mendoza","Rosario"],
   "Austria":["Graz","Innsbruck","Linz","Salzburg","Vienna"],
@@ -151,7 +151,7 @@ Object.assign(citiesByCountry, {
   "Northern Mariana Islands":["Saipan"], "St. Martin":["Marigot"], "Montserrat":["Plymouth"], "Norfolk Island":["Kingston"],
   "St. Pierre & Miquelon":["Saint-Pierre"], "Pitcairn Islands":["Adamstown"], "U.S. Virgin Islands":["Charlotte Amalie"],
   "U.S. Outlying Islands":["Washington, DC"], "Falkland Islands (Islas Malvinas)":["Stanley"], "Svalbard & Jan Mayen":["Longyearbyen"], "Qatar":["Doha"], "Myanmar (Burma)":["Mandalay","Naypyidaw","Yangon"], "Sint Maarten":["Philipsburg"], "St. Barthélemy":["Gustavia"]
-});
+}`));
 
 function normalizePlaceName(value:string){return value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase();}
 const placeAliases:Record<string,string>={"antigua & barbuda":"antigua and barbuda","bosnia & herzegovina":"bosnia and herzegovina","cape verde":"cabo verde","congo - kinshasa":"democratic republic of the congo","congo - brazzaville":"republic of the congo","myanmar (burma)":"myanmar","trinidad & tobago":"trinidad and tobago","são tomé & príncipe":"são tomé and príncipe","st. kitts & nevis":"saint kitts and nevis","st. lucia":"saint lucia","st. vincent & grenadines":"saint vincent and the grenadines"};
