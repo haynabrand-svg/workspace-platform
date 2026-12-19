@@ -197,7 +197,7 @@ class JourneyApiTests(APITestCase):
 
     def test_document_export_accepts_frontend_format_parameter(self):
         document = StudentDocument.objects.create(user=self.user, kind="cv", title="Export test", content="## CONTACT DETAILS\nEmail: student@example.org")
-        response = self.client.get(f"/api/v1/journey/documents/{document.id}/export/?format=pdf")
+        response = self.client.get(f"/api/v1/journey/documents/{document.id}/export/?file_format=pdf")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/pdf")
         self.assertTrue(response.content.startswith(b"%PDF"))
