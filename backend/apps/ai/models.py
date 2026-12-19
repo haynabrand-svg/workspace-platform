@@ -28,3 +28,19 @@ class ProviderCredential(models.Model):
 
     def __str__(self):
         return f"{self.user_id}:{self.provider}"
+
+
+class AIUsageRecord(models.Model):
+    REQUEST_KINDS = [("verification", "Connection verification"), ("assistance", "AI assistance")]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ai_usage_records")
+    provider = models.CharField(max_length=32)
+    model = models.CharField(max_length=160)
+    request_kind = models.CharField(max_length=20, choices=REQUEST_KINDS)
+    input_chars = models.PositiveIntegerField(default=0)
+    output_chars = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "created_at"], name="ai_usage_user_created_idx")]
+
