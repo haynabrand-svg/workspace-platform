@@ -1903,3 +1903,22 @@ body {
 @media(max-width:760px){.school-life-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.school-life-grid{grid-template-columns:1fr;}.school-life-upcoming{grid-template-columns:1fr;}}
 @media(max-width:500px){.school-form{grid-template-columns:1fr;}.school-form-wide{grid-column:auto;}.school-item-card{align-items:flex-start;flex-direction:column;}.school-item-actions{width:100%;}.school-item-actions button{flex:1;}}
 .school-course-card .school-delete-button,.school-item-actions .school-delete-button { width:32px; min-height:32px; padding:5px; border:1px solid var(--line); border-radius:8px; background:#fff; color:#8b5148; font-size:14px; cursor:pointer; }
+
+.school-calendar-panel{margin-top:22px}
+.school-calendar-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.school-calendar-controls strong{min-width:132px;text-align:center;text-transform:capitalize}
+.school-calendar-controls button{min-height:34px;padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
+.school-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:18px}
+.school-calendar-weekday{padding:7px 5px;text-align:center;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.school-calendar-day{min-width:0;min-height:96px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.school-calendar-day.is-outside{background:var(--surface-soft);opacity:.58}
+.school-calendar-day.is-today{border:2px solid var(--accent);padding:7px;background:var(--accent-soft)}
+.school-calendar-date{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700}
+.school-calendar-day.is-today .school-calendar-date{background:var(--accent);color:#fff}
+.school-calendar-events{display:grid;gap:4px;margin-top:6px}
+.school-calendar-event{overflow:hidden;padding:4px 5px;border-radius:5px;background:#edf2f7;color:#34445a;font-size:10px;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+.school-calendar-event.priority-high{background:#fbe8e5;color:#8b3d32}
+.school-calendar-event.priority-low{background:#f0f2ed;color:#59634f}
+.school-calendar-events small{font-size:10px;color:var(--muted)}
+.school-calendar-note{margin:12px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:700px){.school-calendar-grid{gap:3px}.school-calendar-day{min-height:72px;padding:4px;border-radius:6px}.school-calendar-day.is-today{padding:3px}.school-calendar-weekday{font-size:9px;padding:4px 1px}.school-calendar-event{padding:3px;font-size:9px}.school-calendar-date{width:20px;height:20px;font-size:10px}.school-calendar-controls{gap:5px}.school-calendar-controls strong{min-width:100px;font-size:13px}}
