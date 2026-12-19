@@ -29,6 +29,25 @@ class OpportunitySerializer(serializers.ModelSerializer):
     def get_is_institution_confirmed(self,obj):
         return obj.verification_status in {"institution_confirmed", "partner_confirmed"}
 
+
+class OpportunityCurationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=Opportunity
+        fields="__all__"
+        read_only_fields=["id","created_by","created_at","updated_at","verified_at"]
+
+    def validate(self,attrs):
+        status=attrs.get("verification_status",getattr(self.instance,"verification_status","unverified"))
+        source_url=attrs.get("source_url",getattr(self.instance,"source_url",""))
+        source_name=attrs.get("source_name",getattr(self.instance,"source_name",""))
+        notes=attrs.get("verification_notes",getattr(self.instance,"verification_notes",""))
+        if status=="public_source" and (not source_url or not source_name):
+            raise serializers.ValidationError("Public-source verification requires a named source and source URL.")
+        if status in {"institution_confirmed","partner_confirmed"} and len(notes.strip())<20:
+            raise serializers.ValidationError("Institution or partnership confirmation requires internal notes describing who confirmed it, when, and the evidence.")
+        return attrs
+
+
 class SavedOpportunitySerializer(serializers.ModelSerializer):
     opportunity_detail=OpportunitySerializer(source="opportunity",read_only=True)
     opportunity=serializers.PrimaryKeyRelatedField(queryset=Opportunity.objects.filter(status="published"))
