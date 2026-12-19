@@ -16,6 +16,13 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(r.status_code,200)
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.get("/api/v1/journey/profile/").data["nationality"],"")
+    def test_opportunity_search_filters_by_destination_field_year_duration_and_format(self):
+        StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="undergraduate",age=20)
+        target=Opportunity.objects.create(category="internship",title="Summer Research Internship",organization="Research Institute",country="Singapore",city="Singapore",delivery_mode="in_person",duration_months=2,summary="Research placement in climate science",official_url="https://example.org/research",fields_of_study=["climate science"],funding="partial",start_date=date(2027,6,1),status="published")
+        response=self.client.get("/api/v1/journey/opportunities/matches/?country=Singapore&city=Singapore&field=climate&year=2027&duration_months=2&funding=partial&delivery=in_person")
+        self.assertEqual(response.status_code,200)
+        self.assertEqual([item["opportunity"]["id"] for item in response.data["matches"]],[target.id])
+
     def test_matching_explains_why(self):
         self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18,"fields_of_interest":["business"],"languages":["English"],"funding_needed":True},format="json")
         r=self.client.get("/api/v1/journey/opportunities/matches/")
