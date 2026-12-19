@@ -36,6 +36,9 @@ def seed_global_university_directory(apps, schema_editor):
         ("University of Ghana", "Ghana", "Accra", "https://admissions.ug.edu.gh/international/requirements", ["business", "economics", "computer science", "agriculture", "engineering", "humanities", "social sciences"], "The University of Ghana provides qualification-specific entry requirements for international undergraduate applicants, including international and non-Ghanaian qualifications. Programme prerequisites and application windows vary."),
         ("University of Nairobi", "Kenya", "Nairobi", "https://www.uonbi.ac.ke/content/how-apply", ["business", "commerce", "science", "engineering", "agriculture", "environment", "public policy"], "The University of Nairobi explains its online self-sponsored application process, programme requirements and intake information. International applicants should check the current portal for course-specific dates and fees."),
         ("University of Namibia", "Namibia", "Windhoek", "https://www.unam.edu.na/international-students/", ["business", "economics", "science", "engineering", "agriculture", "environment", "humanities"], "The University of Namibia welcomes international students for undergraduate and postgraduate degree programmes. Entry depends on minimum university and faculty requirements, recognised secondary qualifications and English proficiency."),
+        ("Technical University of Munich", "Germany", "Munich", "https://www.tum.de/en/studies/application/application-info-portal/application-international/", ["engineering", "computer science", "technology", "science", "business", "sustainability", "energy"], "TUM provides separate application guidance for international Bachelor's and Master's applicants. International applicants must check whether their secondary qualification grants direct university access or requires a preparatory route, and confirm the language and programme-specific requirements."),
+        ("LMU Munich", "Germany", "Munich", "https://www.lmu.de/en/study/degree-students/applications-for-admission/", ["business", "economics", "humanities", "science", "social sciences", "law", "medicine"], "LMU explains international degree applications, uni-assist preliminary documentation for many undergraduate programmes from the 2027 summer semester, and programme-specific procedures. Many undergraduate programmes require strong German proficiency; check the language of instruction and current deadlines."),
+        ("Heidelberg University", "Germany", "Heidelberg", "https://www.uni-heidelberg.de/en/study/application-enrolment/starting-the-first-academic-semester-of-your-degree-programme", ["science", "medicine", "humanities", "economics", "social sciences", "engineering", "sustainability"], "Heidelberg uses its heiCO portal for first-degree applications. The exact process depends on the subject and the applicant's university entrance qualification; some programmes require additional entrance examinations or central procedures. Language requirements vary by degree.");
     ]
     aliases = {
         "National University of Singapore": "NUS",
@@ -63,6 +66,9 @@ def seed_global_university_directory(apps, schema_editor):
         "University of Ghana": "UG",
         "University of Nairobi": "UoN",
         "University of Namibia": "UNAM",
+        "Technical University of Munich": "TUM",
+        "LMU Munich": "LMU",
+        "Heidelberg University": "Heidelberg",
     }
     for name, country, city, url, fields, detail in rows:
         title = f"International undergraduate admissions — {name}"
