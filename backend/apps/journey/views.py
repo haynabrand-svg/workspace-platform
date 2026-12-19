@@ -56,7 +56,7 @@ class OpportunityViewSet(ModelViewSet):
         compensation=self.request.query_params.get("compensation","").strip()
         if compensation in {"paid","stipend","expenses_covered","unpaid","unknown"}: qs=qs.filter(compensation_type=compensation)
         duration=self.request.query_params.get("duration_months","").strip()
-        if duration.isdigit() and 1 <= int(duration) <= 120: qs=qs.filter(duration_months=int(duration))
+        if duration.isdigit() and 1 <= int(duration) <= 120: qs=qs.filter(Q(duration_months=int(duration))|Q(duration_min_months__lte=int(duration),duration_max_months__gte=int(duration)))
         return qs
     def get_permissions(self): return [IsAdminUser()] if self.action in {"create","update","partial_update","destroy"} else [IsAuthenticated()]
     def perform_create(self,serializer): serializer.save(created_by=self.request.user)
@@ -86,7 +86,7 @@ class OpportunityCurationViewSet(ModelViewSet):
         serializer.save(created_by=self.request.user,verified_at=timezone.now() if verification!="unverified" else None)
 
     def perform_update(self,serializer):
-        sensitive={"title","organization","country","city","summary","description","official_url","application_url","source_name","source_url","eligible_countries","education_levels","fields_of_study","academic_requirements","minimum_grade","minimum_grade_scale","accepted_qualifications","languages","min_age","max_age","funding","award_basis","compensation_type","compensation_details","deadline","start_date","end_date"}
+        sensitive={"title","organization","country","city","summary","description","official_url","application_url","source_name","source_url","eligible_countries","education_levels","fields_of_study","academic_requirements","minimum_grade","minimum_grade_scale","accepted_qualifications","languages","min_age","max_age","funding","award_basis","compensation_type","compensation_details","deadline","start_date","end_date","duration_months","duration_min_months","duration_max_months"}
         instance=serializer.instance
         material_change=any(field in serializer.validated_data and serializer.validated_data[field] != getattr(instance,field) for field in sensitive)
         if material_change and not getattr(serializer,"verification_rechecked",False):
