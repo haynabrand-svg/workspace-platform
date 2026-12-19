@@ -130,18 +130,30 @@ class StudentDocumentViewSet(ModelViewSet):
         safe_title=re.sub(r"[^A-Za-z0-9._-]+","_",document.title).strip("_") or "student-document"
         if export_format=="docx":
             from docx import Document
+            from docx.oxml import OxmlElement
+            from docx.oxml.ns import qn
             output=BytesIO()
             file=Document()
             file.core_properties.title=document.title
             file.add_heading(document.title,0)
+            def add_section_heading(label):
+                paragraph=file.add_heading(label,level=1)
+                borders=OxmlElement("w:pBdr")
+                bottom=OxmlElement("w:bottom")
+                bottom.set(qn("w:val"),"single")
+                bottom.set(qn("w:sz"),"5")
+                bottom.set(qn("w:space"),"5")
+                bottom.set(qn("w:color"),"D8E0D8")
+                borders.append(bottom)
+                paragraph._p.get_or_add_pPr().append(borders)
             for line in document.content.splitlines():
                 clean=line.strip()
                 if not clean:
                     file.add_paragraph()
                 elif clean.startswith("## "):
-                    file.add_heading(clean[3:].strip(),level=1)
+                    add_section_heading(clean[3:].strip())
                 elif clean.isupper() and len(clean)<=72:
-                    file.add_heading(clean,level=1)
+                    add_section_heading(clean)
                 else:
                     file.add_paragraph(line)
             file.save(output)
@@ -154,7 +166,7 @@ class StudentDocumentViewSet(ModelViewSet):
             from reportlab.lib.pagesizes import A4
             from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
             from reportlab.lib.units import mm
-            from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+            from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer
             from xml.sax.saxutils import escape
             output=BytesIO()
             pdf=SimpleDocTemplate(output,pagesize=A4,rightMargin=20*mm,leftMargin=20*mm,topMargin=18*mm,bottomMargin=18*mm,title=document.title,author="CampusFlow student workspace")
@@ -171,8 +183,10 @@ class StudentDocumentViewSet(ModelViewSet):
                 clean=unicodedata.normalize("NFC",clean).replace("’","'").replace("‘","'").replace("“",'"').replace("”",'"').replace("–","-").replace("—","-").replace("•","-")
                 if clean.startswith("## "):
                     story.append(Paragraph(escape(clean[3:].strip()),heading))
+                    story.append(HRFlowable(width="100%",thickness=0.6,color=colors.HexColor("#d8e0d8"),spaceBefore=1,spaceAfter=7))
                 elif clean.isupper() and len(clean)<=72:
                     story.append(Paragraph(escape(clean),heading))
+                    story.append(HRFlowable(width="100%",thickness=0.6,color=colors.HexColor("#d8e0d8"),spaceBefore=1,spaceAfter=7))
                 else:
                     story.append(Paragraph(escape(clean),body))
             pdf.build(story)
