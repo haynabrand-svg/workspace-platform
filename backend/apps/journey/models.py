@@ -43,6 +43,8 @@ class Opportunity(models.Model):
     city = models.CharField(max_length=120,blank=True)
     delivery_mode = models.CharField(max_length=16,choices=[("in_person","In person"),("online","Online / remote"),("hybrid","Hybrid"),("unknown","Not specified")],default="unknown")
     duration_months = models.PositiveSmallIntegerField(null=True,blank=True)
+    duration_min_months = models.PositiveSmallIntegerField(null=True,blank=True)
+    duration_max_months = models.PositiveSmallIntegerField(null=True,blank=True)
     program_year = models.PositiveSmallIntegerField(null=True,blank=True)
     award_basis = models.CharField(max_length=20,choices=[("need_based","Need-based"),("merit_based","Merit-based"),("need_and_merit","Need and merit"),("automatic","Automatic consideration"),("other","Other"),("unknown","Not specified")],default="unknown")
     compensation_type = models.CharField(max_length=20,choices=[("paid","Paid role"),("stipend","Stipend"),("expenses_covered","Expenses covered / reimbursed"),("unpaid","Unpaid"),("unknown","Not specified")],default="unknown")
