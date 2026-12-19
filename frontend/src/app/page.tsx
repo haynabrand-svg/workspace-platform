@@ -37,7 +37,8 @@ export default async function HomePage() {
         <Link className="brand" href="/">CampusFlow<span>.</span></Link>
         <div className="sidebar-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Workspace navigation">
-          <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Overview</Link>
+          <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Dashboard</Link>
+          <Link className="nav-link" href="/map"><span className="nav-icon">▦</span>All modules</Link>
           <Link className="nav-link" href="/journey"><span className="nav-icon">✦</span>Student Journey</Link>
           <Link className="nav-link" href="/school-life"><span className="nav-icon">▤</span>School Life</Link>
           {data.is_staff ? <Link className="nav-link" href="/opportunity-admin"><span className="nav-icon">⚙</span>Opportunity curation</Link> : null}
@@ -65,7 +66,7 @@ export default async function HomePage() {
 
       <main className="main-content" id="overview">
         <header className="topbar">
-          <div><p className="topbar-kicker">PERSONAL SPACE</p><p className="topbar-title">Overview</p></div>
+          <div><p className="topbar-kicker">PERSONAL SPACE</p><p className="topbar-title">Dashboard</p></div>
           <div className="topbar-actions">
             <div className={data.connected ? "connection-pill connected" : "connection-pill"}><span className={data.connected ? "status-dot online" : "status-dot"} />{data.connected ? "Your workspace is up to date" : "Could not load workspace data"}</div>
             <LogoutButton />
@@ -75,11 +76,13 @@ export default async function HomePage() {
         <div className="dashboard-content">
           <OverviewCustomizer panels={[
             { id: "welcome", label: "Welcome", content: <section className="welcome-section">
-              <div><p className="eyebrow">YOUR WORKSPACE</p><h1>A little more room<br /><span>for what matters.</span></h1><p className="welcome-copy">A home for your ideas, resources and projects. Start with one space, then shape it around the way you work.</p></div>
+              <div><p className="eyebrow">YOUR WORKSPACE</p><h1>A little more room<br /><span>for what matters.</span></h1><p className="welcome-copy">A home for your ideas, resources and projects. Start with one space, then shape it around the way you work.</p><p><Link className="panel-link" href="/map">Explore all CampusFlow modules →</Link></p></div>
               <div className="welcome-aside"><span className="welcome-mark">c.</span><span className="welcome-aside-caption">YOUR CAMPUS<br />YOUR PACE</span></div>
             </section> },
             { id: "module-journey", label: "Student Journey module", content: <Link className="module-card module-card-featured" href="/journey"><div className="module-card-top"><span className="module-number">01</span><span className="module-status">STUDENT TOOLS</span></div><h3>Student Journey</h3><p className="module-description">Discover universities, scholarships, internships, summer programmes and volunteering opportunities matched to your goals.</p><p className="module-detail">Explore your next step →</p></Link> },
             { id: "module-school-life", label: "School Life module", content: <Link className="module-card" href="/school-life"><div className="module-card-top"><span className="module-number">02</span><span className="module-status">ACADEMIC PLANNER</span></div><h3>School Life</h3><p className="module-description">Organise courses, assignments, exams and study sessions, then keep track of what is due next.</p><p className="module-detail">Plan your week →</p></Link> },
+            { id: "module-map", label: "All CampusFlow modules", content: <Link className="module-card" href="/map"><div className="module-card-top"><span className="module-number">03</span><span className="module-status">WORKSPACE MAP</span></div><h3>All modules</h3><p className="module-description">See every CampusFlow area, understand what it does and open the right workspace.</p><p className="module-detail">View the workspace map →</p></Link> },
+            { id: "module-ai", label: "AI study assistant", content: <Link className="module-card" href="/ai"><div className="module-card-top"><span className="module-number">04</span><span className="module-status">STUDY SUPPORT</span></div><h3>AI Assistant</h3><p className="module-description">Open your connected AI provider to explain a lesson, plan revision, brainstorm a project or review text you choose to share.</p><p className="module-detail">Open AI assistant →</p></Link> },
             { id: "deadline-alerts", label: "Project deadline alerts", content: <section className="dashboard-panel deadline-alert-panel"><div className="panel-heading"><div><p className="eyebrow">TEAM REMINDERS</p><h2>Deadlines needing attention</h2></div><Link className="panel-link" href="/projects">View projects →</Link></div>{data.deadline_alerts.length ? <div className="deadline-alert-list">{data.deadline_alerts.map(item => <Link className={item.is_overdue ? "deadline-alert-item overdue" : "deadline-alert-item"} key={item.type+"-"+item.id} href={item.type==="academic"?"/school-life":"/projects/"+item.project_id}><span className="deadline-alert-icon">{item.is_overdue ? "!" : "◷"}</span><span className="deadline-alert-main"><strong>{item.title}</strong><small>{item.type === "task" ? item.project_name+" · "+item.assignee : item.type === "academic" ? item.project_name+" · School Life" : "Project deadline"}</small></span><span className="deadline-alert-date">{item.is_overdue ? "Overdue" : "Due"} · {item.due_date}</span></Link>)}</div> : <p className="studio-muted">No project or task deadlines are overdue or due within the next seven days.</p>}</section> },
             { id: "progress-overview", label: "Progress overview", content: <article className="dashboard-panel progress-overview">
               <div className="panel-heading"><div><p className="eyebrow">YOUR PROGRESS</p><h2>Work at a glance</h2></div><Link className="panel-link" href="/projects">Open projects →</Link></div>
