@@ -53,7 +53,7 @@ class StudySummaryView(APIView):
         week_end = today + timedelta(days=7)
         items = StudyItem.objects.filter(owner=request.user)
         upcoming = items.exclude(status="done").filter(Q(due_date__range=(today, week_end)) | Q(scheduled_at__date__range=(today, week_end))).select_related("course").order_by("due_date", "scheduled_at")[:10]
-        overdue = items.exclude(status="done").filter(due_date__lt=today).count()
+        overdue = items.exclude(status="done").filter(Q(due_date__lt=today) | Q(scheduled_at__date__lt=today)).count()
         return Response({
             "course_count": Course.objects.filter(owner=request.user).count(),
             "open_items": items.exclude(status="done").count(),
