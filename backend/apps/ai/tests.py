@@ -80,7 +80,7 @@ class ProviderCredentialTests(TestCase):
     @patch("apps.ai.views._provider_reply", return_value="Here is a useful explanation.")
     def test_ai_assist_requires_explicit_consent_and_sends_only_prompt(self, mocked_reply):
         with self.settings(AI_CREDENTIAL_ENCRYPTION_KEY=self.key):
-            self.client.post("/api/v1/ai/providers/", {"provider": "openai", "api_key": "sk-test"}, format="json")
+            self.client.post("/api/v1/ai/providers/", {"provider": "openai", "api_key": "sk-test", "default_model": "gpt-4o-mini"}, format="json")
             refused = self.client.post("/api/v1/ai/assist/", {"provider": "openai", "prompt": "Explain photosynthesis."}, format="json")
             self.assertEqual(refused.status_code, 400)
             response = self.client.post("/api/v1/ai/assist/", {"provider": "openai", "prompt": "Explain photosynthesis.", "consent": True}, format="json")
@@ -92,6 +92,24 @@ class ProviderCredentialTests(TestCase):
     def test_ai_assist_cannot_use_another_users_provider_credential(self):
         response = self.client.post("/api/v1/ai/assist/", {"provider": "openai", "prompt": "Hello", "consent": True}, format="json")
         self.assertEqual(response.status_code, 404)
+
+    @patch("apps.ai.views.socket.getaddrinfo", return_value=[(None, None, None, None, ("127.0.0.1", 443))])
+    def test_custom_endpoint_cannot_target_private_network(self, mocked_dns):
+        with self.settings(AI_CREDENTIAL_ENCRYPTION_KEY=self.key):
+            response = self.client.post(
+                "/api/v1/ai/providers/",
+                {"provider": "custom", "api_key": "secret", "base_url": "https://internal.example/v1"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(ProviderCredential.objects.filter(user=self.user, provider="custom").exists())
+
+    def test_assistance_requires_a_model_id(self):
+        with self.settings(AI_CREDENTIAL_ENCRYPTION_KEY=self.key):
+            self.client.post("/api/v1/ai/providers/", {"provider": "openai", "api_key": "sk-test"}, format="json")
+            response = self.client.post("/api/v1/ai/assist/", {"provider": "openai", "prompt": "Explain photosynthesis.", "consent": True}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("model ID", response.data["detail"])
 
     def test_invalid_provider_is_rejected(self):
         response = self.client.post("/api/v1/ai/providers/", {"provider": "unknown", "api_key": "secret"}, format="json")
