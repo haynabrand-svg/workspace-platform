@@ -52,3 +52,17 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(cv.status_code,201); self.assertIn("Sourcea project",cv.data["content"])
         ps=self.client.post("/api/v1/journey/documents/generate_template/",{"kind":"personal_statement"},format="json")
         self.assertEqual(ps.status_code,201); self.assertIn("Do not claim experiences",ps.data["content"])
+
+    def test_opportunity_exposes_verification_level_without_internal_notes(self):
+        response=self.client.get("/api/v1/journey/opportunities/")
+        self.assertEqual(response.status_code,200)
+        item=response.data[0] if isinstance(response.data,list) else response.data["results"][0]
+        self.assertIn("verification_status",item)
+        self.assertIn("verification_label",item)
+        self.assertNotIn("verification_notes",item)
+
+    def test_matching_score_is_explicitly_not_an_admission_probability(self):
+        profile=StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="high_school",age=18)
+        result=match_opportunity(profile,self.op)
+        self.assertIn("not an admission",result["disclaimer"].lower())
+        self.assertIn("not an admission",result["score_meaning"].lower())
