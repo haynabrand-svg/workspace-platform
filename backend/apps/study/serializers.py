@@ -20,7 +20,7 @@ class StudyItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StudyItem
-        fields = ["id", "course", "course_name", "title", "item_type", "description", "due_date", "scheduled_at", "estimated_minutes", "status", "priority", "created_at", "updated_at"]
+        fields = ["id", "course", "course_name", "title", "item_type", "description", "due_date", "scheduled_at", "estimated_minutes", "status", "priority", "recurrence", "repeat_until", "created_at", "updated_at"]
         read_only_fields = ["id", "course_name", "created_at", "updated_at"]
 
     def validate_course(self, value):
