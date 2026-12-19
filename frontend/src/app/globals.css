@@ -1649,6 +1649,20 @@ body {
 .journey-check{flex-direction:row!important;align-items:center}
 .journey-form-actions{grid-column:1/-1}
 .journey-opportunity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.journey-results-count{margin:4px 0 12px;color:var(--text-secondary,#68716a);font-size:12px}
+.journey-opportunity-card-compact{display:flex;flex-direction:column;gap:7px;padding:15px;min-width:0}
+.journey-opportunity-card-compact h3{margin:5px 0 0;font-size:16px;line-height:1.35}
+.journey-opportunity-card-compact .journey-org{margin:0}
+.journey-card-summary{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0;color:var(--text-secondary,#68716a);font-size:12px;line-height:1.55}
+.journey-card-meta{display:flex;gap:6px;flex-wrap:wrap}
+.journey-card-meta span{padding:4px 7px;border-radius:6px;background:rgba(120,130,120,.09);font-size:10px;color:var(--text-secondary,#68716a)}
+.journey-opportunity-card-compact .journey-source{margin:0;font-size:10px}
+.journey-opportunity-card-compact .journey-card-actions{margin:5px 0 0;align-items:center}
+.journey-opportunity-card-compact>small{margin-top:auto}
+.journey-doc-field-long{grid-column:1/-1}
+.journey-doc-field-grid textarea{width:100%;min-width:0;min-height:68px;padding:9px 11px;border:1px solid var(--border,rgba(80,90,80,.2));border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:13px;font-weight:450;resize:vertical;line-height:1.55}
+.journey-doc-section>span{padding-bottom:8px;border-bottom:1px solid var(--border,rgba(80,90,80,.18))}
+
 .journey-opportunity-card{border:1px solid var(--border,rgba(80,90,80,.18));border-radius:16px;padding:18px;background:var(--surface,rgba(255,255,255,.72))}
 .journey-card-top,.journey-card-actions,.journey-score,.journey-app-list article{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .journey-category{text-transform:capitalize;font-size:11px;font-weight:700;letter-spacing:.06em}
