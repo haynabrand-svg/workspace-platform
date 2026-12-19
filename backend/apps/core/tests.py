@@ -7,6 +7,7 @@ from apps.files.models import FileAsset, FileFolder
 from apps.notes.models import Note
 from apps.pages.models import Page
 from apps.projects.models import Project, Task
+from apps.study.models import StudyItem
 
 
 class HealthCheckTests(SimpleTestCase):
@@ -87,14 +88,16 @@ class OverviewEndpointTests(APITestCase):
         project=Project.objects.create(owner=self.user,name="Team project",due_date=today+timedelta(days=3))
         Task.objects.create(project=project,title="Prepare slides",due_date=today+timedelta(days=2),assignee=self.user)
         Task.objects.create(project=project,title="Late task",due_date=today-timedelta(days=1))
+        StudyItem.objects.create(owner=self.user,title="Economics exam",item_type="exam",due_date=today+timedelta(days=4))
         response=self.client.get("/api/v1/overview/")
         self.assertEqual(response.status_code,200)
         alerts=response.data["deadline_alerts"]
-        self.assertEqual(len(alerts),3)
+        self.assertEqual(len(alerts),4)
         self.assertTrue(any(item["title"]=="Late task" and item["is_overdue"] for item in alerts))
         self.assertTrue(any(item["title"]=="Prepare slides" and not item["is_overdue"] for item in alerts))
         self.assertTrue(any(item["type"]=="project" and item["title"]=="Team project" for item in alerts))
-        self.assertEqual(response.data["counts"]["deadlines_due_soon"],2)
+        self.assertTrue(any(item["type"]=="academic" and item["title"]=="Economics exam" for item in alerts))
+        self.assertEqual(response.data["counts"]["deadlines_due_soon"],3)
 
     def test_overview_requires_authentication(self):
         response = APIClient().get("/api/v1/overview/")
