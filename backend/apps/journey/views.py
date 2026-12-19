@@ -71,8 +71,13 @@ class OpportunityViewSet(ModelViewSet):
     @action(detail=False,methods=["get"])
     def locations(self,request):
         countries=Opportunity.objects.filter(status="published").exclude(country="").values_list("country",flat=True).distinct().order_by("country")
-        cities=Opportunity.objects.filter(status="published").exclude(city="").values_list("city",flat=True).distinct().order_by("city")
-        return Response({"countries":list(countries),"cities":list(cities)})
+        locations=Opportunity.objects.filter(status="published").exclude(country="").exclude(city="").values_list("country","city").distinct()
+        cities_by_country={}
+        for country,city in locations:
+            cities_by_country.setdefault(country,[]).append(city)
+        for country in cities_by_country:
+            cities_by_country[country]=sorted(set(cities_by_country[country]))
+        return Response({"countries":list(countries),"cities_by_country":cities_by_country})
 
 
 class OpportunityCurationViewSet(ModelViewSet):
