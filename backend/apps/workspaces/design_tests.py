@@ -60,6 +60,13 @@ class DesignDocumentApiTests(APITestCase):
         response = self.client.delete(f"/api/v1/designs/{created.data['id']}/")
         self.assertEqual(response.status_code, 403)
 
+    def test_accepts_image_from_private_files_library(self):
+        created = self.create_design()
+        page = {"id": "page-1", "background": "#fff", "elements": [{"id": "image", "type": "image", "x": 0, "y": 0, "width": 100, "height": 100, "src": "/api/files/42/preview"}]}
+        response = self.client.patch(f"/api/v1/designs/{created.data['id']}/", {"pages": [page]}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["pages"], [page])
+
     def test_rejects_unsafe_image_urls_and_invalid_elements(self):
         created = self.create_design()
         page = {"id": "page-1", "background": "#fff", "elements": [{"id": "image", "type": "image", "x": 0, "y": 0, "width": 100, "height": 100, "src": "javascript:alert(1)"}]}
