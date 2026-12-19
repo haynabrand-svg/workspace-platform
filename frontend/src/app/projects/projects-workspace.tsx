@@ -214,7 +214,7 @@ export default function ProjectsWorkspace() {
         ))}</div> : <p className="files-limit-note">No files yet. Upload files in the Files library, then return here to organize them.</p>}
       </section>
       <section className="notes-list-section" data-workspace-layout-section="project-overview"><div className="boxes-section-title"><div><p className="eyebrow">YOUR WORK</p><h2>Project overview</h2></div></div>
-        {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article
+        {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list project-overview-grid">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article
           className={"note-card project-drop-target" + (dropTargetProjectId === project.id ? " is-drop-active" : "")}
           id={"project-" + project.id}
           key={project.id}
