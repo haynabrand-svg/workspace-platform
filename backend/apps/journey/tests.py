@@ -230,7 +230,7 @@ class JourneyApiTests(APITestCase):
     def test_student_can_import_a_text_cv_into_an_editable_draft_and_files(self):
         upload = SimpleUploadedFile(
             "existing-cv.txt",
-            b"Jane Example\\nEmail: jane@example.org\\nEducation: Secondary school\\nSkills: Research and writing",
+            b"Jane Example\nEmail: jane@example.org\nEducation: Secondary school\nSkills: Research and writing",
             content_type="text/plain",
         )
         response = self.client.post(
