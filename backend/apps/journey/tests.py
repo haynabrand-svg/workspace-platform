@@ -54,6 +54,12 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(opportunity.verification_status,"unverified")
         self.assertIsNone(opportunity.verified_at)
 
+    def test_staff_cannot_publish_unverified_opportunity(self):
+        self.user.is_staff=True; self.user.save(update_fields=["is_staff"])
+        response=self.client.post("/api/v1/journey/curation/",{"category":"internship","title":"Unverified listing","organization":"Unknown","summary":"Draft","official_url":"https://example.org","status":"published","verification_status":"unverified"},format="json")
+        self.assertEqual(response.status_code,400)
+        self.assertIn("verification_status",response.data)
+
     def test_institution_confirmation_requires_internal_evidence(self):
         self.user.is_staff=True; self.user.save(update_fields=["is_staff"])
         response=self.client.post("/api/v1/journey/curation/",{"category":"scholarship","title":"Test award","organization":"University","summary":"Test","official_url":"https://example.org","verification_status":"partner_confirmed","status":"draft"},format="json")
