@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.ideas",
     "apps.ai",
     "apps.journey",
+    "apps.study",
 ]
 
 MIDDLEWARE = [
