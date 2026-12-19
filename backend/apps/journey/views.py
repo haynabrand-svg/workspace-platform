@@ -87,10 +87,12 @@ class OpportunityCurationViewSet(ModelViewSet):
 
     def perform_update(self,serializer):
         sensitive={"title","organization","country","city","summary","description","official_url","application_url","source_name","source_url","eligible_countries","education_levels","fields_of_study","academic_requirements","minimum_grade","minimum_grade_scale","accepted_qualifications","languages","min_age","max_age","funding","award_basis","compensation_type","compensation_details","deadline","start_date","end_date"}
-        if sensitive.intersection(serializer.validated_data) and "verification_status" not in serializer.validated_data:
+        instance=serializer.instance
+        material_change=any(field in serializer.validated_data and serializer.validated_data[field] != getattr(instance,field) for field in sensitive)
+        if material_change and not getattr(serializer,"verification_rechecked",False):
             serializer.save(status="draft",verification_status="unverified",verified_at=None)
             return
-        verification=serializer.validated_data.get("verification_status",self.get_object().verification_status)
+        verification=serializer.validated_data.get("verification_status",instance.verification_status)
         serializer.save(verified_at=timezone.now() if verification!="unverified" else None)
 
 
