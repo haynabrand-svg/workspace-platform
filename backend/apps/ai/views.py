@@ -182,7 +182,7 @@ class ProviderCredentialListCreateView(APIView):
         if not isinstance(api_key, str) or not api_key.strip() or len(api_key) > 4096:
             return Response({"detail": "A valid API key is required."}, status=400)
         api_key = api_key.strip()
-        base_url = ""
+        base_url = PROVIDER_BASE_URLS.get(provider, "")
         if provider == "custom":
             try:
                 base_url = _validate_custom_endpoint(str(data.get("base_url", "")).strip())
