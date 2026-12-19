@@ -132,7 +132,7 @@ Object.assign(citiesByCountry, {
   "Vanuatu":["Port Vila"], "Venezuela":["Caracas","Maracaibo"], "Yemen":["Aden","Sana'a"]
 });
 
-function normalizePlaceName(value:string){return value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase();}
+function normalizePlaceName(value:string){return value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase();}
 function citySuggestionsFor(country:string,catalog:Record<string,string[]>){
  const key=normalizePlaceName(country);
  const curated=Object.entries(citiesByCountry).find(([name])=>normalizePlaceName(name)===key)?.[1]||[];
