@@ -61,6 +61,20 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(response.status_code,400)
         self.assertIn("verification_status",response.data)
 
+    def test_staff_can_keep_materially_updated_record_published_after_explicit_reverification(self):
+        self.user.is_staff=True; self.user.save(update_fields=["is_staff"])
+        payload={"category":"internship","title":"Rechecked role","organization":"Research Centre","summary":"Original summary.","official_url":"https://example.org/role","source_name":"Official page","source_url":"https://example.org/role","verification_status":"public_source","status":"published"}
+        created=self.client.post("/api/v1/journey/curation/",payload,format="json")
+        self.assertEqual(created.status_code,201,created.data)
+        opportunity=Opportunity.objects.get(pk=created.data["id"])
+        previous=opportunity.verified_at
+        updated=self.client.patch(f"/api/v1/journey/curation/{opportunity.id}/",{"summary":"Updated after checking official source.","status":"published","verification_status":"public_source","verification_rechecked":True},format="json")
+        self.assertEqual(updated.status_code,200,updated.data)
+        opportunity.refresh_from_db()
+        self.assertEqual(opportunity.status,"published")
+        self.assertEqual(opportunity.verification_status,"public_source")
+        self.assertGreaterEqual(opportunity.verified_at,previous)
+
     def test_institution_confirmation_requires_internal_evidence(self):
         self.user.is_staff=True; self.user.save(update_fields=["is_staff"])
         response=self.client.post("/api/v1/journey/curation/",{"category":"scholarship","title":"Test award","organization":"University","summary":"Test","official_url":"https://example.org","verification_status":"partner_confirmed","status":"draft"},format="json")
