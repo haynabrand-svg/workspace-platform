@@ -11,9 +11,63 @@ type Application = {id:number;status:string;personal_deadline:string|null;notes:
 type Saved = {id:number;note:string;opportunity_detail:Opportunity};
 type Doc = {id:number;kind:string;title:string;content:string};
 const empty:Profile={display_name:"",school_name:"",contact_email:"",phone:"",portfolio_url:"",academic_results:[],test_scores:[],country_of_residence:"",nationality:"",education_level:"high_school",qualification_name:"",overall_grade:"",grade_scale:"20",age:null,graduation_year:null,fields_of_interest:[],preferred_countries:[],languages:[],skills:[],experiences:[],achievements:[],preferred_study_language:"English",annual_budget:"",currency:"USD",funding_needed:true,preferred_start_year:2027};
+const countryCodes = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(" ");
+const countryDisplayNames = new Intl.DisplayNames(["en"], { type: "region" });
+const countryOptions = countryCodes.map(code => countryDisplayNames.of(code) || code).sort((a,b)=>a.localeCompare(b));
+const citiesByCountry: Record<string,string[]> = {
+  "Australia":["Adelaide","Brisbane","Canberra","Melbourne","Perth","Sydney"],
+  "Belgium":["Antwerp","Brussels","Ghent","Leuven"],
+  "Brazil":["Brasília","Rio de Janeiro","São Paulo"],
+  "Canada":["Calgary","Edmonton","Halifax","Montreal","Ottawa","Toronto","Vancouver","Waterloo"],
+  "China":["Beijing","Chengdu","Chongqing","Guangzhou","Hangzhou","Nanjing","Shanghai","Shenzhen","Suzhou","Tianjin","Wuhan","Xi'an"],
+  "Denmark":["Aarhus","Copenhagen"],
+  "Egypt":["Alexandria","Cairo"],
+  "Finland":["Espoo","Helsinki","Tampere","Turku"],
+  "France":["Bordeaux","Lille","Lyon","Marseille","Montpellier","Nantes","Nice","Paris","Rennes","Strasbourg","Toulouse"],
+  "Germany":["Berlin","Cologne","Dresden","Düsseldorf","Frankfurt","Hamburg","Heidelberg","Leipzig","Munich","Stuttgart"],
+  "Ghana":["Accra","Cape Coast","Kumasi"],
+  "India":["Bengaluru","Chennai","Delhi","Hyderabad","Kolkata","Mumbai","Pune"],
+  "Ireland":["Cork","Dublin","Galway"],
+  "Italy":["Bologna","Florence","Milan","Naples","Rome","Turin"],
+  "Japan":["Fukuoka","Kyoto","Nagoya","Osaka","Tokyo","Tsukuba"],
+  "Kenya":["Mombasa","Nairobi"],
+  "Malaysia":["Johor Bahru","Kuala Lumpur","Penang"],
+  "Morocco":["Casablanca","Fes","Marrakech","Rabat"],
+  "Netherlands":["Amsterdam","Delft","Eindhoven","Leiden","Rotterdam","Utrecht"],
+  "New Zealand":["Auckland","Christchurch","Dunedin","Wellington"],
+  "Nigeria":["Abuja","Ibadan","Lagos"],
+  "Norway":["Bergen","Oslo","Trondheim"],
+  "Pakistan":["Islamabad","Karachi","Lahore"],
+  "Portugal":["Coimbra","Lisbon","Porto"],
+  "Rwanda":["Kigali"],
+  "Saudi Arabia":["Jeddah","Riyadh"],
+  "Senegal":["Dakar","Kaolack","Mbour","Pikine","Saint-Louis","Thiès","Touba","Ziguinchor"],
+  "Singapore":["Singapore"],
+  "South Africa":["Cape Town","Durban","Johannesburg","Pretoria"],
+  "South Korea":["Busan","Daejeon","Seoul"],
+  "Spain":["Barcelona","Madrid","Seville","Valencia"],
+  "Sweden":["Gothenburg","Lund","Stockholm","Uppsala"],
+  "Switzerland":["Basel","Bern","Geneva","Lausanne","Zurich"],
+  "Taiwan":["Hsinchu","Kaohsiung","Taichung","Taipei"],
+  "Thailand":["Bangkok","Chiang Mai"],
+  "Türkiye":["Ankara","Istanbul","Izmir"],
+  "United Arab Emirates":["Abu Dhabi","Dubai"],
+  "United Kingdom":["Birmingham","Bristol","Cambridge","Edinburgh","Glasgow","Leeds","London","Manchester","Oxford"],
+  "United States":["Austin","Boston","Chicago","Los Angeles","New York","San Diego","San Francisco","Seattle","Washington, D.C."]
+};
+function documentSections(content:string):{heading:string;body:string}[]{
+ const sections:{heading:string;body:string}[]=[];let heading="Document content";let body:string[]=[];let structured=false;
+ for(const line of content.split("\n")){
+  if(line.startsWith("## ")){if(structured||body.length)sections.push({heading,body:body.join("\n").trim()});heading=line.slice(3).trim();body=[];structured=true;}
+  else body.push(line);
+ }
+ if(structured||body.length)sections.push({heading,body:body.join("\n").trim()});
+ return sections.length?sections:[{heading:"Document content",body:content}];
+}
+
 
 export default function StudentJourney(){
- const [profile,setProfile]=useState<Profile>(empty),[matches,setMatches]=useState<Match[]>([]),[applications,setApplications]=useState<Application[]>([]),[saved,setSaved]=useState<Saved[]>([]),[documents,setDocuments]=useState<Doc[]>([]),[locationOptions,setLocationOptions]=useState<{countries:string[];cities:string[]}>({countries:[],cities:[]});
+ const [profile,setProfile]=useState<Profile>(empty),[matches,setMatches]=useState<Match[]>([]),[applications,setApplications]=useState<Application[]>([]),[saved,setSaved]=useState<Saved[]>([]),[documents,setDocuments]=useState<Doc[]>([]);
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[activeTab,setActiveTab]=useState("matches"),[selectedDoc,setSelectedDoc]=useState<number|null>(null),[categoryFilter,setCategoryFilter]=useState("all"),[searchTerm,setSearchTerm]=useState(""),[destinationCountry,setDestinationCountry]=useState(""),[destinationCity,setDestinationCity]=useState(""),[fieldFilter,setFieldFilter]=useState(""),[yearFilter,setYearFilter]=useState(""),[durationFilter,setDurationFilter]=useState(""),[fundingFilter,setFundingFilter]=useState(""),[awardBasisFilter,setAwardBasisFilter]=useState(""),[deliveryFilter,setDeliveryFilter]=useState(""),[compensationFilter,setCompensationFilter]=useState(""),[filterBusy,setFilterBusy]=useState(false);
  const load=useCallback(async()=>{
   try{
@@ -25,7 +79,6 @@ export default function StudentJourney(){
   finally{setLoading(false);}
  },[]);
  useEffect(()=>{void Promise.resolve().then(load);},[load]);
- useEffect(()=>{let active=true;fetch("/api/journey/opportunities/locations",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(active&&data)setLocationOptions({countries:data.countries||[],cities:data.cities||[]});}).catch(()=>undefined);return()=>{active=false;};},[]);
  function setField<K extends keyof Profile>(key:K,value:Profile[K]){setProfile(p=>({...p,[key]:value}));}
  function listField(key:"fields_of_interest"|"preferred_countries"|"languages"|"skills"|"experiences"|"achievements"|"academic_results"|"test_scores",value:string){setField(key,value.split(/[,\n]/).map(v=>v.trim()).filter(Boolean));}
  async function saveProfile(e:FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{const r=await fetch("/api/journey/profile",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({...profile,age:profile.age||null,graduation_year:profile.graduation_year||null,preferred_start_year:profile.preferred_start_year||null,annual_budget:profile.annual_budget||null,overall_grade:profile.overall_grade||null,grade_scale:profile.grade_scale||null})});if(!r.ok){const d=await r.json();throw new Error(d.detail||"Your profile could not be saved.");}setNotice("Your profile has been saved. Refreshing your matches…");await load();}catch(e){setError(e instanceof Error?e.message:"Profile save failed.");}finally{setSaving(false);}}
