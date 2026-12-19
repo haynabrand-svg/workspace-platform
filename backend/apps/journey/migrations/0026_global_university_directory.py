@@ -24,6 +24,21 @@ def seed_global_university_directory(apps, schema_editor):
         ("University of Toronto", "Canada", "Toronto", "https://future.utoronto.ca/international-students", ["business", "economics", "engineering", "computer science", "humanities", "life sciences"], "The University of Toronto welcomes international undergraduate applicants across a wide range of programmes. Requirements and application steps vary by curriculum and programme; international scholarships have separate criteria."),
         ("The University of British Columbia", "Canada", "Vancouver", "https://you.ubc.ca/international", ["business", "economics", "engineering", "science", "arts", "sustainability", "forestry"], "UBC publishes international undergraduate admission requirements, English-language standards and international student awards. Requirements vary by degree and campus."),
     ]
+    aliases = {
+        "National University of Singapore": "NUS",
+        "Nanyang Technological University": "NTU Singapore",
+        "Singapore Management University": "SMU",
+        "Singapore University of Technology and Design": "SUTD",
+        "Peking University": "PKU",
+        "Zhejiang University": "ZJU",
+        "The Chinese University of Hong Kong, Shenzhen": "CUHK-Shenzhen CUHKSZ",
+        "Ritsumeikan Asia Pacific University": "APU",
+        "Korea Advanced Institute of Science and Technology": "KAIST",
+        "Seoul National University": "SNU",
+        "The Australian National University": "ANU",
+        "University of Toronto": "U of T",
+        "The University of British Columbia": "UBC",
+    }
     for name, country, city, url, fields, detail in rows:
         title = f"International undergraduate admissions — {name}"
         Opportunity.objects.update_or_create(
@@ -34,7 +49,7 @@ def seed_global_university_directory(apps, schema_editor):
                 "country": country,
                 "city": city,
                 "delivery_mode": "in_person",
-                "summary": f"University directory listing for international undergraduate applicants. {detail} Programme availability, teaching language, tuition, scholarships and deadlines can change; check the official admissions page before applying.",
+                "summary": f"University directory listing for international undergraduate applicants. Common name / acronym: {aliases.get(name, name)}. {detail} Programme availability, teaching language, tuition, scholarships and deadlines can change; check the official admissions page before applying.",
                 "description": detail + " This is a directory entry, not a single degree offer or scholarship. It does not imply an institutional partnership or endorsement of CampusFlow.",
                 "official_url": url,
                 "application_url": url,
