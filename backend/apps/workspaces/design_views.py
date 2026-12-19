@@ -95,7 +95,10 @@ class DesignDocumentListCreateView(APIView):
         if data.get("workspace") not in (None, ""):
             workspace = get_object_or_404(Workspace, pk=data["workspace"], memberships__user=request.user)
         width, height = FORMATS[fmt]
-        pages = [{"id": "page-1", "background": "#ffffff", "elements": []}]
+        pages = data.get("pages", [{"id": "page-1", "background": "#ffffff", "elements": []}])
+        error = validate_pages(pages)
+        if error:
+            return Response({"detail": error}, status=400)
         document = DesignDocument.objects.create(owner=request.user, workspace=workspace, title=title.strip(), format=fmt, width=width, height=height, pages=pages)
         return Response(serialize(document), status=201)
 
@@ -124,6 +127,12 @@ class DesignDocumentDetailView(APIView):
             if not isinstance(title, str) or not title.strip() or len(title.strip()) > 140:
                 return Response({"detail": "Design title must be between 1 and 140 characters."}, status=400)
             document.title = title.strip()
+        if "format" in data:
+            fmt = data["format"]
+            if fmt not in FORMATS:
+                return Response({"detail": "Choose a supported page format."}, status=400)
+            document.format = fmt
+            document.width, document.height = FORMATS[fmt]
         if "pages" in data:
             error = validate_pages(data["pages"])
             if error:
