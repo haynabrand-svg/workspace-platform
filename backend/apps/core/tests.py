@@ -55,7 +55,7 @@ class OverviewEndpointTests(APITestCase):
         response = self.client.get("/api/v1/overview/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["counts"], {"boxes": 0, "notes": 0, "pages": 0, "projects": 0, "tasks": 0, "tasks_done": 0, "tasks_in_progress": 0, "tasks_overdue": 0, "task_completion_percent": 0})
+        self.assertEqual(response.json()["counts"], {"boxes": 0, "notes": 0, "pages": 0, "projects": 0, "tasks": 0, "tasks_done": 0, "tasks_in_progress": 0, "tasks_overdue": 0, "deadlines_due_soon": 0, "task_completion_percent": 0})
         self.assertEqual(response.json()["boxes"], [])
         self.assertEqual(response.json()["notes"], [])
         self.assertEqual(response.json()["pages"], [])
