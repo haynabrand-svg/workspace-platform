@@ -1739,3 +1739,13 @@ body {
 @media(max-width:560px){.project-detail-heading{flex-direction:column;}.project-detail-metrics{grid-template-columns:1fr 1fr;}}
 
 .member-role-control select { min-height:32px; max-width:130px; padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--ink); font:inherit; font-size:11px; }
+
+
+/* Student Journey discovery filters */
+.journey-search-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; width:min(100%,760px); margin-top:18px; }
+.journey-search-filters label { display:grid; gap:6px; color:var(--muted); font-size:10px; font-weight:650; }
+.journey-search-filters input,.journey-search-filters select { width:100%; min-width:0; min-height:38px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:11px; }
+.journey-search-filters label:first-child { grid-column:span 2; }
+.journey-search-actions { display:flex; grid-column:1/-1; flex-wrap:wrap; gap:8px; align-items:center; }
+@media(max-width:760px){.journey-search-filters{grid-template-columns:repeat(2,minmax(0,1fr));}.journey-search-filters label:first-child{grid-column:1/-1;}}
+@media(max-width:460px){.journey-search-filters{grid-template-columns:1fr;}.journey-search-filters label:first-child{grid-column:auto;}.journey-search-actions>*{flex:1;}}
