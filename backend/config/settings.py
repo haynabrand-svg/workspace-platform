@@ -133,5 +133,7 @@ REST_FRAMEWORK = {
         "announcement_verification": "3/hour",
         "workspace_invitation": "10/hour",
         "workspace_invitation_accept": "10/minute",
+        "ai_verify": "5/hour",
+        "ai_assist": "20/hour",
     },
 }
