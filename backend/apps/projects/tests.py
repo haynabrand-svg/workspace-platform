@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 from apps.boxes.models import Box
+from apps.workspaces.models import Workspace, WorkspaceMembership
 from .models import Project, Task
 
 
@@ -85,6 +86,24 @@ class ProjectAPITests(APITestCase):
         project.refresh_from_db()
         self.assertEqual(project.team_roles, {str(self.user.id): "Project lead"})
         self.assertTrue(response.data["can_manage"])
+
+    def test_workspace_member_cannot_change_project_team_roles(self):
+        workspace = Workspace.objects.create(name="Shared", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        project = Project.objects.create(owner=self.user, workspace=workspace, name="Shared project")
+        self.client.force_authenticate(self.other)
+        detail = self.client.get(f"/api/v1/projects/{project.id}/")
+        self.assertEqual(detail.status_code, 200)
+        self.assertFalse(detail.data["can_manage"])
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/",
+            {"team_roles": {str(self.other.id): "Research lead"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        project.refresh_from_db()
+        self.assertEqual(project.team_roles, {})
 
     def test_project_role_cannot_be_assigned_to_a_non_member(self):
         project = Project.objects.create(owner=self.user, name="Team project")
