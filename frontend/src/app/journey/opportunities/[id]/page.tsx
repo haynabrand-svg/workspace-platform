@@ -47,7 +47,6 @@ export default function OpportunityDetailPage(){
   }
   if(loading)return <main className="boxes-page"><div className="boxes-content"><p>Loading opportunity details…</p></div></main>;
   if(!item)return <main className="boxes-page"><div className="boxes-content"><p className="boxes-error">{error||"Opportunity not found."}</p><Link href="/journey">Back to Student Journey</Link></div></main>;
-  const verified=item.is_verified;
   return <div className="workspace-app">
     <aside className="sidebar"><Link className="brand" href="/">CampusFlow<span>.</span></Link><div className="sidebar-label">STUDENT JOURNEY</div><nav className="side-nav"><Link className="nav-link" href="/">⌂ Overview</Link><Link className="nav-link active" href="/journey">✦ Find opportunities</Link><Link className="nav-link" href="/journey">My applications</Link><Link className="nav-link" href="/guide">? User guide</Link></nav></aside>
     <main className="main-content"><header className="topbar"><div><p className="topbar-kicker">OPPORTUNITY RADAR</p><p className="topbar-title">{categoryLabel[item.category]||pretty(item.category)}</p></div><LogoutButton/></header>
