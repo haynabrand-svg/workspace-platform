@@ -17,14 +17,14 @@ CampusFlow brings student life, university applications, scholarships, internshi
 - Next.js and TypeScript frontend with a Django REST API.
 - Private user profiles, files, projects and application records.
 - Opportunity search by category, country, city, subject, programme year, duration, funding, scholarship basis, delivery format and pay/expense arrangement.
-- School Life course and academic-item planner with private records, due dates, statuses and weekly summary.
+- School Life course and academic-item planner with private records, due dates, statuses, weekly summary and a monthly calendar view.
 - Dedicated opportunity detail pages with eligibility, dates, costs and official source links.
 - Staff-only opportunity curation with source verification, publication controls and automatic re-verification after material edits.
 - Design Studio templates, page-format preview, image upload and Files-library image selection.
 - CV and statement drafts with PDF and DOCX export.
 - Optional AI Provider Centre supporting OpenAI, Anthropic, Gemini, Mistral, Groq, OpenRouter, DeepSeek and custom OpenAI-compatible HTTPS endpoints.
 
-The opportunity catalogue currently contains 34 curated public-source records. It is intentionally not described as exhaustive or automatically collected from every institution or country. Public-source checks are not university endorsements or partnerships.
+The opportunity catalogue currently contains 38 curated public-source records. It is intentionally not described as exhaustive or automatically collected from every institution or country. Public-source checks are not university endorsements or partnerships.
 
 ## Student agency and institutional integrity
 
