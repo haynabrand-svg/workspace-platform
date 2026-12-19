@@ -62,6 +62,12 @@ class OpportunityViewSet(ModelViewSet):
         results.sort(key=lambda x:(order[x["match"]["eligibility"]],-x["match"]["score"]))
         return Response({"matches":results,"profile_updated_at":profile.updated_at})
 
+    @action(detail=False,methods=["get"])
+    def locations(self,request):
+        countries=Opportunity.objects.filter(status="published").exclude(country="").values_list("country",flat=True).distinct().order_by("country")
+        cities=Opportunity.objects.filter(status="published").exclude(city="").values_list("city",flat=True).distinct().order_by("city")
+        return Response({"countries":list(countries),"cities":list(cities)})
+
 class SavedOpportunityViewSet(ModelViewSet):
     serializer_class=SavedOpportunitySerializer; permission_classes=[IsAuthenticated]
     http_method_names=["get","post","delete","head","options"]
