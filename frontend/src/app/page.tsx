@@ -10,7 +10,7 @@ type NoteItem = { id: number; box: number | null; title: string; content: string
 type PageItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 type ActivityItem = { id: number; event_type: "created" | "updated" | "deleted"; object_type: string; title: string; url: string; created_at: string };
 type DeadlineAlert = { type: "task" | "project"; id: number; title: string; project_id: number; project_name: string; due_date: string; status: string; assignee: string; is_overdue: boolean };
-type OverviewData = { counts: { boxes: number; notes: number; pages: number; projects: number; tasks: number; tasks_done: number; tasks_in_progress: number; tasks_overdue: number; task_completion_percent: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; activity: ActivityItem[]; deadline_alerts: DeadlineAlert[]; connected: boolean };
+type OverviewData = { counts: { boxes: number; notes: number; pages: number; projects: number; tasks: number; tasks_done: number; tasks_in_progress: number; tasks_overdue: number; task_completion_percent: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; activity: ActivityItem[]; deadline_alerts: DeadlineAlert[]; is_staff: boolean; connected: boolean };
 
 async function getWorkspaceData(): Promise<OverviewData> {
   try {
@@ -19,7 +19,7 @@ async function getWorkspaceData(): Promise<OverviewData> {
     const overview = await response.json();
     return { ...overview, connected: true } as OverviewData;
   } catch {
-    return { counts: { boxes: 0, notes: 0, pages: 0, projects: 0, tasks: 0, tasks_done: 0, tasks_in_progress: 0, tasks_overdue: 0, task_completion_percent: 0 }, boxes: [], notes: [], pages: [], activity: [], deadline_alerts: [], connected: false };
+    return { counts: { boxes: 0, notes: 0, pages: 0, projects: 0, tasks: 0, tasks_done: 0, tasks_in_progress: 0, tasks_overdue: 0, task_completion_percent: 0 }, boxes: [], notes: [], pages: [], activity: [], deadline_alerts: [], is_staff: false, connected: false };
   }
 }
 export default async function HomePage() {
@@ -39,6 +39,7 @@ export default async function HomePage() {
         <nav className="side-nav" aria-label="Workspace navigation">
           <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Overview</Link>
           <Link className="nav-link" href="/journey"><span className="nav-icon">✦</span>Student Journey</Link>
+          {data.is_staff ? <Link className="nav-link" href="/opportunity-admin"><span className="nav-icon">⚙</span>Opportunity curation</Link> : null}
           <Link className="nav-link" href="/search"><span className="nav-icon">⌕</span>Search</Link>
           <Link className="nav-link" href="/boxes"><span className="nav-icon">▦</span>Boxes</Link>
           <Link className="nav-link" href="/studio"><span className="nav-icon">✎</span>Student Studio</Link>
