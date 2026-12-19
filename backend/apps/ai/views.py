@@ -1,11 +1,130 @@
+import ipaddress
+import json
+import socket
+import urllib.error
+import urllib.parse
+import urllib.request
+
 from django.core.exceptions import ImproperlyConfigured
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .crypto import encrypt_api_key
+from .crypto import decrypt_api_key, encrypt_api_key
 from .models import ProviderCredential
+
+
+PROVIDER_BASE_URLS = {
+    "openai": "https://api.openai.com/v1",
+    "mistral": "https://api.mistral.ai/v1",
+    "groq": "https://api.groq.com/openai/v1",
+    "openrouter": "https://openrouter.ai/api/v1",
+    "deepseek": "https://api.deepseek.com",
+}
+DEFAULT_MODELS = {
+    "openai": "gpt-4o-mini",
+    "anthropic": "claude-3-5-haiku-latest",
+    "gemini": "gemini-2.0-flash",
+    "mistral": "mistral-small-latest",
+    "groq": "llama-3.3-70b-versatile",
+    "openrouter": "openai/gpt-4o-mini",
+    "deepseek": "deepseek-chat",
+}
+MAX_PROMPT_CHARS = 12000
+
+
+def _validate_custom_endpoint(value):
+    parsed = urllib.parse.urlparse(value)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError("Use a public HTTPS API base URL without credentials, query parameters or fragments.")
+    if parsed.port not in (None, 443):
+        raise ValueError("Custom API endpoints must use HTTPS on port 443.")
+    try:
+        addresses = socket.getaddrinfo(parsed.hostname, 443, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise ValueError("The custom endpoint hostname could not be resolved.") from exc
+    if not addresses:
+        raise ValueError("The custom endpoint hostname could not be resolved.")
+    for address in addresses:
+        ip = ipaddress.ip_address(address[4][0])
+        if not ip.is_global:
+            raise ValueError("The custom endpoint must resolve only to public IP addresses.")
+    return value.rstrip("/")
+
+
+def _post_json(url, payload, headers, timeout=25):
+    body = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(url, data=body, headers={**headers, "content-type": "application/json"}, method="POST")
+    opener = urllib.request.build_opener(_NoRedirect())
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            raw = response.read(1024 * 1024).decode("utf-8", errors="replace")
+            return json.loads(raw)
+    except urllib.error.HTTPError as exc:
+        # Never echo provider response bodies: they may contain sensitive diagnostics.
+        if exc.code in (401, 403):
+            raise ValueError("The provider rejected this API key. Check the key and account permissions.") from exc
+        if exc.code == 429:
+            raise ValueError("The provider rate limit or account quota was reached. Check your provider billing and limits.") from exc
+        if exc.code in (400, 404):
+            raise ValueError("The provider rejected the model or request. Check the model ID and provider documentation.") from exc
+        raise ValueError("The AI provider returned an error. Try again later.") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ValueError("Could not reach the AI provider. Check the endpoint and try again.") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError("The provider returned an unreadable response.") from exc
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _provider_reply(credential, prompt):
+    key = decrypt_api_key(credential.encrypted_api_key)
+    provider = credential.provider
+    model = (credential.default_model or DEFAULT_MODELS.get(provider, "")).strip()
+    if not model:
+        raise ValueError("Add a model ID in AI provider settings before using this connection.")
+    if provider in PROVIDER_BASE_URLS or provider == "custom":
+        base = PROVIDER_BASE_URLS.get(provider, credential.base_url)
+        if provider == "custom":
+            base = _validate_custom_endpoint(base)
+        if not base:
+            raise ValueError("Add a valid API base URL for this provider.")
+        data = _post_json(
+            base.rstrip("/") + "/chat/completions",
+            {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.3},
+            {"authorization": "Bearer " + key},
+        )
+        try:
+            return data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ValueError("The provider response did not contain a text answer.") from exc
+    if provider == "anthropic":
+        data = _post_json(
+            "https://api.anthropic.com/v1/messages",
+            {"model": model, "max_tokens": 1200, "messages": [{"role": "user", "content": prompt}]},
+            {"x-api-key": key, "anthropic-version": "2023-06-01"},
+        )
+        try:
+            return "\n".join(item["text"] for item in data["content"] if item.get("type") == "text")
+        except (KeyError, TypeError) as exc:
+            raise ValueError("Anthropic did not return a text answer.") from exc
+    if provider == "gemini":
+        encoded_model = urllib.parse.quote(model, safe="-_.")
+        data = _post_json(
+            "https://generativelanguage.googleapis.com/v1beta/models/" + encoded_model + ":generateContent",
+            {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1200}},
+            {"x-goog-api-key": key},
+        )
+        try:
+            return "\n".join(part["text"] for part in data["candidates"][0]["content"]["parts"] if "text" in part)
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ValueError("Gemini did not return a text answer.") from exc
+    raise ValueError("Unsupported AI provider.")
 
 
 class ProviderCredentialListCreateView(APIView):
@@ -36,18 +155,13 @@ class ProviderCredentialListCreateView(APIView):
         if not isinstance(api_key, str) or not api_key.strip() or len(api_key) > 4096:
             return Response({"detail": "A valid API key is required."}, status=400)
         api_key = api_key.strip()
-        base_url = str(data.get("base_url", "")).strip().rstrip("/")
-        default_model = str(data.get("default_model", "")).strip()[:160]
+        base_url = ""
         if provider == "custom":
-            from urllib.parse import urlparse
-            parsed = urlparse(base_url)
-            if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
-                return Response({"detail": "A custom endpoint must use a valid HTTPS URL."}, status=400)
-        elif base_url:
-            from urllib.parse import urlparse
-            parsed = urlparse(base_url)
-            if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
-                return Response({"detail": "Provider endpoint must be a valid HTTPS URL."}, status=400)
+            try:
+                base_url = _validate_custom_endpoint(str(data.get("base_url", "")).strip())
+            except ValueError as exc:
+                return Response({"detail": str(exc)}, status=400)
+        default_model = str(data.get("default_model", "")).strip()[:160]
         try:
             encrypted = encrypt_api_key(api_key)
         except ImproperlyConfigured as exc:
@@ -59,7 +173,7 @@ class ProviderCredentialListCreateView(APIView):
         )
         return Response(
             {"provider": credential.provider, "key_hint": credential.key_hint, "verified_at": None,
-             "detail": "Credential stored securely. Provider verification and AI requests are not enabled yet."},
+             "detail": "Credential encrypted and saved. Use Test connection before sending any content."},
             status=status.HTTP_201_CREATED,
         )
 
@@ -74,3 +188,50 @@ class ProviderCredentialDetailView(APIView):
         if not deleted:
             return Response({"detail": "No credential found for this provider."}, status=404)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProviderVerifyView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        provider = request.data.get("provider", "")
+        credential = ProviderCredential.objects.filter(user=request.user, provider=provider).first()
+        if not credential:
+            return Response({"detail": "Connect this provider first."}, status=404)
+        try:
+            reply = _provider_reply(credential, "Reply with exactly the single word CONNECTED.")
+        except (ValueError, ImproperlyConfigured) as exc:
+            return Response({"detail": str(exc)}, status=400)
+        if not isinstance(reply, str) or "CONNECTED" not in reply.upper():
+            return Response({"detail": "The provider responded, but the connection check did not receive the expected confirmation."}, status=502)
+        credential.verified_at = timezone.now()
+        credential.save(update_fields=["verified_at", "updated_at"])
+        return Response({"provider": provider, "verified_at": credential.verified_at, "detail": "Connection verified. No student profile or files were sent."})
+
+
+class AiAssistView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        provider = request.data.get("provider", "")
+        prompt = request.data.get("prompt", "")
+        consent = request.data.get("consent") is True
+        if not consent:
+            return Response({"detail": "Confirm that you understand your prompt will be sent to the selected AI provider."}, status=400)
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > MAX_PROMPT_CHARS:
+            return Response({"detail": "Enter a prompt of up to 12,000 characters."}, status=400)
+        credential = ProviderCredential.objects.filter(user=request.user, provider=provider).first()
+        if not credential:
+            return Response({"detail": "Connect this provider first."}, status=404)
+        try:
+            answer = _provider_reply(credential, prompt.strip())
+        except (ValueError, ImproperlyConfigured) as exc:
+            return Response({"detail": str(exc)}, status=400)
+        if not isinstance(answer, str) or not answer.strip():
+            return Response({"detail": "The provider returned an empty response."}, status=502)
+        return Response({
+            "provider": provider,
+            "model": credential.default_model or DEFAULT_MODELS.get(provider, "custom model"),
+            "answer": answer[:20000],
+            "notice": "Only the text you entered was sent to the selected provider. CampusFlow did not attach your profile, files, projects or application data. Review the answer and verify all facts.",
+        })
