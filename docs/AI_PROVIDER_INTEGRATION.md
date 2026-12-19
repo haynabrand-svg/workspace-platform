@@ -41,14 +41,14 @@ The backend requires `AI_CREDENTIAL_ENCRYPTION_KEY`, a Fernet key, before it can
 python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-Set it as a private backend environment variable in Railway. Never commit the value to GitHub or expose it to the frontend. Keep a secure backup: losing this key makes already stored credentials undecryptable. Rotating it requires a planned re-encryption process; do not replace it casually.
+Set it as a private backend environment variable in Railway. The production backend environment has this variable configured. Never commit the value to GitHub or expose it to the frontend. Keep a secure backup: losing this key makes already stored credentials undecryptable. Rotating it requires a planned re-encryption process; do not replace it casually.
 
 ## Current inference architecture
 
 1. The student chooses a provider and model for a specific task.
 2. CampusFlow checks that the signed-in user owns a configured credential and that the task is allowed.
 3. The backend decrypts the key only in memory and calls the provider over HTTPS.
-4. The backend normalizes the response into a common format and records usage metadata without logging secrets or private prompt content.
+4. The backend normalizes the response and records request counts and character totals only; it does not store the prompt or response text.
 5. The student reviews the result and decides whether to use it.
 
 The current backend adapters support OpenAI-compatible chat-completions endpoints (OpenAI, Mistral, Groq, OpenRouter, DeepSeek and custom endpoints), Anthropic Messages, and Gemini generateContent. Provider requests use HTTPS, a bounded timeout and a bounded response size. Provider error bodies are not returned to students. Custom endpoints must use HTTPS on port 443, resolve to public IP addresses, and cannot redirect. Add a dedicated adapter for any provider that uses a different API protocol.
@@ -60,7 +60,7 @@ The current backend adapters support OpenAI-compatible chat-completions endpoint
 - Do not send identity documents, grades, contact details or application materials without a clear purpose and informed consent.
 - Never let an AI provider submit an application, impersonate a student or invent personal experiences, grades or achievements.
 - Give users a way to disconnect a provider and delete stored credentials.
-- Apply request size limits, per-user rate limits, usage tracking, budget controls and clear provider error messages.
+- Apply request size limits and per-user rate limits. CampusFlow shows request counts and character totals, not dollar costs; check the provider's billing dashboard for actual charges. No automatic dollar spending cap is currently enforced.
 - Custom endpoints require HTTPS and additional server-side destination validation to prevent server-side request forgery (SSRF). Do not enable arbitrary private-network URLs.
 
 ## Provider verification and rollout checklist
@@ -68,6 +68,6 @@ The current backend adapters support OpenAI-compatible chat-completions endpoint
 - Connection verification sends a small prompt to the selected provider and may incur a small API charge.
 - Confirm model availability and endpoint compatibility.
 - Automated tests cover explicit consent, model IDs, credential isolation, key encryption and custom endpoint private-network rejection. Continue adding adapter-specific mocked tests for provider errors, timeouts and malformed responses.
-- Add per-user spend limits and usage visibility before broad rollout.
+- Add per-user spend limits before broad rollout; current usage visibility is a request/character summary only.
 - Run a privacy review and publish a plain-language explanation of provider data handling.
 - Start with opt-in, low-risk tasks such as explaining a concept or helping organize study notes. Keep application drafting candidate-led and require user review. AI usage is rate-limited per user (5 connection checks/hour and 20 assistance requests/hour).
