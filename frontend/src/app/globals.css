@@ -1970,3 +1970,9 @@ body {
 
 .journey-import-cv-button{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:11px;font-weight:650;overflow:hidden;cursor:pointer}
 .journey-import-cv-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+
+.school-calendar-view-toggle{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft)}
+.school-calendar-view-toggle button{min-height:28px;padding:4px 9px;border:0;background:transparent;font-size:11px}
+.school-calendar-view-toggle button.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);font-weight:750}
+@media(max-width:700px){.school-calendar-controls{gap:5px}.school-calendar-controls strong{min-width:110px;font-size:11px}.school-calendar-view-toggle button{padding:4px 7px}}
