@@ -1,3 +1,5 @@
+from datetime import timedelta
+from django.utils import timezone
 from rest_framework import serializers
 from .models import Application,Opportunity,SavedOpportunity,StudentDocument,StudentProfile
 
@@ -23,9 +25,12 @@ class OpportunitySerializer(serializers.ModelSerializer):
         model=Opportunity
         exclude=["verification_notes"]
         read_only_fields=["created_by","created_at","updated_at","verified_at"]
-    def get_is_verified(self,obj): return bool(obj.verified_at and obj.verification_status != "unverified")
+    def get_is_verified(self,obj): return bool(obj.verified_at and obj.verification_status != "unverified" and obj.verified_at >= timezone.now()-timedelta(days=30))
     def get_verification_label(self,obj):
-        return dict(Opportunity.VERIFICATION_STATUSES).get(obj.verification_status, "Not verified")
+        label=dict(Opportunity.VERIFICATION_STATUSES).get(obj.verification_status, "Not verified")
+        if obj.verified_at and obj.verification_status != "unverified" and obj.verified_at < timezone.now()-timedelta(days=30):
+            return label+" — review due (last checked "+obj.verified_at.date().isoformat()+")"
+        return label
     def get_is_institution_confirmed(self,obj):
         return obj.verification_status in {"institution_confirmed", "partner_confirmed"}
 
