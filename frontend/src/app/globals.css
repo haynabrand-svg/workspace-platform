@@ -1789,3 +1789,10 @@ body {
 .opportunity-detail-description { white-space:pre-wrap; line-height:1.75; }
 .opportunity-detail-content .journey-card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 @media(max-width:760px){.opportunity-detail-grid{grid-template-columns:1fr;}.opportunity-detail-list>div{grid-template-columns:1fr;gap:4px;}}
+
+.project-deadline-alert { display:grid; gap:12px; padding:18px; border:1px solid #d9a47f; border-radius:12px; background:#fff8f1; color:#663a24; }
+.project-deadline-alert h2 { margin:4px 0 6px; font-size:18px; }
+.project-deadline-alert p { margin:0; font-size:12px; line-height:1.55; }
+.project-deadline-alert ul { display:grid; gap:7px; margin:0; padding-left:18px; }
+.project-deadline-alert li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:12px; }
+.project-deadline-alert li span { color:#965b3a; }
