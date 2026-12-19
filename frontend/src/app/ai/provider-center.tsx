@@ -72,7 +72,7 @@ export default function AiProviderCenter() {
   }
 
   async function askAi(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setChatBusy(true); setError(""); setAnswer(""); setChatNotice("");
+    event.preventDefault(); setChatBusy(true); setConsent(false); setError(""); setAnswer(""); setChatNotice("");
     try {
       const response = await fetch("/api/ai/assist", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: chatProvider, prompt, consent }) });
       const data = await response.json();
