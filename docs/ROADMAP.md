@@ -25,7 +25,7 @@ The current product direction combines the original collaborative workspace with
 - [ ] Improve AI assistance for study support and candidate-owned document review, with per-action consent and no automatic application submission.
 - [ ] Add email/push reminders and notification preferences.
 - [ ] Improve the personal portfolio and structured CV/statement editor.
-- [ ] Add a full timetable/calendar, recurring classes and study goals to School Life.
+- [x] Add a monthly academic calendar view for dated classes, study sessions and deadlines.\n- [ ] Add recurring classes, a full weekly timetable and study goals to School Life.
 - [ ] Complete end-to-end testing with student and staff accounts, privacy review and accessibility/mobile checks.
 
 ## Student and community product strategy
