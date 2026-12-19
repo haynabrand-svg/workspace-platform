@@ -6,7 +6,7 @@ def classify_dundee_award(apps, schema_editor):
     Opportunity.objects.filter(
         title="Vice-Chancellor's Africa Undergraduate Scholarship (September 2027)",
         organization="University of Dundee",
-    ).update(award_basis="automatic")
+    ).update(award_basis="automatic", verification_status="public_source")
 
 
 class Migration(migrations.Migration):
