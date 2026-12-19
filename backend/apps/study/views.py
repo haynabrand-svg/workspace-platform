@@ -6,8 +6,8 @@ from rest_framework import permissions, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Course, StudyItem
-from .serializers import CourseSerializer, StudyItemSerializer
+from .models import Course, StudyItem, WeeklyStudyGoal
+from .serializers import CourseSerializer, StudyItemSerializer, WeeklyStudyGoalSerializer
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -43,6 +43,17 @@ class StudyItemViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         serializer.save()
+
+
+class WeeklyStudyGoalViewSet(viewsets.ModelViewSet):
+    serializer_class = WeeklyStudyGoalSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return WeeklyStudyGoal.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
 
 class StudySummaryView(APIView):
