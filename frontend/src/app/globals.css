@@ -1773,3 +1773,19 @@ body {
 .design-selection-preview>p { grid-column:1/-1; margin:0; }
 @media(max-width:560px){.design-selection-preview{grid-template-columns:1fr 110px;}}
 .project-task-deadline-urgent { color:#a04b32 !important; font-weight:750; }
+
+
+/* CampusFlow opportunity detail pages */
+.opportunity-detail-content { display:grid; gap:18px; }
+.opportunity-detail-hero h1 { margin:8px 0 12px; font-size:clamp(28px,4vw,42px); line-height:1.08; }
+.opportunity-detail-hero>p { max-width:850px; line-height:1.65; }
+.opportunity-detail-tags { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+.opportunity-detail-tags span { border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-size:11px; color:var(--muted); }
+.opportunity-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.opportunity-detail-list { display:grid; gap:0; margin:14px 0 0; }
+.opportunity-detail-list>div { display:grid; grid-template-columns:minmax(120px,.8fr) minmax(0,1.2fr); gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+.opportunity-detail-list dt { color:var(--muted); font-size:12px; }
+.opportunity-detail-list dd { margin:0; font-size:12px; font-weight:600; overflow-wrap:anywhere; }
+.opportunity-detail-description { white-space:pre-wrap; line-height:1.75; }
+.opportunity-detail-content .journey-card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+@media(max-width:760px){.opportunity-detail-grid{grid-template-columns:1fr;}.opportunity-detail-list>div{grid-template-columns:1fr;gap:4px;}}
