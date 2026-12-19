@@ -1749,3 +1749,8 @@ body {
 .journey-search-actions { display:flex; grid-column:1/-1; flex-wrap:wrap; gap:8px; align-items:center; }
 @media(max-width:760px){.journey-search-filters{grid-template-columns:repeat(2,minmax(0,1fr));}.journey-search-filters label:first-child{grid-column:1/-1;}}
 @media(max-width:460px){.journey-search-filters{grid-template-columns:1fr;}.journey-search-filters label:first-child{grid-column:auto;}.journey-search-actions>*{flex:1;}}
+
+.project-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+.project-overview-grid>.note-card { min-width:0; flex-direction:column; height:100%; }
+.project-overview-grid>.note-card>.note-card-actions { align-self:flex-end; flex-wrap:wrap; }
+@media(max-width:760px){.project-overview-grid{grid-template-columns:1fr;}}
