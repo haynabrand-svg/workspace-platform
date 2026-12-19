@@ -43,6 +43,7 @@ class Opportunity(models.Model):
     city = models.CharField(max_length=120,blank=True)
     delivery_mode = models.CharField(max_length=16,choices=[("in_person","In person"),("online","Online / remote"),("hybrid","Hybrid"),("unknown","Not specified")],default="unknown")
     duration_months = models.PositiveSmallIntegerField(null=True,blank=True)
+    program_year = models.PositiveSmallIntegerField(null=True,blank=True)
     summary = models.TextField(max_length=3000)
     description = models.TextField(blank=True)
     official_url = models.URLField(max_length=1000)
