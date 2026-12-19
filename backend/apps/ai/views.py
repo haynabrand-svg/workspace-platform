@@ -89,7 +89,7 @@ def _provider_reply(credential, prompt):
             raise ValueError("Add a valid API base URL for this provider.")
         data = _post_json(
             base.rstrip("/") + "/chat/completions",
-            {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.3},
+            {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 1200},
             {"authorization": "Bearer " + key},
         )
         try:
