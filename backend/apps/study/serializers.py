@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.db import transaction
 from rest_framework import serializers
 
-from .models import Course, StudyItem
+from .models import Course, StudyItem, WeeklyStudyGoal
 
 
 class CourseSerializer(serializers.ModelSerializer):
@@ -70,3 +70,17 @@ class StudyItemSerializer(serializers.ModelSerializer):
                     StudyItem.objects.create(**clone)
                     occurrence += timedelta(days=interval_days)
         return first
+
+
+class WeeklyStudyGoalSerializer(serializers.ModelSerializer):
+    target_minutes = serializers.IntegerField(min_value=30, max_value=6000)
+
+    class Meta:
+        model = WeeklyStudyGoal
+        fields = ["id", "week_start", "target_minutes", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+    def validate_week_start(self, value):
+        if value.weekday() != 0:
+            raise serializers.ValidationError("Choose the Monday that starts the study week.")
+        return value
