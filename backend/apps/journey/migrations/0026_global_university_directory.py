@@ -23,6 +23,14 @@ def seed_global_university_directory(apps, schema_editor):
         ("The Australian National University", "Australia", "Canberra", "https://study.anu.edu.au/apply/international-applications", ["international relations", "politics", "economics", "business", "science", "engineering", "environment"], "ANU provides international undergraduate application steps, entry requirements and key dates. Programme-specific prerequisites and application rounds may differ."),
         ("University of Toronto", "Canada", "Toronto", "https://future.utoronto.ca/international-students", ["business", "economics", "engineering", "computer science", "humanities", "life sciences"], "The University of Toronto welcomes international undergraduate applicants across a wide range of programmes. Requirements and application steps vary by curriculum and programme; international scholarships have separate criteria."),
         ("The University of British Columbia", "Canada", "Vancouver", "https://you.ubc.ca/international", ["business", "economics", "engineering", "science", "arts", "sustainability", "forestry"], "UBC publishes international undergraduate admission requirements, English-language standards and international student awards. Requirements vary by degree and campus."),
+        ("The University of Hong Kong", "Hong Kong", "Hong Kong", "https://www.admissions.hku.hk/apply/international-qualifications", ["business", "economics", "engineering", "science", "law", "humanities", "social sciences"], "HKU provides an international and non-JUPAS admissions route for applicants with international and other non-local qualifications. Programme-specific entry and language requirements apply."),
+        ("The Hong Kong University of Science and Technology", "Hong Kong", "Hong Kong", "https://join.hkust.edu.hk/admissions/international-qualifications", ["business", "economics", "engineering", "science", "technology", "data science"], "HKUST accepts applications from students with international qualifications through its online system. General, school-specific and English-language requirements apply; the 2027 application cycle has its own priority and final dates."),
+        ("University of Cambridge", "United Kingdom", "Cambridge", "https://www.undergraduate.study.cam.ac.uk/international-students/international-applications", ["economics", "engineering", "science", "humanities", "law", "politics", "mathematics"], "Cambridge welcomes suitably qualified international undergraduate applicants. Applications are submitted through UCAS and academic requirements are highly course-specific; admissions assessments and interviews may apply."),
+        ("The University of Edinburgh", "United Kingdom", "Edinburgh", "https://www.ed.ac.uk/studying/international/applying/undergraduate", ["business", "economics", "engineering", "science", "humanities", "social sciences", "sustainability"], "Edinburgh's international undergraduate admissions information explains UCAS applications, international entry requirements and English-language criteria. Requirements vary by programme and qualification."),
+        ("The University of Warwick", "United Kingdom", "Coventry", "https://warwick.ac.uk/study/undergraduate/courses/ug-international-qualifications/", ["business", "economics", "management", "engineering", "science", "politics", "mathematics"], "Warwick publishes country-specific undergraduate qualification guidance, including information for applicants from Senegal. Some qualifications may require an approved foundation route or additional qualifications; check the official country guidance."),
+        ("Arizona State University", "United States", "Tempe", "https://admission.asu.edu/apply/international/first-year", ["business", "engineering", "sustainability", "science", "technology", "design", "innovation"], "ASU provides first-year admission information for international applicants, including secondary-school, competency and English-language requirements. Some programmes have higher requirements; deadlines depend on the intake."),
+        ("The University of Arizona", "United States", "Tucson", "https://www.arizona.edu/admissions/undergraduate/international", ["business", "economics", "engineering", "science", "environment", "agriculture", "public policy"], "The University of Arizona provides an international undergraduate application route for first-time and transfer applicants. Entry requirements and application steps depend on academic background and programme."),
+        ("Washington State University", "United States", "Pullman", "https://ip.wsu.edu/future-students/how-to-apply-undergraduate/", ["business", "engineering", "agriculture", "environment", "science", "communication", "economics"], "Washington State University explains international undergraduate application steps, required academic records and English-language evidence. Applications are accepted on a rolling basis with priority dates by intake."),
     ]
     aliases = {
         "National University of Singapore": "NUS",
@@ -38,6 +46,14 @@ def seed_global_university_directory(apps, schema_editor):
         "The Australian National University": "ANU",
         "University of Toronto": "U of T",
         "The University of British Columbia": "UBC",
+        "The University of Hong Kong": "HKU",
+        "The Hong Kong University of Science and Technology": "HKUST",
+        "University of Cambridge": "Cambridge",
+        "The University of Edinburgh": "Edinburgh",
+        "The University of Warwick": "Warwick",
+        "Arizona State University": "ASU",
+        "The University of Arizona": "UArizona",
+        "Washington State University": "WSU",
     }
     for name, country, city, url, fields, detail in rows:
         title = f"International undergraduate admissions — {name}"
