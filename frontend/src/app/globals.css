@@ -1829,3 +1829,18 @@ body {
 .curation-guidance { padding:13px; border:1px solid var(--line); border-radius:10px; background:#f7f8f5; font-size:12px; line-height:1.6; }
 .curation-guidance p { margin:5px 0 0; }
 @media(max-width:700px){.curation-form{grid-template-columns:1fr;}.curation-wide{grid-column:auto;}.curation-list-item{align-items:flex-start;flex-direction:column;}.curation-list-item>div:last-child{width:100%;}.curation-list-item button{flex:1;}}
+
+
+/* Dashboard project deadline reminders */
+.deadline-alert-panel { display:grid; gap:12px; }
+.deadline-alert-list { display:grid; }
+.deadline-alert-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+.deadline-alert-item:hover .deadline-alert-main strong { text-decoration:underline; }
+.deadline-alert-icon { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; border-radius:9px; background:#f5eee4; color:#81522f; font-weight:800; }
+.deadline-alert-main { display:grid; gap:3px; min-width:0; flex:1; }
+.deadline-alert-main strong { font-size:12px; overflow-wrap:anywhere; }
+.deadline-alert-main small { color:var(--muted); font-size:10px; }
+.deadline-alert-date { color:#7a553d; font-size:10px; font-weight:700; white-space:nowrap; }
+.deadline-alert-item.overdue .deadline-alert-icon { background:#fae9e7; color:#a53c34; }
+.deadline-alert-item.overdue .deadline-alert-date { color:#a53c34; }
+@media(max-width:600px){.deadline-alert-item{align-items:flex-start;flex-wrap:wrap;}.deadline-alert-date{margin-left:42px;}}
