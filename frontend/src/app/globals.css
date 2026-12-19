@@ -1976,3 +1976,4 @@ body {
 .school-calendar-view-toggle button{min-height:28px;padding:4px 9px;border:0;background:transparent;font-size:11px}
 .school-calendar-view-toggle button.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);font-weight:750}
 @media(max-width:700px){.school-calendar-controls{gap:5px}.school-calendar-controls strong{min-width:110px;font-size:11px}.school-calendar-view-toggle button{padding:4px 7px}}
+\n.guide-card-compact{min-height:190px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px}.guide-card-compact h3{margin:0}.guide-card-compact p:not(.eyebrow){margin:0}.guide-card-compact .guide-card-open{margin-top:auto;padding-top:10px}.guide-detail-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.guide-detail-actions .panel-link{display:inline-flex;align-items:center;gap:8px}\n
