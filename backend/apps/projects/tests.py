@@ -74,6 +74,29 @@ class ProjectAPITests(APITestCase):
         self.assertEqual(deleted.status_code, 204)
         self.assertFalse(Project.objects.filter(id=project.id).exists())
 
+    def test_owner_can_assign_a_project_specific_role(self):
+        project = Project.objects.create(owner=self.user, name="Team project")
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/",
+            {"team_roles": {str(self.user.id): "Project lead"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        project.refresh_from_db()
+        self.assertEqual(project.team_roles, {str(self.user.id): "Project lead"})
+        self.assertTrue(response.data["can_manage"])
+
+    def test_project_role_cannot_be_assigned_to_a_non_member(self):
+        project = Project.objects.create(owner=self.user, name="Team project")
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/",
+            {"team_roles": {str(self.other.id): "Research lead"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        project.refresh_from_db()
+        self.assertEqual(project.team_roles, {})
+
     def test_owner_can_update_and_delete_task(self):
         project = Project.objects.create(owner=self.user, name="Project")
         task = Task.objects.create(project=project, title="Research")
