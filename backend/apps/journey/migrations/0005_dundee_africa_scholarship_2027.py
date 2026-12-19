@@ -14,7 +14,7 @@ def add_dundee_africa_scholarship(apps, schema_editor):
             "summary": "A tuition-fee scholarship for eligible African students starting an eligible full-time, on-campus undergraduate programme at the University of Dundee in September 2027. The award is £2,000 in the entry year and in each subsequent year of study for up to five years, to a maximum of £10,000. Applicants must hold an offer, have International Fee Status, and choose an eligible programme (Medicine and Dentistry are excluded; the programme fee must be at least £19,450). Senegal is listed among eligible countries. The published closing date is 11 October 2027 at 23:59 UK time. There is no separate scholarship application; the Admissions Team reviews eligible applicants.",
             "description": "This award reduces tuition fees; it should not be treated as a full-cost scholarship. Check the programme fee, exclusions, International Fee Status and full terms on the official University of Dundee page. Apply for an eligible undergraduate programme through the university's official admissions process. The university says no separate scholarship application is required.",
             "official_url": "https://www.dundee.ac.uk/scholarships/vice-chancellors-africa-undergraduate-scholarship-september-2027",
-            "application_url": "https://www.dundee.ac.uk/undergraduate/how-to-apply",
+            "application_url": "",
             "source_name": "University of Dundee — Vice-Chancellor's Africa Undergraduate Scholarship",
             "source_url": "https://www.dundee.ac.uk/scholarships/vice-chancellors-africa-undergraduate-scholarship-september-2027",
             "eligible_countries": ["Africa"],
