@@ -72,6 +72,20 @@ export default function SchoolLifePage() {
     finally{setSaving(false);}
   }
 
+  async function deleteCourse(course:Course) {
+    if(!window.confirm("Delete "+course.name+"? Its study items will remain in your planner without a course.")) return;
+    const response=await fetch("/api/study/courses/"+course.id,{method:"DELETE"});
+    if(!response.ok){setError("Course could not be deleted.");return;}
+    setNotice("Course deleted.");await load();
+  }
+
+  async function deleteItem(item:StudyItem) {
+    if(!window.confirm("Delete this study item?")) return;
+    const response=await fetch("/api/study/items/"+item.id,{method:"DELETE"});
+    if(!response.ok){setError("Study item could not be deleted.");return;}
+    setNotice("Study item deleted.");await load();
+  }
+
   async function updateStatus(item:StudyItem,status:string) {
     setError("");setNotice("");
     try {
@@ -109,7 +123,7 @@ export default function SchoolLifePage() {
         <div className="school-life-grid">
           <section className="studio-panel">
             <div className="panel-heading"><div><p className="eyebrow">YOUR SUBJECTS</p><h2>My courses</h2></div><span className="module-status">{courses.length} saved</span></div>
-            {courses.length?<div className="school-course-list">{courses.map(course=><article className="school-course-card" key={course.id}><span className="school-course-dot" style={{background:course.color}}/><div><strong>{course.name}</strong><small>{[course.subject,course.term,course.instructor].filter(Boolean).join(" · ")||"Course details not added"}</small></div></article>)}</div>:<p className="studio-muted">Add your first course to organise assignments and exams by subject.</p>}
+            {courses.length?<div className="school-course-list">{courses.map(course=><article className="school-course-card" key={course.id}><span className="school-course-dot" style={{background:course.color}}/><div><strong>{course.name}</strong><small>{[course.subject,course.term,course.instructor].filter(Boolean).join(" · ")||"Course details not added"}</small></div><button type="button" className="school-delete-button" onClick={()=>void deleteCourse(course)} aria-label={"Delete "+course.name}>×</button></article>)}</div>:<p className="studio-muted">Add your first course to organise assignments and exams by subject.</p>}
             <form className="school-form" onSubmit={createCourse}>
               <label>Course name<input required maxLength={120} value={courseForm.name} onChange={e=>setCourseForm({...courseForm,name:e.target.value})} placeholder="e.g. Mathematics"/></label>
               <label>Subject<input value={courseForm.subject} onChange={e=>setCourseForm({...courseForm,subject:e.target.value})} placeholder="e.g. Economics"/></label>
@@ -135,7 +149,7 @@ export default function SchoolLifePage() {
         </div>
         <section className="studio-panel school-planner-panel">
           <div className="panel-heading"><div><p className="eyebrow">YOUR ACADEMIC PLAN</p><h2>Study items</h2></div><select aria-label="Filter study items" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All items</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select></div>
-          {loading?<p className="studio-muted">Loading your planner…</p>:visibleItems.length?<div className="school-item-list">{visibleItems.map(item=><article className={"school-item-card "+(item.status==="done"?"is-done":"")} key={item.id}><div className="school-item-main"><div className="school-item-tags"><span>{typeLabel(item.item_type)}</span><span className={"school-priority priority-"+item.priority}>{item.priority}</span></div><strong>{item.title}</strong><small>{item.course_name||"Personal study"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"No date set"}{item.estimated_minutes?" · "+item.estimated_minutes+" min":""}</small>{item.description?<p>{item.description}</p>:null}</div><div className="school-item-actions">{item.status!=="done"?<><button type="button" onClick={()=>void updateStatus(item,"in_progress")} disabled={item.status==="in_progress"}>Start</button><button type="button" className="primary-button" onClick={()=>void updateStatus(item,"done")}>Complete</button></>:<button type="button" onClick={()=>void updateStatus(item,"todo")}>Reopen</button>}</div></article>)}</div>:<p className="studio-muted">No study items match this filter yet. Add an assignment, exam or study session above.</p>}
+          {loading?<p className="studio-muted">Loading your planner…</p>:visibleItems.length?<div className="school-item-list">{visibleItems.map(item=><article className={"school-item-card "+(item.status==="done"?"is-done":"")} key={item.id}><div className="school-item-main"><div className="school-item-tags"><span>{typeLabel(item.item_type)}</span><span className={"school-priority priority-"+item.priority}>{item.priority}</span></div><strong>{item.title}</strong><small>{item.course_name||"Personal study"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"No date set"}{item.estimated_minutes?" · "+item.estimated_minutes+" min":""}</small>{item.description?<p>{item.description}</p>:null}</div><div className="school-item-actions">{item.status!=="done"?<><button type="button" onClick={()=>void updateStatus(item,"in_progress")} disabled={item.status==="in_progress"}>Start</button><button type="button" className="primary-button" onClick={()=>void updateStatus(item,"done")}>Complete</button></>:<button type="button" onClick={()=>void updateStatus(item,"todo")}>Reopen</button>}<button type="button" className="school-delete-button" onClick={()=>void deleteItem(item)}>Delete</button></div></article>)}</div>:<p className="studio-muted">No study items match this filter yet. Add an assignment, exam or study session above.</p>}
         </section>
         <section className="school-life-upcoming"><div><p className="eyebrow">NEXT SEVEN DAYS</p><h2>Coming up</h2></div>{summary.upcoming.length?<ul>{summary.upcoming.map(item=><li key={item.id}><span>{typeLabel(item.item_type)}</span><strong>{item.title}</strong><small>{item.course_name||"Personal study"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"Scheduled soon"}</small></li>)}</ul>:<p className="studio-muted">Nothing due in the next seven days. Add a study item whenever you need to plan ahead.</p>}</section>
       </div>
