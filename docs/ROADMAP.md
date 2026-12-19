@@ -4,6 +4,29 @@
 
 Deliver a small, coherent and reliable product before expanding its scope. Each phase must have working acceptance criteria. Future ideas are not commitments to implement immediately.
 
+## CampusFlow student journey expansion
+
+The current product direction combines the original collaborative workspace with a student journey layer. These are connected areas of one platform, not separate applications.
+
+### Available in the current prototype
+- [x] Student profile and explainable opportunity matching.
+- [x] Curated opportunity catalogue across university programmes, scholarships, internships, summer programmes, competitions and volunteering.
+- [x] Search by country, city, field, programme year, duration, funding, scholarship basis, delivery format and pay/expense arrangement.
+- [x] Opportunity detail pages with official sources, eligibility and verification labels.
+- [x] Staff-only catalogue curation and source re-verification safeguards.
+- [x] Candidate-led application tracker and editable CV/statement drafts with PDF/DOCX export.
+- [x] Opt-in AI Provider Centre with encrypted user credentials, provider adapters, per-request consent and usage summaries.
+- [x] Project task assignment, member roles, progress and in-app due-soon/overdue reminders.
+- [x] Design Studio template/format previews and image upload from Files.
+
+### Next priorities
+- [ ] Expand the catalogue through verified official feeds and direct institution partnerships; never imply complete worldwide coverage.
+- [ ] Add institution-confirmed data only when direct evidence or a written agreement exists.
+- [ ] Improve AI assistance for study support and candidate-owned document review, with per-action consent and no automatic application submission.
+- [ ] Add email/push reminders and notification preferences.
+- [ ] Improve the personal portfolio and structured CV/statement editor.
+- [ ] Complete end-to-end testing with student and staff accounts, privacy review and accessibility/mobile checks.
+
 ## Student and community product strategy
 
 The first market focus is student groups, clubs, associations and youth/community project teams. Keep the underlying platform general, but prioritize workflows and examples for this audience. Do not expand the scope merely to imitate broad productivity suites.
@@ -34,12 +57,12 @@ A release is not successful merely because each module exists independently. The
 
 **P2 — only after user evidence**
 - [ ] More advanced collaborative editing, group chat/channels and meeting follow-through.
-- [ ] External drive integrations, advanced automation and optional AI features.
+- [ ] External drive integrations, advanced automation and AI features beyond the current opt-in text assistant.
 - [ ] Organization-level administration, advanced analytics and billing.
 
 ### What not to prioritize now
 
-Do not build a full messenger, complex enterprise administration, AI assistant, custom block builder or deep third-party integrations before the first shared project workflow is reliable. Avoid creating separate products or data models for each template.
+Do not build a full messenger, complex enterprise administration, autonomous AI workflows, a custom block builder or deep third-party integrations before the core student and team workflows are reliable. Avoid creating separate products or data models for each template.
 
 ### Early validation metrics
 
