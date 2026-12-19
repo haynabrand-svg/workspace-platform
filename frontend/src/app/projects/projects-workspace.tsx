@@ -169,7 +169,7 @@ export default function ProjectsWorkspace() {
   }
 
   return <main className="boxes-page">
-    <header className="boxes-topbar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
+    <header className="boxes-topbar"><Link className="brand" href="/">CampusFlow<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
     <div className="boxes-content" id="projects-layout-container">
       <WorkspaceLayoutCustomizer storageKey="workspace-projects-layout" pageLabel="PROJECTS PAGE" containerId="projects-layout-container" sections={[{ id: "project-form", label: "Project editor" }, { id: "task-form", label: "Quick task form" }, { id: "project-overview", label: "Project overview" }]} />
       <p className="eyebrow">PLAN AND TRACK YOUR WORK</p>
