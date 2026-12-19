@@ -37,8 +37,26 @@ class OpportunityViewSet(ModelViewSet):
         qs=Opportunity.objects.filter(status="published")
         cat=self.request.query_params.get("category")
         if cat in dict(Opportunity.CATEGORIES): qs=qs.filter(category=cat)
-        q=self.request.query_params.get("q","").strip()
-        if q: qs=qs.filter(Q(title__icontains=q)|Q(organization__icontains=q)|Q(summary__icontains=q)|Q(country__icontains=q)|Q(city__icontains=q))
+        q = unicodedata.normalize("NFKC", self.request.query_params.get("q", "")).strip()
+        if q:
+            # Treat a search as a set of meaningful words rather than requiring
+            # the entire phrase to appear in one field. This makes searches such
+            # as "Harvard business", "engineering in Germany" and university
+            # names more forgiving without returning unrelated records.
+            ignored = {"a", "an", "and", "at", "for", "in", "of", "on", "or", "the", "to", "university", "universities", "college", "school", "programme", "program"}
+            tokens = [token for token in re.findall(r"[\w'-]+", q.casefold()) if len(token) > 1 and token not in ignored]
+            for token in tokens:
+                term = (
+                    Q(title__icontains=token)
+                    | Q(organization__icontains=token)
+                    | Q(summary__icontains=token)
+                    | Q(description__icontains=token)
+                    | Q(country__icontains=token)
+                    | Q(city__icontains=token)
+                    | Q(academic_requirements__icontains=token)
+                    | Q(source_name__icontains=token)
+                )
+                qs = qs.filter(term)
         country=self.request.query_params.get("country","").strip()
         if country: qs=qs.filter(country__icontains=country)
         city=self.request.query_params.get("city","").strip()
