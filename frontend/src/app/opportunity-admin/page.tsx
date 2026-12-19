@@ -52,6 +52,7 @@ export default function OpportunityCurationPage(){
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
   const [denied,setDenied]=useState(false);
+  const [verificationRechecked,setVerificationRechecked]=useState(false);
   const load=useCallback(async()=>{
     setLoading(true);setError("");
     try{const r=await fetch("/api/journey/curation",{cache:"no-store"});const data=await r.json();if(r.status===403){setDenied(true);throw new Error("This workspace is restricted to authorised staff accounts.");}if(!r.ok)throw new Error(data.detail||"Could not load the opportunity catalogue.");setItems(data as Opportunity[]);setDenied(false);}
@@ -60,14 +61,14 @@ export default function OpportunityCurationPage(){
   },[]);
   useEffect(()=>{void load();},[load]);
   function update(key:string,value:string){setForm(current=>({...current,[key]:value}));}
-  function startNew(){setEditing(null);setForm({...blank});setError("");setMessage("");}
-  function edit(item:Opportunity){setEditing(item.id);setForm(toForm(item));setError("");setMessage("");}
+  function startNew(){setEditing(null);setForm({...blank});setVerificationRechecked(false);setError("");setMessage("");}
+  function edit(item:Opportunity){setEditing(item.id);setForm(toForm(item));setVerificationRechecked(false);setError("");setMessage("");}
   async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setBusy(true);setError("");setMessage("");
     try{
-      const r=await fetch(editing?"/api/journey/curation/"+editing:"/api/journey/curation",{method:editing?"PATCH":"POST",headers:{"content-type":"application/json"},body:JSON.stringify(toPayload(form))});
+      const r=await fetch(editing?"/api/journey/curation/"+editing:"/api/journey/curation",{method:editing?"PATCH":"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...toPayload(form),verification_rechecked:verificationRechecked})});
       const data=await r.json();if(!r.ok)throw new Error(typeof data==="object"?Object.entries(data).map(([k,v])=>k+": "+(Array.isArray(v)?v.join(", "):String(v))).join(" · "):"Could not save this opportunity.");
-      setMessage("Opportunity saved.");await load();setEditing(data.id);setForm(toForm(data));
+      setMessage(data.status==="draft"&&form.status==="published"&&!verificationRechecked?"Material changes saved as a draft. Recheck the official source and publish again when ready.":"Opportunity saved.");await load();setEditing(data.id);setForm(toForm(data));setVerificationRechecked(false);
     }catch(e){setError(e instanceof Error?e.message:"Could not save this opportunity.");}
     finally{setBusy(false);}
   }
@@ -97,7 +98,7 @@ export default function OpportunityCurationPage(){
             {area("summary","Short summary",3)}{area("description","Full description")}{area("academic_requirements","Academic and eligibility requirements")}{field("official_url","Official information URL","url")}{field("application_url","Official application URL","url")}{field("source_name","Source name")}{field("source_url","Source URL","url")}
             {select("status","Publication status",[["draft","Draft"],["published","Published"],["archived","Archived"]])}{select("verification_status","Verification level",[["unverified","Not verified"],["public_source","Checked against public official source"],["institution_confirmed","Confirmed by institution"],["partner_confirmed","Confirmed through documented partnership"]])}
             {area("verification_notes","Internal verification notes (not shown to students)",3)}
-            <div className="curation-guidance curation-wide"><strong>Verification policy</strong><p>Use “Checked against public official source” only after checking the source and recording the date and relevant facts. “Confirmed by institution” and “Confirmed through documented partnership” require direct evidence; include who confirmed it, when and how. Editing important eligibility or source fields resets verification unless you explicitly re-verify the record.</p></div>
+            <div className="curation-guidance curation-wide"><strong>Verification policy</strong><p>Use “Checked against public official source” only after checking the source and recording the date and relevant facts. “Confirmed by institution” and “Confirmed through documented partnership” require direct evidence; include who confirmed it, when and how. Material edits automatically unpublish the record unless you explicitly confirm that you rechecked the updated details against the official source.</p><label className="curation-reverify"><input type="checkbox" checked={verificationRechecked} onChange={e=>setVerificationRechecked(e.target.checked)}/><span>I have rechecked all changed details against the official source and the selected verification level is still accurate.</span></label></div>
             <div className="curation-actions curation-wide"><button className="primary-button" type="submit" disabled={busy}>{busy?"Saving…":editing?"Save changes":"Create opportunity"}</button><button className="secondary-button" type="button" onClick={startNew}>Clear form</button></div>
           </form>
         </section>
