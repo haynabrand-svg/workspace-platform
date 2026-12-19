@@ -37,5 +37,5 @@ class StudyAPITests(TestCase):
         StudyItem.objects.create(owner=self.other, course=course, title="Private assignment")
         self.assertEqual(self.client.get("/api/v1/study/courses/").data, [])
         self.assertEqual(self.client.get("/api/v1/study/items/").data, [])
-        response = self.client.post("/api/v1/study/items/", {"course":course.id,"title":"Try чужой course"}, format="json")
+        response = self.client.post("/api/v1/study/items/", {"course":course.id,"title":"Try another student's course"}, format="json")
         self.assertEqual(response.status_code, 400)
