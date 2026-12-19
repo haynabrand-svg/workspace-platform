@@ -31,6 +31,7 @@ class StudentProfileView(APIView):
 class OpportunityViewSet(ModelViewSet):
     serializer_class=OpportunitySerializer
     permission_classes=[IsAuthenticated]
+    http_method_names=["get","head","options"]
     def get_queryset(self):
         qs=Opportunity.objects.filter(status="published")
         cat=self.request.query_params.get("category")
