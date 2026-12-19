@@ -12,6 +12,7 @@ class Project(models.Model):
     box = models.ForeignKey(Box, on_delete=models.SET_NULL, null=True, blank=True, related_name="projects")
     name = models.CharField(max_length=160)
     description = models.TextField(blank=True)
+    team_roles = models.JSONField(default=dict, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="planning")
     priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default="medium")
     due_date = models.DateField(null=True, blank=True)
