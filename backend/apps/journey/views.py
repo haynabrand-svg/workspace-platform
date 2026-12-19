@@ -1,5 +1,6 @@
 from django.db.models import Q, CharField
 from django.db.models.functions import Cast
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAdminUser,IsAuthenticated
@@ -8,7 +9,7 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 from .matching import match_opportunity
 from .models import Application,Opportunity,SavedOpportunity,StudentDocument,StudentProfile
-from .serializers import ApplicationSerializer,OpportunitySerializer,SavedOpportunitySerializer,StudentDocumentSerializer,StudentProfileSerializer
+from .serializers import ApplicationSerializer,OpportunityCurationSerializer,OpportunitySerializer,SavedOpportunitySerializer,StudentDocumentSerializer,StudentProfileSerializer
 
 class StudentProfileView(APIView):
     permission_classes=[IsAuthenticated]
@@ -67,6 +68,25 @@ class OpportunityViewSet(ModelViewSet):
         countries=Opportunity.objects.filter(status="published").exclude(country="").values_list("country",flat=True).distinct().order_by("country")
         cities=Opportunity.objects.filter(status="published").exclude(city="").values_list("city",flat=True).distinct().order_by("city")
         return Response({"countries":list(countries),"cities":list(cities)})
+
+
+class OpportunityCurationViewSet(ModelViewSet):
+    queryset=Opportunity.objects.all().order_by("-updated_at")
+    serializer_class=OpportunityCurationSerializer
+    permission_classes=[IsAdminUser]
+
+    def perform_create(self,serializer):
+        verification=serializer.validated_data.get("verification_status","unverified")
+        serializer.save(created_by=self.request.user,verified_at=timezone.now() if verification!="unverified" else None)
+
+    def perform_update(self,serializer):
+        sensitive={"title","organization","country","city","summary","description","official_url","application_url","source_name","source_url","eligible_countries","education_levels","fields_of_study","academic_requirements","minimum_grade","minimum_grade_scale","accepted_qualifications","languages","min_age","max_age","funding","award_basis","compensation_type","compensation_details","deadline","start_date","end_date"}
+        if sensitive.intersection(serializer.validated_data) and "verification_status" not in serializer.validated_data:
+            serializer.save(verification_status="unverified",verified_at=None)
+            return
+        verification=serializer.validated_data.get("verification_status",self.get_object().verification_status)
+        serializer.save(verified_at=timezone.now() if verification!="unverified" else None)
+
 
 class SavedOpportunityViewSet(ModelViewSet):
     serializer_class=SavedOpportunitySerializer; permission_classes=[IsAuthenticated]
