@@ -35,6 +35,7 @@ class StudentProfile(models.Model):
 class Opportunity(models.Model):
     CATEGORIES = [("university","University"),("internship","Internship"),("scholarship","Scholarship"),("summer_program","Summer program"),("competition","Competition"),("volunteer","Volunteer opportunity")]
     STATUSES = [("draft","Draft"),("published","Published"),("archived","Archived")]
+    VERIFICATION_STATUSES = [("unverified","Not verified"),("public_source","Checked against public official source"),("institution_confirmed","Confirmed by institution"),("partner_confirmed","Confirmed through institutional partnership")]
     category = models.CharField(max_length=24,choices=CATEGORIES)
     title = models.CharField(max_length=220)
     organization = models.CharField(max_length=180)
@@ -62,6 +63,8 @@ class Opportunity(models.Model):
     start_date = models.DateField(null=True,blank=True)
     end_date = models.DateField(null=True,blank=True)
     status = models.CharField(max_length=12,choices=STATUSES,default="draft")
+    verification_status = models.CharField(max_length=24,choices=VERIFICATION_STATUSES,default="unverified")
+    verification_notes = models.TextField(blank=True)
     verified_at = models.DateTimeField(null=True,blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="curated_opportunities")
     created_at = models.DateTimeField(auto_now_add=True)
