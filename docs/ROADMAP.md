@@ -370,7 +370,7 @@ For the first MVP, prioritize **high-school students preparing for university**,
 
 ### Five connected areas
 
-- **School Life** — courses, assignments, exams, calendar, study planning and academic goals. Planned; not yet represented as a complete module.
+- **School Life** — course and academic-item planner is available; a full timetable/calendar, recurring classes and study goals remain planned.
 - **Application Center** — university shortlist, application deadlines, required documents, application statuses and essay/interview preparation. Planned; not yet represented as a complete module.
 - **Opportunity Radar** — save and track scholarships, internships, competitions and programs. Planned; discovery/search automation is explicitly later work.
 - **Team Workspace** — shared workspaces, collaborative projects, tasks, teammates, deadlines and blockers. Build on existing Shared Workspaces, Projects, Boxes and Tasks.
@@ -389,7 +389,7 @@ For the first MVP, prioritize **high-school students preparing for university**,
 ### MVP sequencing and scope control
 
 1. Make the current workspace understandable and reliable: navigation, guide, page subtitles, contextual empty states, and a complete first-time journey.
-2. Build the connected student record foundations needed by School Life and Application Center (academic items, institutions, application requirements and deadlines) without duplicating the task/calendar system.
+2. Extend the connected student record foundations (institution records, application requirements, academic calendar and study goals) without duplicating the task system.
 3. Add saved opportunities with eligibility notes, deadlines and status tracking; defer global automated discovery.
 4. Improve portfolio presentation by reusing project, page and file assets.
 5. Polish shared team workflows and cross-area links so a task, achievement or project can be referenced from the relevant student journey.
