@@ -32,7 +32,10 @@ class StudyItemSerializer(serializers.ModelSerializer):
         recurrence = attrs.get("recurrence", "none")
         repeat_until = attrs.get("repeat_until")
         scheduled_at = attrs.get("scheduled_at")
+        item_type = attrs.get("item_type", getattr(self.instance, "item_type", None))
         if recurrence != "none":
+            if item_type != "class":
+                raise serializers.ValidationError({"recurrence": "Only class sessions can repeat."})
             if not scheduled_at:
                 raise serializers.ValidationError({"scheduled_at": "A start time is required for recurring classes."})
             if not repeat_until:
