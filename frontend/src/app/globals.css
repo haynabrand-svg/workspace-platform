@@ -1711,3 +1711,29 @@ body {
 .design-upload-inline input { width:100%; font:inherit; font-size:11px; }
 .module-card-featured { border-color:color-mix(in srgb,var(--accent) 55%,white); background:linear-gradient(145deg,#fff,var(--soft)); }
 .module-card-featured h3 { color:var(--accent-dark); }
+
+
+/* Dedicated project workspace and deadline overview */
+.project-detail-content { padding-top:34px; padding-bottom:60px; }
+.project-detail-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; padding:20px 0 28px; }
+.project-detail-heading h1 { margin:0; font-size:clamp(30px,4vw,48px); letter-spacing:-1.8px; }
+.project-detail-heading p:not(.eyebrow) { max-width:680px; color:var(--muted); line-height:1.7; }
+.project-detail-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:24px; }
+.project-detail-metrics article { display:grid; gap:8px; padding:18px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.project-detail-metrics small { color:var(--muted); font-size:9px; font-weight:700; letter-spacing:1px; }
+.project-detail-metrics strong { font-size:20px; text-transform:capitalize; }
+.project-detail-metrics span { color:var(--muted); font-size:11px; }
+.project-deadline-urgent { border-color:#d9a17c !important; background:#fffaf5 !important; }
+.project-task-create { margin-bottom:26px; }
+.project-kanban-section { margin:28px 0; }
+.project-kanban { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:16px; align-items:start; }
+.project-kanban-column { min-width:0; min-height:170px; padding:14px; border:1px solid var(--line); border-radius:12px; background:#f7f8f5; }
+.project-kanban-column h3 { display:flex; justify-content:space-between; margin:0 0 12px; font-size:13px; }
+.project-kanban-column h3 span { color:var(--muted); }
+.project-kanban-task { display:grid; gap:8px; margin-bottom:10px; padding:13px; border:1px solid var(--line); border-radius:9px; background:#fff; }
+.project-kanban-task strong { font-size:12px; overflow-wrap:anywhere; }
+.project-kanban-task small { color:var(--muted); font-size:10px; }
+.project-kanban-task>div { display:grid; gap:7px; }
+.project-kanban-task select { width:100%; min-height:32px; border:1px solid var(--line); border-radius:7px; padding:5px 7px; background:#fff; color:var(--ink); font:inherit; font-size:10px; }
+@media(max-width:850px){.project-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.project-kanban{grid-template-columns:1fr;}}
+@media(max-width:560px){.project-detail-heading{flex-direction:column;}.project-detail-metrics{grid-template-columns:1fr 1fr;}}
