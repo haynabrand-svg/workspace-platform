@@ -6,6 +6,7 @@ import urllib.parse
 import urllib.request
 
 from django.core.exceptions import ImproperlyConfigured
+from django.db.models import Count, Sum
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -14,7 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .crypto import decrypt_api_key, encrypt_api_key
-from .models import ProviderCredential
+from .models import AIUsageRecord, ProviderCredential
 
 
 PROVIDER_BASE_URLS = {
@@ -119,6 +120,40 @@ def _provider_reply(credential, prompt):
     raise ValueError("Unsupported AI provider.")
 
 
+def _record_usage(user, credential, kind, prompt, answer):
+    AIUsageRecord.objects.create(
+        user=user,
+        provider=credential.provider,
+        model=credential.default_model,
+        request_kind=kind,
+        input_chars=len(prompt),
+        output_chars=len(answer),
+    )
+
+
+class AIUsageView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        now = timezone.now()
+        month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        records = AIUsageRecord.objects.filter(user=request.user)
+        monthly = records.filter(created_at__gte=month_start)
+        by_provider = list(monthly.values("provider").annotate(
+            requests=Count("id"),
+            input_characters=Sum("input_chars"),
+            output_characters=Sum("output_chars"),
+        ).order_by("provider"))
+        return Response({
+            "requests_this_month": monthly.count(),
+            "requests_all_time": records.count(),
+            "input_characters_this_month": monthly.aggregate(total=Sum("input_chars"))["total"] or 0,
+            "output_characters_this_month": monthly.aggregate(total=Sum("output_chars"))["total"] or 0,
+            "by_provider": by_provider,
+            "note": "CampusFlow records request counts and character totals only. It does not store prompt or response text, and these figures are not a dollar-cost estimate.",
+        })
+
+
 class ProviderCredentialListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -195,11 +230,13 @@ class ProviderVerifyView(APIView):
         if not credential.default_model.strip():
             return Response({"detail": "Add the exact model ID from your provider settings before testing this connection."}, status=400)
         try:
-            reply = _provider_reply(credential, "Reply with exactly the single word CONNECTED.")
+            verification_prompt = "Reply with exactly the single word CONNECTED."
+            reply = _provider_reply(credential, verification_prompt)
         except (ValueError, ImproperlyConfigured) as exc:
             return Response({"detail": str(exc)}, status=400)
         if not isinstance(reply, str) or "CONNECTED" not in reply.upper():
             return Response({"detail": "The provider responded, but the connection check did not receive the expected confirmation."}, status=502)
+        _record_usage(request.user, credential, "verification", verification_prompt, reply)
         credential.verified_at = timezone.now()
         credential.save(update_fields=["verified_at", "updated_at"])
         return Response({"provider": provider, "verified_at": credential.verified_at, "detail": "Connection verified. No student profile or files were sent."})
@@ -229,6 +266,7 @@ class AiAssistView(APIView):
             return Response({"detail": str(exc)}, status=400)
         if not isinstance(answer, str) or not answer.strip():
             return Response({"detail": "The provider returned an empty response."}, status=502)
+        _record_usage(request.user, credential, "assistance", prompt.strip(), answer)
         return Response({
             "provider": provider,
             "model": credential.default_model,
