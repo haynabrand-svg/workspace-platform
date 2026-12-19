@@ -2,6 +2,8 @@ from datetime import date,timedelta
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APITestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from apps.files.models import FileAsset
 from .models import Application,Opportunity,StudentDocument,StudentProfile
 from .matching import match_opportunity
 from .serializers import OpportunitySerializer
@@ -223,3 +225,22 @@ class JourneyApiTests(APITestCase):
         document.refresh_from_db()
         self.assertEqual(document.title, "Updated CV")
         self.assertIn("updated@example.org", document.content)
+
+
+    def test_student_can_import_a_text_cv_into_an_editable_draft_and_files(self):
+        upload = SimpleUploadedFile(
+            "existing-cv.txt",
+            b"Jane Example\\nEmail: jane@example.org\\nEducation: Secondary school\\nSkills: Research and writing",
+            content_type="text/plain",
+        )
+        response = self.client.post(
+            "/api/v1/journey/documents/import_cv/",
+            {"upload": upload},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["kind"], "cv")
+        self.assertIn("Jane Example", response.data["content"])
+        self.assertIn("IMPORTED CV CONTENT", response.data["content"])
+        self.assertIn("/files?file=", response.data["content"])
+        self.assertTrue(FileAsset.objects.filter(owner=self.user, original_name="existing-cv.txt").exists())
