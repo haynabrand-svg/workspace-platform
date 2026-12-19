@@ -52,6 +52,7 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(edited.status_code,200,edited.data)
         opportunity.refresh_from_db()
         self.assertEqual(opportunity.verification_status,"unverified")
+        self.assertEqual(opportunity.status,"draft")
         self.assertIsNone(opportunity.verified_at)
 
     def test_staff_cannot_publish_unverified_opportunity(self):
