@@ -93,7 +93,13 @@ class OpportunityCurationViewSet(ModelViewSet):
             serializer.save(status="draft",verification_status="unverified",verified_at=None)
             return
         verification=serializer.validated_data.get("verification_status",instance.verification_status)
-        serializer.save(verified_at=timezone.now() if verification!="unverified" else None)
+        if verification=="unverified":
+            verified_at=None
+        elif material_change or getattr(serializer,"verification_rechecked",False) or verification!=instance.verification_status:
+            verified_at=timezone.now()
+        else:
+            verified_at=instance.verified_at
+        serializer.save(verified_at=verified_at)
 
 
 class SavedOpportunityViewSet(ModelViewSet):
