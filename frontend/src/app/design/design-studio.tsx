@@ -40,6 +40,7 @@ export default function DesignStudio() {
   const [libraryImages, setLibraryImages] = useState<LibraryAsset[]>([]);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const [imagePickerLoading, setImagePickerLoading] = useState(false);
+  const [imageUploadBusy, setImageUploadBusy] = useState(false);
   const [imagePickerError, setImagePickerError] = useState("");
   const [workspaceId, setWorkspaceId] = useState("");
   const [active, setActive] = useState<Design | null>(null);
@@ -168,6 +169,34 @@ export default function DesignStudio() {
     const item: ElementItem = { id: crypto.randomUUID(), type, x: 100 + page.elements.length * 14, y: 100 + page.elements.length * 14, width: type === "text" ? 340 : type === "line" ? 260 : 220, height: type === "text" ? 90 : type === "line" ? 8 : 180, text: type === "text" ? "Your text here" : "", color: "#20251f", background: type === "text" || type === "line" ? "transparent" : "#dce8e5", fontSize: 44 };
     markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: [...p.elements, item] } : p)); setSelected(item.id);
   }
+  async function uploadAndInsertImage(file: File) {
+    if (!file.type.startsWith("image/") && !/\.(png|jpe?g|gif|webp|svg)$/i.test(file.name)) {
+      setImagePickerError("Choose a PNG, JPG, GIF, WebP or SVG image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImagePickerError("Images must be 5 MB or smaller.");
+      return;
+    }
+    setImageUploadBusy(true);
+    setImagePickerError("");
+    try {
+      const form = new FormData();
+      form.append("upload", file);
+      const response = await fetch("/api/files", { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.upload?.[0] || data.detail || "Image upload failed.");
+      const asset = data as LibraryAsset;
+      setLibraryImages(current => [asset, ...current.filter(item => item.id !== asset.id)]);
+      insertLibraryImage(asset);
+      setMessage("Image uploaded to Files and added to your design. Save your design to keep it.");
+    } catch (err) {
+      setImagePickerError(err instanceof Error ? err.message : "Image upload failed.");
+    } finally {
+      setImageUploadBusy(false);
+    }
+  }
+
   function insertLibraryImage(asset: LibraryAsset) {
     if (!page) return;
     const item: ElementItem = { id: crypto.randomUUID(), type: "image", x: 140, y: 130, width: 300, height: 220, src: "/api/files/" + asset.id + "/preview", color: "#ffffff" };
@@ -239,11 +268,11 @@ export default function DesignStudio() {
       <div className="studio-content"><section className="studio-intro"><div><p className="eyebrow">YOUR VISUAL WORKSPACE</p><h1>Make your ideas<br/><span>look like something.</span></h1><p>Start with a blank canvas, build your pages and export your work.</p></div><div className="studio-create design-create-panel">
           <div><label>1 · Choose a starting template</label><div className="design-template-grid">{templates.map(t => <button type="button" key={t.id} className={newTemplate === t.id ? "design-choice-card active" : "design-choice-card"} aria-pressed={newTemplate === t.id} onClick={() => setNewTemplate(t.id)}><strong>{t.label}</strong><small>{t.id === "blank" ? "Start with an empty page." : t.id === "event-flyer" ? "A ready-made event announcement." : t.id === "social-post" ? "A square post for social media." : t.id === "project-poster" ? "Present a project and its impact." : t.id === "cv" ? "A simple, editable student CV." : "A title page for a presentation."}</small><span>{newTemplate === t.id ? "Selected" : "Choose template"}</span></button>)}</div></div>
           <div><label>2 · Choose your page format</label><div className="design-format-grid">{formats.map(f => <button type="button" key={f.id} className={newFormat === f.id ? "design-format-choice active" : "design-format-choice"} aria-pressed={newFormat === f.id} onClick={() => setNewFormat(f.id)}><strong>{f.label}</strong><small>{f.width} × {f.height}</small></button>)}</div></div>
-          <div className="design-create-footer"><label htmlFor="design-workspace">3 · Save in</label><select id="design-workspace" value={workspaceId} onChange={e => setWorkspaceId(e.target.value)}><option value="">My personal space</option>{workspaces.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select><button onClick={() => void createDesign()} disabled={busy}>{busy ? "Creating…" : "Create selected design →"}</button></div>
+          <div className="design-create-footer"><label htmlFor="design-workspace">3 · Save in</label><select id="design-workspace" value={workspaceId} onChange={e => setWorkspaceId(e.target.value)}><option value="">My personal space</option>{workspaces.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select><p className="studio-muted" aria-live="polite">Selected: <strong>{templates.find(t => t.id === newTemplate)?.label}</strong> · {formats.find(f => f.id === newFormat)?.label}. Choose a template and format, then create your canvas.</p><button onClick={() => void createDesign()} disabled={busy}>{busy ? "Creating…" : "Create selected design →"}</button></div>
         </div></section>
       <div className="design-layout"><aside className="design-library"><h2>Your designs</h2>{documents.length ? documents.map(item => <button key={item.id} className={active?.id === item.id ? "studio-board-choice active" : "studio-board-choice"} onClick={() => void openDesign(item)}><strong>{item.title}</strong><small>{item.workspace_name || "Personal design"} · {item.format}</small></button>) : <p className="studio-muted">No designs yet. Create your first one.</p>}</aside>
       <section className="design-workspace">{active && page ? <>
-        {imagePickerOpen ? <div className="files-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setImagePickerOpen(false); }}><section className="files-preview-dialog" role="dialog" aria-modal="true" aria-label="Choose an image from Files"><header><div><p className="eyebrow">YOUR RESOURCE LIBRARY</p><h2>Choose an image</h2></div><button type="button" className="box-delete-button" onClick={() => setImagePickerOpen(false)}>Close</button></header><p className="studio-muted">Select an image already stored in your Files library. Access permissions remain the same as the original file.</p>{imagePickerLoading ? <p>Loading images…</p> : imagePickerError ? <p className="form-error">{imagePickerError}</p> : libraryImages.length ? <div className="design-image-picker">{libraryImages.map(asset => <button type="button" key={asset.id} onClick={() => insertLibraryImage(asset)}><img src={"/api/files/" + asset.id + "/preview"} alt="" /><span>{asset.original_name}</span></button>)}</div> : <div className="boxes-empty"><h3>No supported images found.</h3><p>Upload a PNG, JPG, GIF, WebP or SVG in Files, then return here.</p><Link className="box-open-button" href="/files">Open Files library</Link></div>}</section></div> : null}
+        {imagePickerOpen ? <div className="files-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setImagePickerOpen(false); }}><section className="files-preview-dialog" role="dialog" aria-modal="true" aria-label="Choose an image from Files"><header><div><p className="eyebrow">YOUR RESOURCE LIBRARY</p><h2>Choose an image</h2></div><button type="button" className="box-delete-button" onClick={() => setImagePickerOpen(false)}>Close</button></header><p className="studio-muted">Choose an image already in Files, or upload one here. The uploaded image is also saved in your Files library.</p><label className="design-upload-inline"><span>{imageUploadBusy ? "Uploading image…" : "Upload an image (PNG, JPG, GIF, WebP or SVG · max 5 MB)"}</span><input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" disabled={imageUploadBusy} onChange={event => { const file = event.target.files?.[0]; if (file) void uploadAndInsertImage(file); event.currentTarget.value = ""; }}/></label>{imagePickerLoading ? <p>Loading images…</p> : imagePickerError ? <p className="form-error">{imagePickerError}</p> : libraryImages.length ? <div className="design-image-picker">{libraryImages.map(asset => <button type="button" key={asset.id} onClick={() => insertLibraryImage(asset)}><img src={"/api/files/" + asset.id + "/preview"} alt="" /><span>{asset.original_name}</span></button>)}</div> : <div className="boxes-empty"><h3>No supported images found.</h3><p>Upload a PNG, JPG, GIF, WebP or SVG in Files, then return here.</p><Link className="box-open-button" href="/files">Open Files library</Link></div>}</section></div> : null}
         <div className="design-topbar"><input aria-label="Design title" value={title} onChange={e => { setTitle(e.target.value); setDirty(true); }} maxLength={140}/><label className="design-format-control">Page size <select aria-label="Change page format" value={active.format} onChange={e => void changeActiveFormat(e.target.value)}>{formats.map(format => <option key={format.id} value={format.id}>{format.label}</option>)}</select></label><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Unsaved changes" : "Saved"}</span><button className="design-export-button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/Cmd + Z)">Undo</button><button className="design-export-button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl/Cmd + Shift + Z)">Redo</button><button className="studio-save" onClick={saveDesign} disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button><button className="design-export-button" onClick={downloadPng}>PNG</button><button className="design-export-button" onClick={downloadSvg}>SVG</button><button className="design-export-button" onClick={() => window.print()}>Print / PDF</button></div>
         <div className="design-toolbar"><span>ADD</span><button onClick={() => addElement("text")}>T Text</button><button onClick={() => addElement("rect")}>□ Shape</button><button onClick={() => addElement("circle")}>○ Circle</button><button onClick={() => addElement("line")}>／ Line</button><button onClick={() => addElement("image")}>▧ Choose image from Files</button><span className="design-toolbar-spacer"/><button onClick={duplicateSelected} disabled={!selected}>Duplicate element</button><button onClick={() => moveLayer(1)} disabled={!selected}>Bring forward</button><button onClick={() => moveLayer(-1)} disabled={!selected}>Send backward</button><button onClick={() => { if (selected) { markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: p.elements.filter(el => el.id !== selected) } : p)); setSelected(null); } }} disabled={!selected}>Delete selected</button><button onClick={deleteDesign}>Delete design</button></div>
         <div className="design-canvas-area"><div className="design-stage" ref={stageRef} style={{ width: "min(100%, 820px)", aspectRatio: `${active.width}/${active.height}`, background: page.background }} onPointerDown={() => setSelected(null)} onPointerMove={moveStagePointer} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
