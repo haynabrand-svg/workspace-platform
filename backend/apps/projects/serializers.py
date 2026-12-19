@@ -52,11 +52,12 @@ class ProjectSerializer(serializers.ModelSerializer):
     tasks = TaskSerializer(many=True, read_only=True)
     task_count = serializers.IntegerField(read_only=True)
     completed_task_count = serializers.IntegerField(read_only=True)
+    can_manage = serializers.SerializerMethodField()
 
     class Meta:
         model = Project
-        fields = ["id", "owner", "workspace", "box", "name", "description", "status", "priority", "due_date", "tasks", "task_count", "completed_task_count", "created_at", "updated_at"]
-        read_only_fields = ["id", "owner", "tasks", "task_count", "completed_task_count", "created_at", "updated_at"]
+        fields = ["id", "owner", "workspace", "box", "name", "description", "status", "priority", "due_date", "tasks", "task_count", "completed_task_count", "team_roles", "can_manage", "created_at", "updated_at"]
+        read_only_fields = ["id", "owner", "tasks", "task_count", "completed_task_count", "can_manage", "created_at", "updated_at"]
 
     def get_fields(self):
         fields = super().get_fields()
@@ -64,6 +65,15 @@ class ProjectSerializer(serializers.ModelSerializer):
         if request and request.user.is_authenticated:
             fields["workspace"].queryset = Workspace.objects.filter(memberships__user=request.user)
         return fields
+
+    def get_can_manage(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        if obj.owner_id == request.user.id:
+            return True
+        role = WorkspaceMembership.objects.filter(workspace_id=obj.workspace_id, user=request.user).values_list("role", flat=True).first() if obj.workspace_id else None
+        return role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}
 
     def validate(self, attrs):
         request = self.context.get("request")
@@ -80,6 +90,24 @@ class ProjectSerializer(serializers.ModelSerializer):
 
         if workspace and request and not WorkspaceMembership.objects.filter(workspace=workspace, user=request.user).exists():
             raise serializers.ValidationError({"workspace": "You must be a member of this Workspace."})
+
+        team_roles = attrs.get("team_roles", self.instance.team_roles if self.instance else {})
+        if not isinstance(team_roles, dict):
+            raise serializers.ValidationError({"team_roles": "Team roles must be an object keyed by member ID."})
+        allowed_members = set(WorkspaceMembership.objects.filter(workspace=workspace).values_list("user_id", flat=True)) if workspace else {self.instance.owner_id if self.instance else request.user.id}
+        cleaned_roles = {}
+        for member_id, role_title in team_roles.items():
+            try:
+                member_id_int = int(member_id)
+            except (TypeError, ValueError):
+                raise serializers.ValidationError({"team_roles": "Each team role key must be a valid member ID."})
+            if member_id_int not in allowed_members:
+                raise serializers.ValidationError({"team_roles": "Roles can only be assigned to members of this project."})
+            if not isinstance(role_title, str) or len(role_title.strip()) > 80:
+                raise serializers.ValidationError({"team_roles": "Each role must be text of at most 80 characters."})
+            if role_title.strip():
+                cleaned_roles[str(member_id_int)] = role_title.strip()
+        attrs["team_roles"] = cleaned_roles
         return attrs
 
     def validate_box(self, box):
