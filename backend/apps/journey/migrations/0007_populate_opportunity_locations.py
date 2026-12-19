@@ -4,11 +4,12 @@ from django.db import migrations
 def populate_locations(apps, schema_editor):
     Opportunity = apps.get_model("journey", "Opportunity")
     records = [
-        ("NTU BBus Honours", "Singapore", "Singapore", "in_person"),
+        ("Bachelor of Business (BBus) with Honours", "Singapore", "Singapore", "in_person"),
         ("UCL Global Undergraduate Scholarship", "United Kingdom", "London", "in_person"),
-        ("University of Stirling Undergraduate Africa Scholarship", "United Kingdom", "Stirling", "in_person"),
-        ("Stanford AIMI Summer Research Internship 2027", "United States", "", "online"),
+        ("Undergraduate Africa Scholarship", "United Kingdom", "Stirling", "in_person"),
+        ("AIMI Summer Research Internship 2027", "United States", "", "online"),
         ("UN Volunteers — Online Volunteering Assignments", "Worldwide", "", "online"),
+        ("Harvard Summer School — High School Programs 2027", "United States", "Cambridge", "unknown"),
         ("Vice-Chancellor's Africa Undergraduate Scholarship (September 2027)", "United Kingdom", "Dundee", "in_person"),
     ]
     for title, country, city, mode in records:
