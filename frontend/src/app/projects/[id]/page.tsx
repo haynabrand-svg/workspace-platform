@@ -6,7 +6,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import LogoutButton from "../../logout-button";
 
 type Task = { id:number; title:string; description:string; status:"todo"|"in_progress"|"done"; priority:string; due_date:string|null; assignee:number|null; assignee_username:string|null };
-type Project = { id:number; owner:number; workspace:number|null; name:string; description:string; status:string; priority:string; due_date:string|null; tasks:Task[]; task_count:number; completed_task_count:number };
+type Project = { id:number; owner:number; workspace:number|null; name:string; description:string; status:string; priority:string; due_date:string|null; tasks:Task[]; task_count:number; completed_task_count:number; team_roles:Record<string,string>; can_manage:boolean };
 type Member = { user_id:number; username:string; role:string };
 
 function deadlineLabel(value:string|null) {
@@ -25,6 +25,8 @@ export default function ProjectDetailPage() {
   const id = params.id;
   const [project,setProject]=useState<Project|null>(null);
   const [members,setMembers]=useState<Member[]>([]);
+  const [roleDrafts,setRoleDrafts]=useState<Record<string,string>>({});
+  const [roleSaving,setRoleSaving]=useState<number|null>(null);
   const [taskTitle,setTaskTitle]=useState("");
   const [taskDue,setTaskDue]=useState("");
   const [taskAssignee,setTaskAssignee]=useState("");
@@ -40,6 +42,7 @@ export default function ProjectDetailPage() {
       const data=await response.json();
       if(!response.ok) throw new Error(data.detail||"Project could not be loaded.");
       setProject(data);
+      setRoleDrafts(data.team_roles||{});
       if(data.workspace){
         const m=await fetch("/api/workspaces/"+data.workspace+"/members",{cache:"no-store"});
         if(m.ok) setMembers(await m.json());
@@ -50,6 +53,21 @@ export default function ProjectDetailPage() {
     finally { setLoading(false); }
   },[id]);
   useEffect(()=>{void Promise.resolve().then(load);},[load]);
+
+  async function saveTeamRole(member:Member) {
+    if(!project||!project.can_manage) return;
+    setRoleSaving(member.user_id);setError("");setNotice("");
+    const next={...(project.team_roles||{})};
+    const value=(roleDrafts[String(member.user_id)]||"").trim();
+    if(value) next[String(member.user_id)]=value; else delete next[String(member.user_id)];
+    try {
+      const response=await fetch("/api/projects/"+id,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({team_roles:next})});
+      const data=await response.json().catch(()=>null);
+      if(!response.ok) throw new Error(data?.team_roles?.[0]||data?.detail||"Team role could not be saved.");
+      setProject(data);setRoleDrafts(data.team_roles||{});setNotice("Team responsibility saved for "+member.username+".");
+    } catch(e) {setError(e instanceof Error?e.message:"Team role could not be saved.");}
+    finally {setRoleSaving(null);}
+  }
 
   async function updateTask(task:Task, patch:Partial<Task>) {
     setError(""); setNotice("");
@@ -93,6 +111,15 @@ export default function ProjectDetailPage() {
         </div>
         {projectNeedsAttention?<section className="project-deadline-alert" role="status"><div><p className="eyebrow">DEADLINE REMINDER</p><h2>Some deadlines need attention</h2><p>{dueUrgent?"Project deadline: "+due+". ":""}{urgentTasks.length?urgentTasks.length+" open task"+(urgentTasks.length===1?"":"s")+" due within 7 days or overdue.":""}</p></div>{urgentTasks.length?<ul>{urgentTasks.map(task=><li key={task.id}><strong>{task.title}</strong><span>{deadlineLabel(task.due_date)}{task.assignee_username?" · "+task.assignee_username:""}</span></li>)}</ul>:null}</section>:null}
         {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p className="form-success" role="status">{notice}</p>}
+        <section className="dashboard-panel project-team-roles">
+          <div className="panel-heading"><div><p className="eyebrow">WHO DOES WHAT</p><h2>Team roles &amp; responsibilities</h2><p>Give each teammate a clear role in this project. You can still assign individual tasks below.</p></div></div>
+          <div className="project-team-role-list">{members.map(member=><div className="project-team-role-row" key={member.user_id}>
+            <div className="project-team-role-member"><strong>{member.username}</strong><small>Workspace access: {member.role}</small></div>
+            <label>Project role<input maxLength={80} value={roleDrafts[String(member.user_id)]||""} disabled={!project.can_manage} onChange={e=>setRoleDrafts(current=>({...current,[String(member.user_id)]:e.target.value}))} placeholder="e.g. Research lead, designer, presenter"/></label>
+            <button type="button" className="primary-button" disabled={!project.can_manage||roleSaving===member.user_id} onClick={()=>void saveTeamRole(member)}>{roleSaving===member.user_id?"Saving…":"Save role"}</button>
+          </div>)}</div>
+          {!project.can_manage?<p className="studio-muted">Only the project owner or a workspace owner/admin can edit team roles.</p>:null}
+        </section>
         <section className="dashboard-panel project-task-create"><div className="panel-heading"><div><p className="eyebrow">DIVIDE THE WORK</p><h2>Assign a task</h2><p>Give each teammate a clear responsibility and deadline.</p></div></div>
           <form className="journey-profile-form" onSubmit={createTask}>
             <label>Task title<input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="e.g. Research local water data" required/></label>
