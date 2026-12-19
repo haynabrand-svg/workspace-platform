@@ -21,7 +21,6 @@ class OpportunitySerializer(serializers.ModelSerializer):
     is_institution_confirmed=serializers.SerializerMethodField()
     class Meta:
         model=Opportunity
-        fields="__all__"
         exclude=["verification_notes"]
         read_only_fields=["created_by","created_at","updated_at","verified_at"]
     def get_is_verified(self,obj): return bool(obj.verified_at and obj.verification_status != "unverified")
