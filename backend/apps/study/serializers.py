@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from django.db import transaction
 from rest_framework import serializers
 
 from .models import Course, StudyItem
@@ -12,6 +15,8 @@ class CourseSerializer(serializers.ModelSerializer):
 
 class StudyItemSerializer(serializers.ModelSerializer):
     course_name = serializers.CharField(source="course.name", read_only=True, default="")
+    recurrence = serializers.ChoiceField(choices=[("none","Does not repeat"),("weekly","Every week"),("biweekly","Every two weeks")], write_only=True, required=False, default="none")
+    repeat_until = serializers.DateField(write_only=True, required=False)
 
     class Meta:
         model = StudyItem
@@ -22,3 +27,43 @@ class StudyItemSerializer(serializers.ModelSerializer):
         if value and value.owner_id != self.context["request"].user.id:
             raise serializers.ValidationError("Choose one of your own courses.")
         return value
+
+    def validate(self, attrs):
+        recurrence = attrs.get("recurrence", "none")
+        repeat_until = attrs.get("repeat_until")
+        scheduled_at = attrs.get("scheduled_at")
+        if recurrence != "none":
+            if not scheduled_at:
+                raise serializers.ValidationError({"scheduled_at": "A start time is required for recurring classes."})
+            if not repeat_until:
+                raise serializers.ValidationError({"repeat_until": "Choose an end date for the recurring schedule."})
+            if repeat_until < scheduled_at.date():
+                raise serializers.ValidationError({"repeat_until": "The repeat-until date must be on or after the first class."})
+            if repeat_until > scheduled_at.date() + timedelta(days=365):
+                raise serializers.ValidationError({"repeat_until": "Recurring schedules can be created up to one year ahead."})
+        return attrs
+
+    def create(self, validated_data):
+        recurrence = validated_data.pop("recurrence", "none")
+        repeat_until = validated_data.pop("repeat_until", None)
+        with transaction.atomic():
+            first = super().create(validated_data)
+            if recurrence != "none" and repeat_until:
+                interval_days = 7 if recurrence == "weekly" else 14
+                occurrence = first.scheduled_at + timedelta(days=interval_days)
+                while occurrence.date() <= repeat_until:
+                    clone = {
+                        "owner": first.owner,
+                        "course": first.course,
+                        "title": first.title,
+                        "item_type": first.item_type,
+                        "description": first.description,
+                        "due_date": first.due_date + timedelta(days=interval_days) if first.due_date else None,
+                        "scheduled_at": occurrence,
+                        "estimated_minutes": first.estimated_minutes,
+                        "status": first.status,
+                        "priority": first.priority,
+                    }
+                    StudyItem.objects.create(**clone)
+                    occurrence += timedelta(days=interval_days)
+        return first
