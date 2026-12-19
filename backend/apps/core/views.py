@@ -73,10 +73,14 @@ class OverviewView(APIView):
         today = timezone.localdate()
         task_overdue = tasks.exclude(status="done").filter(due_date__lt=today).count()
         deadline_alerts = []
-        due_tasks = tasks.exclude(status="done").filter(due_date__isnull=False, due_date__lte=today + timedelta(days=7)).select_related("project", "assignee").order_by("due_date")[:10]
+        task_deadlines = tasks.exclude(status="done").filter(due_date__isnull=False)
+        due_tasks = list(task_deadlines.filter(due_date__lt=today).select_related("project", "assignee").order_by("-due_date")[:5])
+        due_tasks += list(task_deadlines.filter(due_date__gte=today, due_date__lte=today + timedelta(days=7)).select_related("project", "assignee").order_by("due_date")[:10])
         for task in due_tasks:
             deadline_alerts.append({"type":"task","id":task.id,"title":task.title,"project_id":task.project_id,"project_name":task.project.name,"due_date":task.due_date.isoformat(),"status":task.status,"assignee":task.assignee.get_username() if task.assignee else "Unassigned","is_overdue":task.due_date < today})
-        due_projects = projects.exclude(status="completed").filter(due_date__isnull=False, due_date__lte=today + timedelta(days=7)).order_by("due_date")[:5]
+        project_deadlines = projects.exclude(status="completed").filter(due_date__isnull=False)
+        due_projects = list(project_deadlines.filter(due_date__lt=today).order_by("-due_date")[:3])
+        due_projects += list(project_deadlines.filter(due_date__gte=today, due_date__lte=today + timedelta(days=7)).order_by("due_date")[:5])
         for project in due_projects:
             deadline_alerts.append({"type":"project","id":project.id,"title":project.name,"project_id":project.id,"project_name":project.name,"due_date":project.due_date.isoformat(),"status":project.status,"assignee":"","is_overdue":project.due_date < today})
         deadline_alerts.sort(key=lambda item:item["due_date"])
