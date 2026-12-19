@@ -28,6 +28,8 @@ class OpportunitySerializer(serializers.ModelSerializer):
     def get_is_verified(self,obj): return bool(obj.verified_at and obj.verification_status != "unverified" and obj.verified_at >= timezone.now()-timedelta(days=30))
     def get_verification_label(self,obj):
         label=dict(Opportunity.VERIFICATION_STATUSES).get(obj.verification_status, "Not verified")
+        if obj.verification_status != "unverified" and not obj.verified_at:
+            return label+" — verification date missing; review required"
         if obj.verified_at and obj.verification_status != "unverified" and obj.verified_at < timezone.now()-timedelta(days=30):
             return label+" — review due (last checked "+obj.verified_at.date().isoformat()+")"
         return label
