@@ -101,12 +101,41 @@ export default function DesignStudio() {
   async function createDesign() {
     setBusy(true); setError(""); setMessage("");
     try {
-      const response = await fetch("/api/designs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: "Untitled design", format: newFormat, workspace: workspaceId || null }) });
-      let data = await response.json(); if (!response.ok) throw new Error(data.detail || "Design could not be created.");
-      const format = formats.find(f => f.id === newFormat) || formats[0]; const starter = starterPage(newTemplate, format.width, format.height);
-      if (newTemplate !== "blank") { const saved = await fetch(`/api/designs/${data.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ pages: [starter], expected_version: data.version }) }); data = await saved.json(); if (!saved.ok) throw new Error(data.detail || "The starter template could not be applied."); }
-      await load(); setActive(data); setTitle(data.title); setPages(data.pages); resetHistory(); setPageIndex(0); setSelected(null); setDirty(false); setMessage(newTemplate === "blank" ? "New blank design created." : "Starter template added. Customize every element.");
+      const format = formats.find(f => f.id === newFormat) || formats[0];
+      const starter = starterPage(newTemplate, format.width, format.height);
+      const response = await fetch("/api/designs", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ title: "Untitled design", format: newFormat, workspace: workspaceId || null, pages: [starter] }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Design could not be created.");
+      await load(); setActive(data); setTitle(data.title); setPages(data.pages); resetHistory(); setPageIndex(0); setSelected(null); setDirty(false);
+      setMessage(newTemplate === "blank" ? "Blank canvas created. Add text, shapes or images to begin." : `${templates.find(t => t.id === newTemplate)?.label || "Template"} created. Select an element to customize it.`);
     } catch (e) { setError(e instanceof Error ? e.message : "Design creation failed."); } finally { setBusy(false); }
+  }
+
+  async function changeActiveFormat(formatId: string) {
+    if (!active || formatId === active.format) return;
+    const nextFormat = formats.find(item => item.id === formatId);
+    if (!nextFormat) return;
+    if (dirty && !window.confirm("Apply this new page format and keep your current design scaled to fit?")) return;
+    const scaleX = nextFormat.width / active.width;
+    const scaleY = nextFormat.height / active.height;
+    const nextPages = pages.map(current => ({
+      ...current,
+      elements: current.elements.map(element => ({
+        ...element,
+        x: element.x * scaleX,
+        y: element.y * scaleY,
+        width: element.width * scaleX,
+        height: element.height * scaleY,
+        fontSize: element.fontSize ? element.fontSize * Math.sqrt(scaleX * scaleY) : element.fontSize,
+      })),
+    }));
+    setPages(nextPages); setActive({ ...active, format: formatId, width: nextFormat.width, height: nextFormat.height });
+    setDirty(true); setMessage(`Page format changed to ${nextFormat.label}. Save to keep this change.`);
+    setSelected(null); resetHistory();
   }
   async function openDesign(item: Design) {
     if (dirty && !window.confirm("Discard unsaved changes and open another design?")) return;
@@ -116,7 +145,7 @@ export default function DesignStudio() {
   }
   async function saveDesign() {
     if (!active) return; setBusy(true); setError(""); setMessage("");
-    try { const response = await fetch(`/api/designs/${active.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, pages, expected_version: active.version }) }); const data = await response.json(); if (response.status === 409) throw new Error(data.detail || "This design has changed elsewhere. Reload before saving."); if (!response.ok) throw new Error(data.detail || "Design could not be saved."); setActive(data); setDirty(false); setMessage("Design saved."); await load(); }
+    try { const response = await fetch(`/api/designs/${active.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ title, pages, format: active.format, expected_version: active.version }) }); const data = await response.json(); if (response.status === 409) throw new Error(data.detail || "This design has changed elsewhere. Reload before saving."); if (!response.ok) throw new Error(data.detail || "Design could not be saved."); setActive(data); setDirty(false); setMessage("Design saved."); await load(); }
     catch (e) { setError(e instanceof Error ? e.message : "Save failed."); } finally { setBusy(false); }
   }
   async function deleteDesign() {
@@ -211,7 +240,7 @@ export default function DesignStudio() {
       <div className="design-layout"><aside className="design-library"><h2>Your designs</h2>{documents.length ? documents.map(item => <button key={item.id} className={active?.id === item.id ? "studio-board-choice active" : "studio-board-choice"} onClick={() => void openDesign(item)}><strong>{item.title}</strong><small>{item.workspace_name || "Personal design"} · {item.format}</small></button>) : <p className="studio-muted">No designs yet. Create your first one.</p>}</aside>
       <section className="design-workspace">{active && page ? <>
         {imagePickerOpen ? <div className="files-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setImagePickerOpen(false); }}><section className="files-preview-dialog" role="dialog" aria-modal="true" aria-label="Choose an image from Files"><header><div><p className="eyebrow">YOUR RESOURCE LIBRARY</p><h2>Choose an image</h2></div><button type="button" className="box-delete-button" onClick={() => setImagePickerOpen(false)}>Close</button></header><p className="studio-muted">Select an image already stored in your Files library. Access permissions remain the same as the original file.</p>{imagePickerLoading ? <p>Loading images…</p> : imagePickerError ? <p className="form-error">{imagePickerError}</p> : libraryImages.length ? <div className="design-image-picker">{libraryImages.map(asset => <button type="button" key={asset.id} onClick={() => insertLibraryImage(asset)}><img src={"/api/files/" + asset.id + "/preview"} alt="" /><span>{asset.original_name}</span></button>)}</div> : <div className="boxes-empty"><h3>No supported images found.</h3><p>Upload a PNG, JPG, GIF, WebP or SVG in Files, then return here.</p><Link className="box-open-button" href="/files">Open Files library</Link></div>}</section></div> : null}
-        <div className="design-topbar"><input aria-label="Design title" value={title} onChange={e => { setTitle(e.target.value); setDirty(true); }} maxLength={140}/><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Unsaved changes" : "Saved"}</span><button className="design-export-button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/Cmd + Z)">Undo</button><button className="design-export-button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl/Cmd + Shift + Z)">Redo</button><button className="studio-save" onClick={saveDesign} disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button><button className="design-export-button" onClick={downloadPng}>PNG</button><button className="design-export-button" onClick={downloadSvg}>SVG</button><button className="design-export-button" onClick={() => window.print()}>Print / PDF</button></div>
+        <div className="design-topbar"><input aria-label="Design title" value={title} onChange={e => { setTitle(e.target.value); setDirty(true); }} maxLength={140}/><label className="design-format-control">Page size <select aria-label="Change page format" value={active.format} onChange={e => void changeActiveFormat(e.target.value)}>{formats.map(format => <option key={format.id} value={format.id}>{format.label}</option>)}</select></label><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Unsaved changes" : "Saved"}</span><button className="design-export-button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/Cmd + Z)">Undo</button><button className="design-export-button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl/Cmd + Shift + Z)">Redo</button><button className="studio-save" onClick={saveDesign} disabled={busy || !dirty}>{busy ? "Saving…" : "Save"}</button><button className="design-export-button" onClick={downloadPng}>PNG</button><button className="design-export-button" onClick={downloadSvg}>SVG</button><button className="design-export-button" onClick={() => window.print()}>Print / PDF</button></div>
         <div className="design-toolbar"><span>ADD</span><button onClick={() => addElement("text")}>T Text</button><button onClick={() => addElement("rect")}>□ Shape</button><button onClick={() => addElement("circle")}>○ Circle</button><button onClick={() => addElement("line")}>／ Line</button><button onClick={() => addElement("image")}>▧ Choose image from Files</button><span className="design-toolbar-spacer"/><button onClick={duplicateSelected} disabled={!selected}>Duplicate element</button><button onClick={() => moveLayer(1)} disabled={!selected}>Bring forward</button><button onClick={() => moveLayer(-1)} disabled={!selected}>Send backward</button><button onClick={() => { if (selected) { markPages(pages.map((p, i) => i === pageIndex ? { ...p, elements: p.elements.filter(el => el.id !== selected) } : p)); setSelected(null); } }} disabled={!selected}>Delete selected</button><button onClick={deleteDesign}>Delete design</button></div>
         <div className="design-canvas-area"><div className="design-stage" ref={stageRef} style={{ width: "min(100%, 820px)", aspectRatio: `${active.width}/${active.height}`, background: page.background }} onPointerDown={() => setSelected(null)} onPointerMove={moveStagePointer} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
           {page.elements.map(el => <div key={el.id} className={selected === el.id ? "design-element selected" : "design-element"} style={{ left: `${el.x / active.width * 100}%`, top: `${el.y / active.height * 100}%`, width: `${el.width / active.width * 100}%`, height: `${el.height / active.height * 100}%`, transform: `rotate(${el.rotation || 0}deg)`, color: el.color || "#20251f", background: el.type === "text" || el.type === "line" || el.type === "image" ? "transparent" : el.background || "#dce8e5", fontSize: `clamp(10px, ${(el.fontSize || 44) / active.width * 100}cqw, 100px)` }} onPointerDown={e => onStagePointerDown(e, el)}>{el.type === "text" ? <span>{el.text}</span> : el.type === "image" ? <img src={el.src} alt="" draggable={false}/> : el.type === "line" ? <div className="design-line" style={{ background: el.color || "#20251f" }}/> : null}{selected === el.id ? <button className="design-resize" aria-label="Resize element" onPointerDown={e => onStagePointerDown(e, el, "resize")}/> : null}</div>)}
