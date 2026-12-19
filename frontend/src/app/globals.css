@@ -1704,3 +1704,10 @@ body {
   .design-format-control { width: 100%; }
   .design-format-control select { flex: 1; max-width: none; }
 }
+
+
+/* Design Studio: direct image upload and prominent student entry */
+.design-upload-inline { display:grid; gap:8px; margin:12px 0 16px; padding:14px; border:1px dashed var(--accent); border-radius:10px; background:var(--soft); color:var(--ink); font-size:12px; }
+.design-upload-inline input { width:100%; font:inherit; font-size:11px; }
+.module-card-featured { border-color:color-mix(in srgb,var(--accent) 55%,white); background:linear-gradient(145deg,#fff,var(--soft)); }
+.module-card-featured h3 { color:var(--accent-dark); }
