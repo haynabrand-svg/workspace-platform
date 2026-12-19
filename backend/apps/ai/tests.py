@@ -1,4 +1,4 @@
-import os
+from unittest.mock import patch
 
 from cryptography.fernet import Fernet
 from django.contrib.auth import get_user_model
@@ -67,6 +67,31 @@ class ProviderCredentialTests(TestCase):
                 format="json",
             )
         self.assertEqual(response.status_code, 400)
+
+    @patch("apps.ai.views._provider_reply", return_value="CONNECTED")
+    def test_provider_connection_check_verifies_only_the_signed_in_users_key(self, mocked_reply):
+        with self.settings(AI_CREDENTIAL_ENCRYPTION_KEY=self.key):
+            self.client.post("/api/v1/ai/providers/", {"provider": "openai", "api_key": "sk-test", "default_model": "gpt-4o-mini"}, format="json")
+            response = self.client.post("/api/v1/ai/providers/verify/", {"provider": "openai"}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(ProviderCredential.objects.get(user=self.user, provider="openai").verified_at)
+        mocked_reply.assert_called_once()
+
+    @patch("apps.ai.views._provider_reply", return_value="Here is a useful explanation.")
+    def test_ai_assist_requires_explicit_consent_and_sends_only_prompt(self, mocked_reply):
+        with self.settings(AI_CREDENTIAL_ENCRYPTION_KEY=self.key):
+            self.client.post("/api/v1/ai/providers/", {"provider": "openai", "api_key": "sk-test"}, format="json")
+            refused = self.client.post("/api/v1/ai/assist/", {"provider": "openai", "prompt": "Explain photosynthesis."}, format="json")
+            self.assertEqual(refused.status_code, 400)
+            response = self.client.post("/api/v1/ai/assist/", {"provider": "openai", "prompt": "Explain photosynthesis.", "consent": True}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["answer"], "Here is a useful explanation.")
+        self.assertIn("Only the text you entered was sent", response.data["notice"])
+        mocked_reply.assert_called_once_with(ProviderCredential.objects.get(user=self.user, provider="openai"), "Explain photosynthesis.")
+
+    def test_ai_assist_cannot_use_another_users_provider_credential(self):
+        response = self.client.post("/api/v1/ai/assist/", {"provider": "openai", "prompt": "Hello", "consent": True}, format="json")
+        self.assertEqual(response.status_code, 404)
 
     def test_invalid_provider_is_rejected(self):
         response = self.client.post("/api/v1/ai/providers/", {"provider": "unknown", "api_key": "secret"}, format="json")
