@@ -248,7 +248,7 @@ class JourneyApiTests(APITestCase):
 
     def test_global_university_directory_contains_multiple_regions_and_searchable_aliases(self):
         universities = Opportunity.objects.filter(category="university", status="published")
-        self.assertGreaterEqual(universities.count(), 30)
+        self.assertGreaterEqual(universities.count(), 33)
         self.assertTrue(Opportunity.objects.filter(category="internship", organization="CERN", deadline=date(2027, 1, 21)).exists())
         self.assertTrue(Opportunity.objects.filter(category="internship", organization="King Abdullah University of Science and Technology (KAUST)").exists())
         response = self.client.get("/api/v1/journey/opportunities/matches/?q=NUS")
