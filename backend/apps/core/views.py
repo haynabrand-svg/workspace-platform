@@ -104,6 +104,7 @@ class OverviewView(APIView):
                     "tasks_done": task_done,
                     "tasks_in_progress": task_in_progress,
                     "tasks_overdue": task_overdue,
+                    "deadlines_due_soon": sum(1 for item in deadline_alerts if not item["is_overdue"]),
                     "task_completion_percent": round((task_done / task_total) * 100) if task_total else 0,
                 },
                 "boxes": boxes,
