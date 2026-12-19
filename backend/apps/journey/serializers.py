@@ -52,6 +52,10 @@ class OpportunityCurationSerializer(serializers.ModelSerializer):
         source_url=attrs.get("source_url",getattr(self.instance,"source_url",""))
         source_name=attrs.get("source_name",getattr(self.instance,"source_name",""))
         notes=attrs.get("verification_notes",getattr(self.instance,"verification_notes",""))
+        min_duration=attrs.get("duration_min_months",getattr(self.instance,"duration_min_months",None))
+        max_duration=attrs.get("duration_max_months",getattr(self.instance,"duration_max_months",None))
+        if min_duration and max_duration and min_duration>max_duration:
+            raise serializers.ValidationError({"duration_max_months":"Maximum duration must be at least the minimum duration."})
         official_url=attrs.get("official_url",getattr(self.instance,"official_url",""))
         if publication=="published" and not official_url:
             raise serializers.ValidationError({"official_url":"A published opportunity must link to its official information page."})
