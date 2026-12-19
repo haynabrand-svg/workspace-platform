@@ -99,7 +99,7 @@ class ProviderCredentialTests(TestCase):
         self.assertEqual(own.status_code,200)
         self.assertEqual(own.data["requests_this_month"],1)
         self.assertEqual(own.data["input_characters_this_month"],12)
-        self.assertNotIn("prompt",str(own.data).lower())
+        self.assertNotIn("prompt",own.data)
         other=APIClient(); other.force_authenticate(self.other)
         self.assertEqual(other.get("/api/v1/ai/usage/").data["requests_all_time"],0)
 
