@@ -114,7 +114,7 @@ class JourneyApiTests(APITestCase):
         self.assertTrue(any("grading scale differs" in item for item in result["missing_information"]))
 
     def test_student_can_export_own_documents_as_docx_and_pdf(self):
-        document=StudentDocument.objects.create(user=self.user,kind="cv",title="My CV",content="MY PROFILE\\nA factual student CV\\nEDUCATION\\nBachelor's degree")
+        document=StudentDocument.objects.create(user=self.user,kind="cv",title="My CV",content="MY PROFILE\nA factual student CV\nEDUCATION\nBachelor's degree")
         docx=self.client.get(f"/api/v1/journey/documents/{document.id}/export/?file_format=docx")
         self.assertEqual(docx.status_code,200)
         self.assertEqual(docx["Content-Type"],"application/vnd.openxmlformats-officedocument.wordprocessingml.document")
@@ -194,7 +194,7 @@ class JourneyApiTests(APITestCase):
         self.assertIn("Berlin", response.data["cities_by_country"]["Germany"])
 
     def test_document_export_accepts_frontend_format_parameter(self):
-        document = StudentDocument.objects.create(user=self.user, kind="cv", title="Export test", content="## CONTACT DETAILS\\nEmail: student@example.org")
+        document = StudentDocument.objects.create(user=self.user, kind="cv", title="Export test", content="## CONTACT DETAILS\nEmail: student@example.org")
         response = self.client.get(f"/api/v1/journey/documents/{document.id}/export/?format=pdf")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/pdf")
@@ -216,7 +216,7 @@ class JourneyApiTests(APITestCase):
         document = StudentDocument.objects.create(user=self.user, kind="cv", title="Old title", content="Old content")
         response = self.client.patch(
             f"/api/v1/journey/documents/{document.id}/",
-            {"title": "Updated CV", "content": "## CONTACT DETAILS\\nEmail: updated@example.org"},
+            {"title": "Updated CV", "content": "## CONTACT DETAILS\nEmail: updated@example.org"},
             format="json",
         )
         self.assertEqual(response.status_code, 200)
