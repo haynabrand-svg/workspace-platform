@@ -55,6 +55,8 @@ class OpportunityCurationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"official_url":"A published opportunity must link to its official information page."})
         if publication=="published" and status=="unverified":
             raise serializers.ValidationError({"verification_status":"Check the official source before publishing this opportunity."})
+        if publication=="published" and self.instance and self.instance.verified_at and self.instance.verified_at < timezone.now()-timedelta(days=30) and not self.verification_rechecked:
+            raise serializers.ValidationError({"verification_rechecked":"This source check is older than 30 days. Recheck the official source before publishing."})
         if status=="public_source" and (not source_url or not source_name):
             raise serializers.ValidationError("Public-source verification requires a named source and source URL.")
         if status in {"institution_confirmed","partner_confirmed"} and len(notes.strip())<20:
