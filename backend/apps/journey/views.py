@@ -54,7 +54,7 @@ class OpportunityViewSet(ModelViewSet):
         delivery=self.request.query_params.get("delivery","").strip()
         if delivery in {"in_person","online","hybrid","unknown"}: qs=qs.filter(delivery_mode=delivery)
         compensation=self.request.query_params.get("compensation","").strip()
-        if compensation in {"paid","stipend","expenses_covered","unpaid","unknown"}: qs=qs.filter(compensation_type=compensation)
+        if compensation in {"paid","stipend","expenses_covered","tuition_waiver","unpaid","unknown"}: qs=qs.filter(compensation_type=compensation)
         duration=self.request.query_params.get("duration_months","").strip()
         if duration.isdigit() and 1 <= int(duration) <= 120: qs=qs.filter(Q(duration_months=int(duration))|Q(duration_min_months__lte=int(duration),duration_max_months__gte=int(duration)))
         return qs
