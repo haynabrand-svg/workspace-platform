@@ -94,7 +94,27 @@ Deletion workflows must distinguish personal resources from collective Workspace
 - Do not bypass provider-side permissions.
 - Avoid copying external content unless the user explicitly initiates an import or sync feature.
 
-## 10. Operational security
+## 10. AI provider data and credentials
+
+The optional AI Provider Centre has a separate data-sharing boundary:
+- Provider API keys are encrypted with Fernet before storage. The encryption key is held only as a private backend environment variable; it must never be committed or sent to the browser.
+- The API returns only a short key hint, never the full credential. Credentials are scoped to the signed-in user and can be disconnected.
+- Each AI prompt is a separate user-initiated action and requires an explicit consent checkbox. Only the prompt text is sent; profile data, files, projects and application records are not attached automatically.
+- CampusFlow stores request counts and character totals only. It does not store prompt or response text in usage records. Provider errors are sanitized before being returned.
+- Prompt length and per-user request rates are bounded. Usage summaries are not dollar-cost estimates; CampusFlow does not currently enforce a dollar spending cap. Students must check the provider's own billing dashboard.
+- Connection verification sends a short test prompt and may incur an API charge.
+- Custom OpenAI-compatible endpoints must use HTTPS on port 443, resolve to public IP addresses and cannot redirect. This is a baseline SSRF mitigation, not a substitute for deployment-level egress controls and a full security review.
+- Students must follow provider age terms and school/guardian policies. Avoid sending identity documents, sensitive personal information or information about other people.
+
+## 11. Opportunity source integrity
+
+- Public-source verification means a staff member checked a provider's public official page. It is not an endorsement or partnership.
+- Institution-confirmed and partner-confirmed labels require direct evidence and internal notes.
+- Material changes to a published opportunity move it back to draft until re-verified.
+- Public-source checks expire after 30 days without a new check; stale records are visibly marked for review.
+- Students are responsible for verifying current eligibility and submitting directly through official channels. CampusFlow does not make admission decisions or submit applications.
+
+## 12. Operational security
 
 - Keep dependencies updated.
 - Review security advisories.
@@ -104,7 +124,7 @@ Deletion workflows must distinguish personal resources from collective Workspace
 - Limit administrative access.
 - Document incident response and credential rotation.
 
-## 11. MVP security gates
+## 13. MVP security gates
 
 Before public use, verify:
 - Cross-user and cross-Workspace access tests.
@@ -118,6 +138,6 @@ Before public use, verify:
 This document is a product engineering baseline, not a legal compliance certification. Applicable privacy and data-protection obligations must be assessed for the jurisdictions and customers served.
 
 
-## 12. Product announcement safeguards
+## 14. Product announcement safeguards
 
 The prototype stores release announcements as administrator-only drafts. There is intentionally no sending endpoint. Before non-essential product updates can be delivered, implement verified email ownership, explicit opt-in preferences, unsubscribe handling, a configured sender, queued delivery, idempotency, retry limits and restricted delivery/audit records. Never expose recipient lists or infer consent from account registration.
