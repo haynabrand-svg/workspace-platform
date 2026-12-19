@@ -4,6 +4,8 @@ Last updated: 19 December 2026
 
 ## Available in the prototype
 
+- **School Life:** course manager, academic planner, assignments, exams, reading and study sessions with due dates, priorities, status tracking and a seven-day summary.
+
 - **Student Journey:** private student profiles, opportunity search, explainable profile matching, saved opportunities, application tracking, editable CV and statement drafts, and PDF/DOCX exports.
 - **Opportunity detail pages:** each listing opens a page with eligibility, location, dates, duration, funding/pay details, official links and a verification label.
 - **Opportunity discovery filters:** category, keyword, country, city, subject, programme year, duration, funding, scholarship basis, delivery format and compensation/expense arrangement. Country and city fields accept free text and suggest locations already present in the catalogue.
