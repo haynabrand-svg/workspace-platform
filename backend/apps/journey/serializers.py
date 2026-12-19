@@ -54,6 +54,11 @@ class OpportunityCurationSerializer(serializers.ModelSerializer):
         notes=attrs.get("verification_notes",getattr(self.instance,"verification_notes",""))
         min_duration=attrs.get("duration_min_months",getattr(self.instance,"duration_min_months",None))
         max_duration=attrs.get("duration_max_months",getattr(self.instance,"duration_max_months",None))
+        fixed_duration=attrs.get("duration_months",getattr(self.instance,"duration_months",None))
+        if bool(min_duration)!=bool(max_duration):
+            raise serializers.ValidationError({"duration_min_months":"Provide both minimum and maximum duration values."})
+        if fixed_duration and min_duration:
+            raise serializers.ValidationError({"duration_months":"Use either a fixed duration or a duration range, not both."})
         if min_duration and max_duration and min_duration>max_duration:
             raise serializers.ValidationError({"duration_max_months":"Maximum duration must be at least the minimum duration."})
         official_url=attrs.get("official_url",getattr(self.instance,"official_url",""))
