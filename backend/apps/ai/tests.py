@@ -6,7 +6,7 @@ from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from .crypto import decrypt_api_key, encrypt_api_key
-from .models import ProviderCredential
+from .models import AIUsageRecord, ProviderCredential
 
 
 class ProviderCredentialTests(TestCase):
@@ -88,6 +88,20 @@ class ProviderCredentialTests(TestCase):
         self.assertEqual(response.data["answer"], "Here is a useful explanation.")
         self.assertIn("Only the text you entered was sent", response.data["notice"])
         mocked_reply.assert_called_once_with(ProviderCredential.objects.get(user=self.user, provider="openai"), "Explain photosynthesis.")
+        usage=AIUsageRecord.objects.get(user=self.user)
+        self.assertEqual(usage.input_chars,len("Explain photosynthesis."))
+        self.assertEqual(usage.request_kind,"assistance")
+        self.assertFalse(hasattr(usage,"prompt"))
+
+    def test_ai_usage_summary_is_private_and_contains_no_prompt_text(self):
+        AIUsageRecord.objects.create(user=self.user,provider="openai",model="gpt-test",request_kind="assistance",input_chars=12,output_chars=34)
+        own=self.client.get("/api/v1/ai/usage/")
+        self.assertEqual(own.status_code,200)
+        self.assertEqual(own.data["requests_this_month"],1)
+        self.assertEqual(own.data["input_characters_this_month"],12)
+        self.assertNotIn("prompt",str(own.data).lower())
+        other=APIClient(); other.force_authenticate(self.other)
+        self.assertEqual(other.get("/api/v1/ai/usage/").data["requests_all_time"],0)
 
     def test_ai_assist_cannot_use_another_users_provider_credential(self):
         response = self.client.post("/api/v1/ai/assist/", {"provider": "openai", "prompt": "Hello", "consent": True}, format="json")
