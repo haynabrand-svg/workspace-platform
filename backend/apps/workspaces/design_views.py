@@ -71,8 +71,10 @@ def validate_pages(pages):
             if item["type"] == "image":
                 url = item.get("src", "")
                 parsed = urlparse(url) if isinstance(url, str) else None
-                if not parsed or parsed.scheme != "https" or not parsed.netloc or len(url) > 2000:
-                    return "Images must use a valid HTTPS image URL."
+                library_preview = isinstance(url, str) and re.fullmatch(r"/api/files/[1-9][0-9]*/preview", url)
+                external_https = bool(parsed and parsed.scheme == "https" and parsed.netloc and not parsed.username and not parsed.password)
+                if not isinstance(url, str) or len(url) > 2000 or not (library_preview or external_https):
+                    return "Images must use a secure HTTPS URL or an image from your private Files library."
     return None
 
 
