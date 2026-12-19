@@ -36,12 +36,15 @@ class OpportunitySerializer(serializers.ModelSerializer):
 
 
 class OpportunityCurationSerializer(serializers.ModelSerializer):
+    verification_rechecked=serializers.BooleanField(write_only=True,required=False,default=False)
+
     class Meta:
         model=Opportunity
         fields="__all__"
         read_only_fields=["id","created_by","created_at","updated_at","verified_at"]
 
     def validate(self,attrs):
+        self.verification_rechecked=attrs.pop("verification_rechecked",False)
         publication=attrs.get("status",getattr(self.instance,"status","draft"))
         status=attrs.get("verification_status",getattr(self.instance,"verification_status","unverified"))
         source_url=attrs.get("source_url",getattr(self.instance,"source_url",""))
