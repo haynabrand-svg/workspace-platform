@@ -74,6 +74,8 @@ export default function ProjectDetailPage() {
   const progress=tasks.length?Math.round(completed/tasks.length*100):0;
   const due=project?.due_date?deadlineLabel(project.due_date):"No project deadline";
   const dueUrgent=project?.due_date?deadlineLabel(project.due_date).startsWith("Overdue")||deadlineLabel(project.due_date)==="Due today"||deadlineLabel(project.due_date).startsWith("Due in "):false;
+  const urgentTasks=tasks.filter(task=>task.status!=="done"&&task.due_date&&(deadlineLabel(task.due_date).startsWith("Overdue")||deadlineLabel(task.due_date)==="Due today"||deadlineLabel(task.due_date).startsWith("Due in ")));
+  const projectNeedsAttention=dueUrgent||urgentTasks.length>0;
 
   if(loading) return <main className="boxes-page"><div className="boxes-content"><p>Loading project workspace…</p></div></main>;
   if(!project) return <main className="boxes-page"><div className="boxes-content"><p className="boxes-error">{error||"Project not found."}</p><Link className="box-open-button" href="/projects">Back to Projects</Link></div></main>;
@@ -89,6 +91,7 @@ export default function ProjectDetailPage() {
           <article className={dueUrgent?"project-deadline-urgent":""}><small>PROJECT DEADLINE</small><strong>{due}</strong><span>{project.due_date||"Set a deadline in project settings"}</span></article>
           <article><small>TEAM</small><strong>{members.length} members</strong><span>{project.workspace?"Shared workspace":"Personal project"}</span></article>
         </div>
+        {projectNeedsAttention?<section className="project-deadline-alert" role="status"><div><p className="eyebrow">DEADLINE REMINDER</p><h2>Some deadlines need attention</h2><p>{dueUrgent?"Project deadline: "+due+". ":""}{urgentTasks.length?urgentTasks.length+" open task"+(urgentTasks.length===1?"":"s")+" due within 7 days or overdue.":""}</p></div>{urgentTasks.length?<ul>{urgentTasks.map(task=><li key={task.id}><strong>{task.title}</strong><span>{deadlineLabel(task.due_date)}{task.assignee_username?" · "+task.assignee_username:""}</span></li>)}</ul>:null}</section>:null}
         {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p className="form-success" role="status">{notice}</p>}
         <section className="dashboard-panel project-task-create"><div className="panel-heading"><div><p className="eyebrow">DIVIDE THE WORK</p><h2>Assign a task</h2><p>Give each teammate a clear responsibility and deadline.</p></div></div>
           <form className="journey-profile-form" onSubmit={createTask}>
