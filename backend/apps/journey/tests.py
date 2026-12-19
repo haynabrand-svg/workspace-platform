@@ -244,3 +244,11 @@ class JourneyApiTests(APITestCase):
         self.assertIn("IMPORTED CV CONTENT", response.data["content"])
         self.assertIn("/files?file=", response.data["content"])
         self.assertTrue(FileAsset.objects.filter(owner=self.user, original_name="existing-cv.txt").exists())
+
+
+    def test_global_university_directory_contains_multiple_regions_and_searchable_aliases(self):
+        universities = Opportunity.objects.filter(category="university", status="published")
+        self.assertGreaterEqual(universities.count(), 26)
+        response = self.client.get("/api/v1/journey/opportunities/matches/?q=NUS")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(any(item["opportunity"]["organization"] == "National University of Singapore" for item in response.data["matches"]))
