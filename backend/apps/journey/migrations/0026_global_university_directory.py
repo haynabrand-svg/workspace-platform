@@ -1,3 +1,4 @@
+from datetime import date
 from django.db import migrations
 from django.utils import timezone
 
@@ -85,6 +86,7 @@ def seed_global_university_directory(apps, schema_editor):
                 "academic_requirements": "Requirements depend on the applicant's secondary-school qualification, programme, subject prerequisites and language of instruction. Consult the official admissions page for the current cycle.",
                 "languages": [],
                 "funding": "unknown",
+                "deadline": date(2026, 7, 31) if name == "University of Cape Town" else None,
                 "status": "published",
                 "verification_status": "public_source",
                 "verification_notes": "Official university admissions page checked on 19 December 2026. This is a general directory record; programme-specific requirements, fees, language, scholarships and deadlines must be confirmed on the linked official page. No institutional partnership or endorsement is implied.",
