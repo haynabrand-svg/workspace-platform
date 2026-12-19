@@ -47,6 +47,27 @@ class ProviderCredentialTests(TestCase):
             self.assertEqual(other_client.delete("/api/v1/ai/providers/anthropic/").status_code, 404)
             self.assertTrue(ProviderCredential.objects.filter(user=self.user, provider="anthropic").exists())
 
+    def test_openrouter_provider_and_model_settings_can_be_saved(self):
+        with self.settings(AI_CREDENTIAL_ENCRYPTION_KEY=self.key):
+            response = self.client.post(
+                "/api/v1/ai/providers/",
+                {"provider": "openrouter", "api_key": "sk-or-test", "base_url": "https://openrouter.ai/api/v1", "default_model": "openai/example-model"},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 201)
+            record = ProviderCredential.objects.get(user=self.user, provider="openrouter")
+            self.assertEqual(record.base_url, "https://openrouter.ai/api/v1")
+            self.assertEqual(record.default_model, "openai/example-model")
+
+    def test_custom_provider_requires_https_endpoint(self):
+        with self.settings(AI_CREDENTIAL_ENCRYPTION_KEY=self.key):
+            response = self.client.post(
+                "/api/v1/ai/providers/",
+                {"provider": "custom", "api_key": "secret", "base_url": "http://localhost:11434/v1"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 400)
+
     def test_invalid_provider_is_rejected(self):
         response = self.client.post("/api/v1/ai/providers/", {"provider": "unknown", "api_key": "secret"}, format="json")
         self.assertEqual(response.status_code, 400)
