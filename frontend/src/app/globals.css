@@ -1854,3 +1854,4 @@ body {
 .ai-usage-metrics strong { font-size:21px; font-variant-numeric:tabular-nums; }
 .ai-usage-metrics span,.ai-usage-panel>small { color:var(--muted); font-size:11px; line-height:1.5; }
 @media(max-width:560px){.ai-usage-metrics{grid-template-columns:1fr;}}
+.curation-reverify { display:grid; grid-template-columns:18px minmax(0,1fr); gap:9px; align-items:start; margin-top:10px; font-size:11px; line-height:1.5; }.curation-reverify input { width:16px; min-height:16px; margin:2px 0 0; accent-color:var(--accent,#526b58); }
