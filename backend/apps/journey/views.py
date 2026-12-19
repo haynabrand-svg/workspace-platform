@@ -39,7 +39,7 @@ class OpportunityViewSet(ModelViewSet):
         if field:
             qs=qs.annotate(fields_text=Cast("fields_of_study",CharField())).filter(Q(fields_text__icontains=field)|Q(title__icontains=field)|Q(summary__icontains=field)|Q(academic_requirements__icontains=field))
         year=self.request.query_params.get("year","").strip()
-        if year.isdigit() and 2000 <= int(year) <= 2100: qs=qs.filter(start_date__year=int(year))
+        if year.isdigit() and 2000 <= int(year) <= 2100: qs=qs.filter(Q(program_year=int(year))|Q(start_date__year=int(year))|Q(deadline__year=int(year)))
         funding=self.request.query_params.get("funding","").strip()
         if funding in {"full","partial","none","unknown"}: qs=qs.filter(funding=funding)
         delivery=self.request.query_params.get("delivery","").strip()
