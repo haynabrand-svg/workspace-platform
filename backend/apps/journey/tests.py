@@ -82,7 +82,7 @@ class JourneyApiTests(APITestCase):
         self.assertIn("verification_notes",response.data)
 
     def test_public_source_verification_expires_after_30_days(self):
-        self.op.verified_at=timezone.now()-timedelta(days=31); self.op.save(update_fields=["verified_at"])
+        self.op.verified_at=timezone.now()-timedelta(days=31); self.op.verification_status="public_source"; self.op.save(update_fields=["verified_at","verification_status"])
         data=OpportunitySerializer(self.op).data
         self.assertFalse(data["is_verified"])
         self.assertIn("review due",data["verification_label"])
