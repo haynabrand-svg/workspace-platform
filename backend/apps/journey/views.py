@@ -1,4 +1,5 @@
-from django.db.models import Q
+from django.db.models import Q, CharField
+from django.db.models.functions import Cast
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAdminUser,IsAuthenticated
@@ -29,7 +30,22 @@ class OpportunityViewSet(ModelViewSet):
         cat=self.request.query_params.get("category")
         if cat in dict(Opportunity.CATEGORIES): qs=qs.filter(category=cat)
         q=self.request.query_params.get("q","").strip()
-        if q: qs=qs.filter(Q(title__icontains=q)|Q(organization__icontains=q)|Q(summary__icontains=q)|Q(country__icontains=q))
+        if q: qs=qs.filter(Q(title__icontains=q)|Q(organization__icontains=q)|Q(summary__icontains=q)|Q(country__icontains=q)|Q(city__icontains=q))
+        country=self.request.query_params.get("country","").strip()
+        if country: qs=qs.filter(country__icontains=country)
+        city=self.request.query_params.get("city","").strip()
+        if city: qs=qs.filter(city__icontains=city)
+        field=self.request.query_params.get("field","").strip()
+        if field:
+            qs=qs.annotate(fields_text=Cast("fields_of_study",CharField())).filter(Q(fields_text__icontains=field)|Q(title__icontains=field)|Q(summary__icontains=field)|Q(academic_requirements__icontains=field))
+        year=self.request.query_params.get("year","").strip()
+        if year.isdigit() and 2000 <= int(year) <= 2100: qs=qs.filter(start_date__year=int(year))
+        funding=self.request.query_params.get("funding","").strip()
+        if funding in {"full","partial","none","unknown"}: qs=qs.filter(funding=funding)
+        delivery=self.request.query_params.get("delivery","").strip()
+        if delivery in {"in_person","online","hybrid","unknown"}: qs=qs.filter(delivery_mode=delivery)
+        duration=self.request.query_params.get("duration_months","").strip()
+        if duration.isdigit() and 1 <= int(duration) <= 120: qs=qs.filter(duration_months=int(duration))
         return qs
     def get_permissions(self): return [IsAdminUser()] if self.action in {"create","update","partial_update","destroy"} else [IsAuthenticated()]
     def perform_create(self,serializer): serializer.save(created_by=self.request.user)
