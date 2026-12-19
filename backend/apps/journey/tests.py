@@ -29,6 +29,12 @@ class JourneyApiTests(APITestCase):
         result=match_opportunity(profile,paid)
         self.assertNotIn("Your profile requests funding, but this opportunity is listed as unfunded.",result["blockers"])
 
+    def test_competition_is_not_blocked_by_student_tuition_funding_preference(self):
+        profile=StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="high_school",age=17,funding_needed=True)
+        competition=Opportunity.objects.create(category="competition",title="Global student challenge",organization="Organizer",country="Worldwide",summary="Online challenge",official_url="https://example.org",eligible_countries=["worldwide"],education_levels=["high_school"],funding="none",status="published")
+        result=match_opportunity(profile,competition)
+        self.assertNotIn("Your profile requests funding, but this opportunity is listed as unfunded.",result["blockers"])
+
     def test_matching_explains_why(self):
         self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18,"fields_of_interest":["business"],"languages":["English"],"funding_needed":True},format="json")
         r=self.client.get("/api/v1/journey/opportunities/matches/")
