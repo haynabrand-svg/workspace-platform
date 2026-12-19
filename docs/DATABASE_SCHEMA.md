@@ -89,6 +89,8 @@ Represents a placement or shortcut to a File inside a folder, Box, page or other
 ### Box
 A customizable workspace within a Personal Space or Workspace.
 
+Current prototype implementation: each Box has a required `owner` foreign key to the authenticated Django user. Notes belong to a Box, so their access is inherited from the Box owner. Shared Workspace ownership and Box-level sharing are not implemented yet.
+
 Candidate attributes: id, owner_scope_type, owner_scope_id, name, description, icon, theme, layout_mode, created_by, created_at.
 
 ### BoxMembership

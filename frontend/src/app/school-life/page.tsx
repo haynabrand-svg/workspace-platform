@@ -1,0 +1,158 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import LogoutButton from "../logout-button";
+
+type Course = { id:number; name:string; subject:string; instructor:string; term:string; color:string };
+type StudyItem = { id:number; course:number|null; course_name:string; title:string; item_type:string; description:string; due_date:string|null; scheduled_at:string|null; estimated_minutes:number|null; status:string; priority:string };
+type Summary = { course_count:number; open_items:number; completed_items:number; overdue_items:number; due_this_week:number; upcoming:StudyItem[] };
+
+const emptyCourse = { name:"", subject:"", instructor:"", term:"" };
+const emptyItem = { title:"", course:"", item_type:"assignment", description:"", due_date:"", scheduled_at:"", estimated_minutes:"", priority:"normal" };
+
+function formatDate(value:string|null) {
+  if(!value) return "No date set";
+  return new Date(value+"T00:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+}
+function typeLabel(value:string) {
+  return ({assignment:"Assignment",exam:"Exam",study_session:"Study session",class:"Class",reading:"Reading",deadline:"Deadline",other:"Other"} as Record<string,string>)[value] || value;
+}
+
+export default function SchoolLifePage() {
+  const [courses,setCourses] = useState<Course[]>([]);
+  const [items,setItems] = useState<StudyItem[]>([]);
+  const [summary,setSummary] = useState<Summary>({course_count:0,open_items:0,completed_items:0,overdue_items:0,due_this_week:0,upcoming:[]});
+  const [courseForm,setCourseForm] = useState(emptyCourse);
+  const [itemForm,setItemForm] = useState(emptyItem);
+  const [statusFilter,setStatusFilter] = useState("all");
+  const [loading,setLoading] = useState(true);
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState("");
+  const [notice,setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [courseResponse,itemResponse,summaryResponse] = await Promise.all([
+        fetch("/api/study/courses",{cache:"no-store"}),
+        fetch("/api/study/items",{cache:"no-store"}),
+        fetch("/api/study/summary",{cache:"no-store"}),
+      ]);
+      if([courseResponse,itemResponse,summaryResponse].some(response=>response.status===401)) throw new Error("Sign in to open your private School Life planner.");
+      if(!courseResponse.ok||!itemResponse.ok||!summaryResponse.ok) throw new Error("School Life could not be loaded. Please try again.");
+      const [courseData,itemData,summaryData] = await Promise.all([courseResponse.json(),itemResponse.json(),summaryResponse.json()]);
+      setCourses(courseData);setItems(itemData);setSummary(summaryData);setError("");
+    } catch(e) { setError(e instanceof Error?e.message:"School Life could not be loaded."); }
+    finally { setLoading(false); }
+  },[]);
+
+  useEffect(()=>{const timer=window.setTimeout(()=>{void load();},0);return ()=>window.clearTimeout(timer);},[load]);
+
+  async function createCourse(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();setSaving(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/study/courses",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(courseForm)});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.detail||"Course could not be saved.");
+      setCourseForm(emptyCourse);setNotice("Course added to your School Life.");await load();
+    } catch(e){setError(e instanceof Error?e.message:"Course could not be saved.");}
+    finally{setSaving(false);}
+  }
+
+  async function createItem(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();setSaving(true);setError("");setNotice("");
+    try {
+      const payload={...itemForm,course:itemForm.course?Number(itemForm.course):null,estimated_minutes:itemForm.estimated_minutes?Number(itemForm.estimated_minutes):null,scheduled_at:itemForm.scheduled_at?new Date(itemForm.scheduled_at).toISOString():null,due_date:itemForm.due_date||null};
+      const response=await fetch("/api/study/items",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.detail||"Study item could not be saved.");
+      setItemForm(emptyItem);setNotice("Added to your academic planner.");await load();
+    } catch(e){setError(e instanceof Error?e.message:"Study item could not be saved.");}
+    finally{setSaving(false);}
+  }
+
+  async function deleteCourse(course:Course) {
+    if(!window.confirm("Delete "+course.name+"? Its study items will remain in your planner without a course.")) return;
+    const response=await fetch("/api/study/courses/"+course.id,{method:"DELETE"});
+    if(!response.ok){setError("Course could not be deleted.");return;}
+    setNotice("Course deleted.");await load();
+  }
+
+  async function deleteItem(item:StudyItem) {
+    if(!window.confirm("Delete this study item?")) return;
+    const response=await fetch("/api/study/items/"+item.id,{method:"DELETE"});
+    if(!response.ok){setError("Study item could not be deleted.");return;}
+    setNotice("Study item deleted.");await load();
+  }
+
+  async function updateStatus(item:StudyItem,status:string) {
+    setError("");setNotice("");
+    try {
+      const response=await fetch("/api/study/items/"+item.id,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({status})});
+      if(!response.ok) throw new Error("The study item could not be updated.");
+      setNotice(status==="done"?"Marked as complete.":"Study item reopened.");await load();
+    } catch(e){setError(e instanceof Error?e.message:"The study item could not be updated.");}
+  }
+
+  const visibleItems=items.filter(item=>statusFilter==="all"||item.status===statusFilter);
+  return <main className="app-shell">
+    <aside className="sidebar">
+      <Link className="brand" href="/">CampusFlow<span>.</span></Link>
+      <p className="sidebar-caption">YOUR STUDENT SPACE</p>
+      <nav className="sidebar-nav">
+        <Link className="nav-link" href="/">⌂ Overview</Link>
+        <Link className="nav-link" href="/journey">✦ Student Journey</Link>
+        <Link className="nav-link active" href="/school-life">▤ School Life</Link>
+        <Link className="nav-link" href="/guide">? User guide</Link>
+      </nav>
+      <div className="sidebar-bottom"><LogoutButton /></div>
+    </aside>
+    <section className="main-area">
+      <header className="topbar"><div><p className="eyebrow">LEARN · PLAN · MAKE PROGRESS</p><h1>School Life</h1><p className="page-subtitle">Keep courses, assignments, exams and study sessions in one calm place.</p></div><Link className="button-secondary" href="/guide">Open user guide</Link></header>
+      <div className="page-content school-life-page">
+        {error?<div className="form-error" role="alert">{error}</div>:null}
+        {notice?<div className="form-success" role="status">{notice}</div>:null}
+        <div className="school-life-stats">
+          <div className="school-life-stat"><strong>{summary.course_count}</strong><span>Courses</span></div>
+          <div className="school-life-stat"><strong>{summary.open_items}</strong><span>Open study items</span></div>
+          <div className="school-life-stat"><strong>{summary.due_this_week}</strong><span>Due this week</span></div>
+          <div className="school-life-stat"><strong>{summary.completed_items}</strong><span>Completed</span></div>
+        </div>
+        {summary.overdue_items>0?<div className="school-life-overdue"><strong>{summary.overdue_items} overdue item(s)</strong><span>Review your deadlines and update the status when you finish a task.</span></div>:null}
+        <div className="school-life-grid">
+          <section className="studio-panel">
+            <div className="panel-heading"><div><p className="eyebrow">YOUR SUBJECTS</p><h2>My courses</h2></div><span className="module-status">{courses.length} saved</span></div>
+            {courses.length?<div className="school-course-list">{courses.map(course=><article className="school-course-card" key={course.id}><span className="school-course-dot" style={{background:course.color}}/><div><strong>{course.name}</strong><small>{[course.subject,course.term,course.instructor].filter(Boolean).join(" · ")||"Course details not added"}</small></div><button type="button" className="school-delete-button" onClick={()=>void deleteCourse(course)} aria-label={"Delete "+course.name}>×</button></article>)}</div>:<p className="studio-muted">Add your first course to organise assignments and exams by subject.</p>}
+            <form className="school-form" onSubmit={createCourse}>
+              <label>Course name<input required maxLength={120} value={courseForm.name} onChange={e=>setCourseForm({...courseForm,name:e.target.value})} placeholder="e.g. Mathematics"/></label>
+              <label>Subject<input value={courseForm.subject} onChange={e=>setCourseForm({...courseForm,subject:e.target.value})} placeholder="e.g. Economics"/></label>
+              <label>Term / semester<input value={courseForm.term} onChange={e=>setCourseForm({...courseForm,term:e.target.value})} placeholder="e.g. Spring 2027"/></label>
+              <label>Instructor (optional)<input value={courseForm.instructor} onChange={e=>setCourseForm({...courseForm,instructor:e.target.value})} placeholder="Teacher or lecturer"/></label>
+              <button className="primary-button" type="submit" disabled={saving}>{saving?"Saving…":"Add course"}</button>
+            </form>
+          </section>
+          <section className="studio-panel">
+            <div className="panel-heading"><div><p className="eyebrow">PLAN YOUR WEEK</p><h2>Add to your planner</h2></div></div>
+            <form className="school-form" onSubmit={createItem}>
+              <label>Title<input required maxLength={180} value={itemForm.title} onChange={e=>setItemForm({...itemForm,title:e.target.value})} placeholder="e.g. Prepare economics presentation"/></label>
+              <label>Type<select value={itemForm.item_type} onChange={e=>setItemForm({...itemForm,item_type:e.target.value})}><option value="assignment">Assignment</option><option value="exam">Exam</option><option value="study_session">Study session</option><option value="class">Class</option><option value="reading">Reading</option><option value="deadline">Deadline</option><option value="other">Other</option></select></label>
+              <label>Course<select value={itemForm.course} onChange={e=>setItemForm({...itemForm,course:e.target.value})}><option value="">No course selected</option>{courses.map(course=><option value={course.id} key={course.id}>{course.name}</option>)}</select></label>
+              <label>Due date<input type="date" value={itemForm.due_date} onChange={e=>setItemForm({...itemForm,due_date:e.target.value})}/></label>
+              <label>Scheduled time (optional)<input type="datetime-local" value={itemForm.scheduled_at} onChange={e=>setItemForm({...itemForm,scheduled_at:e.target.value})}/></label>
+              <label>Estimated study time (minutes)<input type="number" min="5" max="600" step="5" value={itemForm.estimated_minutes} onChange={e=>setItemForm({...itemForm,estimated_minutes:e.target.value})} placeholder="e.g. 45"/></label>
+              <label>Priority<select value={itemForm.priority} onChange={e=>setItemForm({...itemForm,priority:e.target.value})}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
+              <label className="school-form-wide">Notes<textarea rows={2} value={itemForm.description} onChange={e=>setItemForm({...itemForm,description:e.target.value})} placeholder="What do you need to prepare?"/></label>
+              <button className="primary-button" type="submit" disabled={saving}>{saving?"Saving…":"Add to planner"}</button>
+            </form>
+          </section>
+        </div>
+        <section className="studio-panel school-planner-panel">
+          <div className="panel-heading"><div><p className="eyebrow">YOUR ACADEMIC PLAN</p><h2>Study items</h2></div><select aria-label="Filter study items" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All items</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select></div>
+          {loading?<p className="studio-muted">Loading your planner…</p>:visibleItems.length?<div className="school-item-list">{visibleItems.map(item=><article className={"school-item-card "+(item.status==="done"?"is-done":"")} key={item.id}><div className="school-item-main"><div className="school-item-tags"><span>{typeLabel(item.item_type)}</span><span className={"school-priority priority-"+item.priority}>{item.priority}</span></div><strong>{item.title}</strong><small>{item.course_name||"Personal study"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"No date set"}{item.estimated_minutes?" · "+item.estimated_minutes+" min":""}</small>{item.description?<p>{item.description}</p>:null}</div><div className="school-item-actions">{item.status!=="done"?<><button type="button" onClick={()=>void updateStatus(item,"in_progress")} disabled={item.status==="in_progress"}>Start</button><button type="button" className="primary-button" onClick={()=>void updateStatus(item,"done")}>Complete</button></>:<button type="button" onClick={()=>void updateStatus(item,"todo")}>Reopen</button>}<button type="button" className="school-delete-button" onClick={()=>void deleteItem(item)}>Delete</button></div></article>)}</div>:<p className="studio-muted">No study items match this filter yet. Add an assignment, exam or study session above.</p>}
+        </section>
+        <section className="school-life-upcoming"><div><p className="eyebrow">NEXT SEVEN DAYS</p><h2>Coming up</h2></div>{summary.upcoming.length?<ul>{summary.upcoming.map(item=><li key={item.id}><span>{typeLabel(item.item_type)}</span><strong>{item.title}</strong><small>{item.course_name||"Personal study"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"Scheduled soon"}</small></li>)}</ul>:<p className="studio-muted">Nothing due in the next seven days. Add a study item whenever you need to plan ahead.</p>}</section>
+      </div>
+    </section>
+  </main>;
+}

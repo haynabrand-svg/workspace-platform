@@ -2,23 +2,57 @@
 
 ## 1. Product summary
 
-Workspace Platform is a digital work environment that brings together file organization, notes, projects, tasks, planning and collaboration. Users organize their work in customizable spaces called **Boxes** and can work in a personal space or in one or more shared Workspaces.
+Workspace is a collaborative work environment for **students and communities**. It helps student groups, clubs, associations and project teams bring people, ideas and shared work together, then turn that work into visible progress. Members organize resources in customizable spaces called **Boxes** and collaborate inside shared Workspaces while keeping their personal space private.
 
-The platform is not intended to physically copy every resource into one storage system. It should also be able to organize references to files stored by supported external providers.
+Workspace brings together essential building blocks—shared spaces, notes, files, projects, tasks and lightweight coordination—without requiring a group to manage its work across several disconnected tools. It can also organize references to files stored by supported external providers.
 
 ## 2. Vision
 
-Provide a flexible, understandable and reliable environment in which individuals, teams and organizations can organize information and get work done from one interface.
+Help students and community teams move from scattered ideas and conversations to organized, shared projects—with clear responsibilities, accessible information and visible progress. The product should feel simple enough for a first-time student group and structured enough to support a community as it grows.
 
 ## 3. Intended users
 
-- Individuals.
-- Students and professionals.
-- Small and medium-sized teams.
-- Companies and organizations.
-- Associations, classes and other groups.
+**Primary audience for the first release**
+- Student project groups and study groups.
+- Student clubs, societies and associations.
+- Youth and community organizations.
+- Small volunteer teams coordinating shared initiatives.
 
-The first release uses one core product model for individuals and teams. A user may have a private Personal Space and belong to multiple Workspaces.
+**Later expansion**
+- Independent individuals and professionals.
+- Startups and small businesses.
+- Larger organizations and institutions.
+
+The first release uses one core product model, but onboarding, examples and initial templates should be designed around the primary audience. A user may have a private Personal Space and belong to multiple Workspaces.
+
+## 3.1 Positioning and product promise
+
+**Positioning statement:** Workspace is the shared home for student groups and communities to organize ideas, coordinate people and move projects forward.
+
+**Core promise:** Bring people, ideas and projects together—and make progress visible.
+
+Workspace should not compete by matching every feature in Notion, Google Workspace, Slack or Microsoft Teams. Its first-release opportunity is a coherent, approachable workflow for groups that need structure without enterprise complexity:
+
+1. Create a shared home for a class, club, association or project team.
+2. Invite members with clear roles and keep personal content private.
+3. Collect ideas and working notes in context.
+4. Turn agreed work into assigned tasks with owners, statuses and dates.
+5. Review activity and progress without chasing updates across separate tools.
+
+**Product principles for this audience**
+- Easy to start: a group should reach its first useful shared action quickly.
+- Inclusive by default: clear language, responsive layouts and low-friction contribution.
+- Privacy by design: private spaces remain private; shared access is explicit.
+- Lightweight structure: templates guide users but never lock them into a rigid workflow.
+- Useful without AI: the core workflow must not depend on paid AI services.
+- Cost-conscious: prioritize features that can be delivered and operated sustainably.
+
+**Initial use cases**
+- Study Group: shared notes and resources, revision tasks and upcoming deadlines.
+- Student Club: event/project planning, member responsibilities and announcements.
+- Community Project: idea collection, task ownership, files and progress tracking.
+
+These are templates over the same Workspace, Box, Project and Task foundations—not separate products or special permission systems.
 
 ## 4. Core concepts
 
@@ -93,7 +127,20 @@ Deferred:
 - Native mobile applications.
 - Complex billing and enterprise administration.
 
-## 8. Product principles
+## 8. Future specialized Box experiences (after the first release)
+
+The first release will provide the general-purpose Box foundation. Specialized experiences are planned for a later version and are not part of the current implementation scope.
+
+These should be optional templates and layouts built on the same Box foundation, not disconnected products:
+
+- **Study Space:** assignments, courses, revision schedules, deadlines and study resources.
+- **Creative Studio:** design, painting, drawing, inspiration boards and creative project resources.
+- **Business Space:** structured business data such as sales, inventory, customers and simple dashboards.
+- **Personal / Project Space:** adaptable organization for personal goals and ongoing projects.
+
+Users should be able to choose a template or start with a blank Box. Specialized tools should be introduced progressively, based on validated needs. A template must not automatically grant access to private data or change resource ownership.
+
+## 9. Product principles
 
 - Privacy by default.
 - Clear ownership and permission boundaries.
