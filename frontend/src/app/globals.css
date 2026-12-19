@@ -1844,3 +1844,6 @@ body {
 .deadline-alert-item.overdue .deadline-alert-icon { background:#fae9e7; color:#a53c34; }
 .deadline-alert-item.overdue .deadline-alert-date { color:#a53c34; }
 @media(max-width:600px){.deadline-alert-item{align-items:flex-start;flex-wrap:wrap;}.deadline-alert-date{margin-left:42px;}}
+
+.journey-doc-export-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.journey-doc-export-actions button { min-height:38px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:11px; font-weight:650; cursor:pointer; }
