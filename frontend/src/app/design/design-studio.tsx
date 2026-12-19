@@ -162,7 +162,7 @@ export default function DesignStudio() {
       fetch("/api/files", { cache: "no-store" }).then(async response => {
         if (!response.ok) throw new Error("Your Files library could not be loaded.");
         const data = await response.json(); const items = (data.results ?? data) as LibraryAsset[];
-        setLibraryImages(items.filter(item => item.content_type?.toLowerCase().startsWith("image/") && /\\.(png|jpe?g|gif|webp|svg)$/i.test(item.original_name)));
+        setLibraryImages(items.filter(item => item.content_type?.toLowerCase().startsWith("image/") || new RegExp("[.](png|jpe?g|gif|webp|svg)$", "i").test(item.original_name));
       }).catch(error => setImagePickerError(error instanceof Error ? error.message : "Your Files library could not be loaded.")).finally(() => setImagePickerLoading(false));
       return;
     }
