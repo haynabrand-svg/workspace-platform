@@ -40,7 +40,7 @@ class OverviewEndpointTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         payload = response.json()
-        self.assertEqual(payload["counts"], {"boxes": 1, "notes": 6, "pages": 6, "projects": 0, "tasks": 0, "tasks_done": 0, "tasks_in_progress": 0, "tasks_overdue": 0, "task_completion_percent": 0})
+        self.assertEqual(payload["counts"], {"boxes": 1, "notes": 6, "pages": 6, "projects": 0, "tasks": 0, "tasks_done": 0, "tasks_in_progress": 0, "tasks_overdue": 0, "deadlines_due_soon": 0, "task_completion_percent": 0})
         self.assertEqual(len(payload["boxes"]), 1)
         self.assertEqual(len(payload["notes"]), 4)
         self.assertEqual(len(payload["pages"]), 4)
@@ -79,6 +79,22 @@ class OverviewEndpointTests(APITestCase):
         self.assertEqual(counts["tasks_in_progress"], 1)
         self.assertEqual(counts["tasks_overdue"], 1)
         self.assertEqual(counts["task_completion_percent"], 33)
+
+    def test_overview_includes_due_soon_and_overdue_project_deadline_alerts(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        today=timezone.localdate()
+        project=Project.objects.create(owner=self.user,name="Team project",due_date=today+timedelta(days=3))
+        Task.objects.create(project=project,title="Prepare slides",due_date=today+timedelta(days=2),assignee=self.user)
+        Task.objects.create(project=project,title="Late task",due_date=today-timedelta(days=1))
+        response=self.client.get("/api/v1/overview/")
+        self.assertEqual(response.status_code,200)
+        alerts=response.data["deadline_alerts"]
+        self.assertEqual(len(alerts),3)
+        self.assertTrue(any(item["title"]=="Late task" and item["is_overdue"] for item in alerts))
+        self.assertTrue(any(item["title"]=="Prepare slides" and not item["is_overdue"] for item in alerts))
+        self.assertTrue(any(item["type"]=="project" and item["title"]=="Team project" for item in alerts))
+        self.assertEqual(response.data["counts"]["deadlines_due_soon"],2)
 
     def test_overview_requires_authentication(self):
         response = APIClient().get("/api/v1/overview/")
