@@ -1737,3 +1737,5 @@ body {
 .project-kanban-task select { width:100%; min-height:32px; border:1px solid var(--line); border-radius:7px; padding:5px 7px; background:#fff; color:var(--ink); font:inherit; font-size:10px; }
 @media(max-width:850px){.project-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.project-kanban{grid-template-columns:1fr;}}
 @media(max-width:560px){.project-detail-heading{flex-direction:column;}.project-detail-metrics{grid-template-columns:1fr 1fr;}}
+
+.member-role-control select { min-height:32px; max-width:130px; padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--ink); font:inherit; font-size:11px; }
