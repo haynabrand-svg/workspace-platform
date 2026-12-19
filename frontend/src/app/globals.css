@@ -1796,3 +1796,14 @@ body {
 .project-deadline-alert ul { display:grid; gap:7px; margin:0; padding-left:18px; }
 .project-deadline-alert li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:12px; }
 .project-deadline-alert li span { color:#965b3a; }
+
+
+/* AI assistant consent and response */
+.stack-form textarea { width:100%; min-height:120px; padding:12px; border:1px solid var(--border,#dedbd4); border-radius:10px; background:var(--surface,#fff); color:var(--text-primary,#242424); font:inherit; line-height:1.55; resize:vertical; }
+.stack-form small { color:var(--text-secondary,#737373); font-size:11px; line-height:1.5; }
+.ai-consent-row { display:grid; grid-template-columns:18px minmax(0,1fr); align-items:start; gap:10px; padding:12px; border:1px solid var(--border,#dedbd4); border-radius:10px; background:#faf9f6; font-size:12px !important; line-height:1.55; }
+.ai-consent-row input { width:16px; min-height:16px; margin:2px 0 0; accent-color:var(--accent,#526b58); }
+.ai-answer { display:grid; gap:10px; margin-top:18px; padding:16px; border:1px solid var(--line); border-radius:12px; background:#f8faf7; }
+.ai-answer h3 { margin:0; font-size:15px; }
+.ai-answer p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; font-size:13px; }
+.ai-answer small { color:var(--muted); line-height:1.5; }
