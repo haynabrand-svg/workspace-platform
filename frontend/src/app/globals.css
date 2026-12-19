@@ -1807,3 +1807,25 @@ body {
 .ai-answer h3 { margin:0; font-size:15px; }
 .ai-answer p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; font-size:13px; }
 .ai-answer small { color:var(--muted); line-height:1.5; }
+
+
+/* Staff opportunity catalogue curation */
+.curation-page { display:grid; gap:16px; }
+.curation-page h1 { margin:5px 0 8px; font-size:clamp(24px,3vw,34px); }
+.curation-page h2 { font-size:17px; }
+.curation-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-top:12px; }
+.curation-list { display:grid; gap:0; }
+.curation-list-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); }
+.curation-list-item>div:first-child { display:grid; gap:4px; min-width:0; }
+.curation-list-item strong { font-size:13px; }
+.curation-list-item span,.curation-list-item small { color:var(--muted); font-size:11px; }
+.curation-list-item>div:last-child { display:flex; gap:7px; flex-shrink:0; }
+.curation-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.curation-field { display:grid; gap:6px; min-width:0; }
+.curation-field span { font-size:11px; font-weight:650; color:var(--ink); }
+.curation-field input,.curation-field select,.curation-field textarea { width:100%; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:12px; }
+.curation-field textarea { resize:vertical; line-height:1.5; }
+.curation-wide { grid-column:1/-1; }
+.curation-guidance { padding:13px; border:1px solid var(--line); border-radius:10px; background:#f7f8f5; font-size:12px; line-height:1.6; }
+.curation-guidance p { margin:5px 0 0; }
+@media(max-width:700px){.curation-form{grid-template-columns:1fr;}.curation-wide{grid-column:auto;}.curation-list-item{align-items:flex-start;flex-direction:column;}.curation-list-item>div:last-child{width:100%;}.curation-list-item button{flex:1;}}
