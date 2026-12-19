@@ -188,41 +188,41 @@ class StudentDocumentViewSet(ModelViewSet):
         p=StudentProfile.objects.filter(owner=request.user).first()
         if not p: return Response({"detail":"Complete your student profile first."},status=400)
         if kind=="cv":
-            content="\\n\\n".join([
-                "## PERSONAL INFORMATION\\nFull name: "+(p.display_name or "")+"\\nFirst name: \\nLast name: \\nNationality: "+(p.nationality or "")+"\\nLocation: "+(p.country_of_residence or ""),
-                "## CONTACT DETAILS\\nEmail: "+(p.contact_email or "")+"\\nPhone: "+(p.phone or "")+"\\nPortfolio: "+(p.portfolio_url or ""),
-                "## PROFESSIONAL PROFILE\\nWrite a concise introduction focused on your real strengths, interests and goals.",
-                "## EDUCATION\\nSchool / institution: "+(p.school_name or "")+"\\nQualification: "+(p.qualification_name or p.get_education_level_display())+"\\nGraduation year: "+str(p.graduation_year or "")+"\\nOverall grade: "+(str(p.overall_grade or "")+("/"+str(p.grade_scale) if p.grade_scale else "")),
-                "## EXPERIENCE & PROJECTS\\n"+("\\n".join(map(str,p.experiences)) or "Add your roles, projects, volunteering or work experience. For each entry, include dates, responsibilities and measurable contributions where possible."),
-                "## SKILLS\\n"+("\\n".join(map(str,p.skills)) or "List practical skills you can demonstrate."),
-                "## LANGUAGES\\n"+("\\n".join(map(str,p.languages)) or "List each language and your honest proficiency level."),
-                "## ACHIEVEMENTS & ACTIVITIES\\n"+("\\n".join(map(str,p.achievements)) or "Add awards, clubs, competitions, volunteering and leadership activities."),
-                "## ACADEMIC RESULTS\\n"+("\\n".join(map(str,p.academic_results)) or "Add subjects and grades, with the grading scale."),
-                "## TEST SCORES\\n"+("\\n".join(map(str,p.test_scores)) or "Add IELTS, TOEFL, Duolingo English Test or other verified scores, with test dates."),
-                "## REFERENCES\\nAvailable upon request (only if appropriate and agreed with your referees)."
+            content="\n\n".join([
+                "## PERSONAL INFORMATION\nFull name: "+(p.display_name or "")+"\nFirst name: \nLast name: \nNationality: "+(p.nationality or "")+"\nLocation: "+(p.country_of_residence or ""),
+                "## CONTACT DETAILS\nEmail: "+(p.contact_email or "")+"\nPhone: "+(p.phone or "")+"\nPortfolio: "+(p.portfolio_url or ""),
+                "## PROFESSIONAL PROFILE\nWrite a concise introduction focused on your real strengths, interests and goals.",
+                "## EDUCATION\nSchool / institution: "+(p.school_name or "")+"\nQualification: "+(p.qualification_name or p.get_education_level_display())+"\nGraduation year: "+str(p.graduation_year or "")+"\nOverall grade: "+(str(p.overall_grade or "")+("/"+str(p.grade_scale) if p.grade_scale else "")),
+                "## EXPERIENCE & PROJECTS\n"+("\n".join(map(str,p.experiences)) or "Add your roles, projects, volunteering or work experience. For each entry, include dates, responsibilities and measurable contributions where possible."),
+                "## SKILLS\n"+("\n".join(map(str,p.skills)) or "List practical skills you can demonstrate."),
+                "## LANGUAGES\n"+("\n".join(map(str,p.languages)) or "List each language and your honest proficiency level."),
+                "## ACHIEVEMENTS & ACTIVITIES\n"+("\n".join(map(str,p.achievements)) or "Add awards, clubs, competitions, volunteering and leadership activities."),
+                "## ACADEMIC RESULTS\n"+("\n".join(map(str,p.academic_results)) or "Add subjects and grades, with the grading scale."),
+                "## TEST SCORES\n"+("\n".join(map(str,p.test_scores)) or "Add IELTS, TOEFL, Duolingo English Test or other verified scores, with test dates."),
+                "## REFERENCES\nAvailable upon request (only if appropriate and agreed with your referees)."
             ])
             title="My CV draft"
         elif kind=="personal_statement":
-            content="\\n\\n".join([
-                "## 1. YOUR ACADEMIC GOAL\\nWhat do you want to study or achieve, and why does this matter to you?",
-                "## 2. WHY THIS FIELD\\nWhich interests, questions or experiences led you towards this subject?",
-                "## 3. WHY THIS UNIVERSITY OR PROGRAMME\\nName specific courses, learning opportunities or values you personally researched. Explain why they matter to your goals.",
-                "## 4. EXPERIENCE & EVIDENCE\\nDescribe one or two real projects, responsibilities or experiences. What did you do, what changed, and what did you learn?",
-                "## 5. YOUR CONTRIBUTION\\nWhat perspective, skills or contribution would you bring to this academic community? Give a concrete example.",
-                "## 6. FUTURE PLANS\\nWhat do you hope to learn and how will you use it?",
-                "## PROFILE FACTS — CHECK AND PERSONALISE\\nInterests: "+", ".join(p.fields_of_interest)+"\\nSkills: "+", ".join(p.skills)+"\\nExperiences: "+"; ".join(map(str,p.experiences))+"\\nAchievements: "+"; ".join(map(str,p.achievements))+"\\nAcademic results: "+"; ".join(map(str,p.academic_results))+"\\nTest scores: "+"; ".join(map(str,p.test_scores)),
-                "## FINAL REVIEW\\nUse your own voice. Do not claim experiences, results or motivations that are not yours. Verify every fact and tailor this statement to the programme. You must submit your application through the institution’s official channel."
+            content="\n\n".join([
+                "## 1. YOUR ACADEMIC GOAL\nWhat do you want to study or achieve, and why does this matter to you?",
+                "## 2. WHY THIS FIELD\nWhich interests, questions or experiences led you towards this subject?",
+                "## 3. WHY THIS UNIVERSITY OR PROGRAMME\nName specific courses, learning opportunities or values you personally researched. Explain why they matter to your goals.",
+                "## 4. EXPERIENCE & EVIDENCE\nDescribe one or two real projects, responsibilities or experiences. What did you do, what changed, and what did you learn?",
+                "## 5. YOUR CONTRIBUTION\nWhat perspective, skills or contribution would you bring to this academic community? Give a concrete example.",
+                "## 6. FUTURE PLANS\nWhat do you hope to learn and how will you use it?",
+                "## PROFILE FACTS — CHECK AND PERSONALISE\nInterests: "+", ".join(p.fields_of_interest)+"\nSkills: "+", ".join(p.skills)+"\nExperiences: "+"; ".join(map(str,p.experiences))+"\nAchievements: "+"; ".join(map(str,p.achievements))+"\nAcademic results: "+"; ".join(map(str,p.academic_results))+"\nTest scores: "+"; ".join(map(str,p.test_scores)),
+                "## FINAL REVIEW\nUse your own voice. Do not claim experiences, results or motivations that are not yours. Verify every fact and tailor this statement to the programme. You must submit your application through the institution’s official channel."
             ])
             title="Personal statement draft"
         else:
-            content="\\n\\n".join([
-                "## ESSAY QUESTION\\nPaste the exact question and word limit here.",
-                "## MAIN ARGUMENT\\nWhat is the central point you want the reader to understand?",
-                "## EXAMPLE 1\\nDescribe a real example and what it demonstrates.",
-                "## EXAMPLE 2\\nAdd another relevant example, if useful.",
-                "## REFLECTION\\nWhat did you learn, reconsider or change as a result?",
-                "## CONCLUSION\\nConnect your answer to the opportunity and its requirements.",
-                "## FINAL REVIEW\\nAnswer the exact prompt, respect the word limit, use only truthful personal details and review the final version yourself."
+            content="\n\n".join([
+                "## ESSAY QUESTION\nPaste the exact question and word limit here.",
+                "## MAIN ARGUMENT\nWhat is the central point you want the reader to understand?",
+                "## EXAMPLE 1\nDescribe a real example and what it demonstrates.",
+                "## EXAMPLE 2\nAdd another relevant example, if useful.",
+                "## REFLECTION\nWhat did you learn, reconsider or change as a result?",
+                "## CONCLUSION\nConnect your answer to the opportunity and its requirements.",
+                "## FINAL REVIEW\nAnswer the exact prompt, respect the word limit, use only truthful personal details and review the final version yourself."
             ])
             title="Application essay draft"
         doc=StudentDocument.objects.create(user=request.user,kind=kind,title=title,content=content)
