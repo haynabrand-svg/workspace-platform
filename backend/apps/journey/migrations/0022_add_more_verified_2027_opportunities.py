@@ -112,7 +112,7 @@ def add_verified_2027_opportunities(apps, schema_editor):
             "academic_requirements": "High-school student aged at least 15 at programme start; excellent mathematics and science grades/test scores; demonstrated commitment to STEM; current health insurance. Complete student application, school-official transcript, two recommendation letters (one from a STEM instructor) and any applicable test scores. International applicants must arrange travel and visa independently; no visa sponsorship.",
             "languages": ["English"],
             "funding": "partial",
-            "compensation_type": "stipend",
+            "compensation_type": "paid",
             "compensation_details": "USD 2,000 salary after successful completion; campus lodging, daily meal credit, lab supplies and 24/7 resident-counsellor supervision provided at no cost. International travel to Nashville is not included; selected students may apply for need-based travel scholarships in spring 2027.",
             "deadline": date(2027, 1, 13),
             "start_date": date(2027, 6, 6),
