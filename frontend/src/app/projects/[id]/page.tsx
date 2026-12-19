@@ -49,7 +49,7 @@ export default function ProjectDetailPage() {
     } catch(e) { setError(e instanceof Error?e.message:"Project could not be loaded."); }
     finally { setLoading(false); }
   },[id]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(()=>{void Promise.resolve().then(load);},[load]);
 
   async function updateTask(task:Task, patch:Partial<Task>) {
     setError(""); setNotice("");
