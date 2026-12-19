@@ -15,6 +15,8 @@ function formatDate(value:string|null) {
   if(!value) return "No date set";
   return new Date(value+"T00:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 }
+function calendarKey(value:Date) { return [value.getFullYear(),String(value.getMonth()+1).padStart(2,"0"),String(value.getDate()).padStart(2,"0")].join("-"); }
+function itemCalendarDate(item:StudyItem) { if(item.scheduled_at){const d=new Date(item.scheduled_at);return calendarKey(d);} return item.due_date; }
 function typeLabel(value:string) {
   return ({assignment:"Assignment",exam:"Exam",study_session:"Study session",class:"Class",reading:"Reading",deadline:"Deadline",other:"Other"} as Record<string,string>)[value] || value;
 }
@@ -26,6 +28,7 @@ export default function SchoolLifePage() {
   const [courseForm,setCourseForm] = useState(emptyCourse);
   const [itemForm,setItemForm] = useState(emptyItem);
   const [statusFilter,setStatusFilter] = useState("all");
+  const [calendarMonth,setCalendarMonth] = useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
@@ -96,6 +99,10 @@ export default function SchoolLifePage() {
   }
 
   const visibleItems=items.filter(item=>statusFilter==="all"||item.status===statusFilter);
+  const calendarStartOffset=(calendarMonth.getDay()+6)%7;
+  const calendarDays=Array.from({length:42},(_,index)=>new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1-calendarStartOffset+index));
+  const todayKey=calendarKey(new Date());
+  const monthLabel=calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
   return <main className="app-shell">
     <aside className="sidebar">
       <Link className="brand" href="/">CampusFlow<span>.</span></Link>
@@ -147,6 +154,21 @@ export default function SchoolLifePage() {
             </form>
           </section>
         </div>
+        <section className="studio-panel school-calendar-panel">
+          <div className="panel-heading"><div><p className="eyebrow">MONTH AT A GLANCE</p><h2>Academic calendar</h2><p>See classes, study sessions and deadlines together.</p></div><div className="school-calendar-controls"><button type="button" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1))} aria-label="Previous month">←</button><strong>{monthLabel}</strong><button type="button" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1))} aria-label="Next month">→</button><button type="button" onClick={()=>setCalendarMonth(new Date(new Date().getFullYear(),new Date().getMonth(),1))}>Today</button></div></div>
+          <div className="school-calendar-grid" role="grid" aria-label={monthLabel}>
+            {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=><div className="school-calendar-weekday" role="columnheader" key={day}>{day}</div>)}
+            {calendarDays.map(day=>{
+              const key=calendarKey(day);
+              const dayItems=items.filter(item=>itemCalendarDate(item)===key);
+              return <div className={"school-calendar-day "+(day.getMonth()!==calendarMonth.getMonth()?"is-outside":"")+(key===todayKey?" is-today":"")} role="gridcell" key={key}>
+                <span className="school-calendar-date">{day.getDate()}</span>
+                <div className="school-calendar-events">{dayItems.slice(0,3).map(item=><div className={"school-calendar-event priority-"+item.priority} key={item.id} title={item.title}>{item.title}</div>)}{dayItems.length>3?<small>+{dayItems.length-3} more</small>:null}</div>
+              </div>;
+            })}
+          </div>
+          <p className="school-calendar-note">Events use the scheduled date when one is set; otherwise, the due date. Select a study item below to update its status.</p>
+        </section>
         <section className="studio-panel school-planner-panel">
           <div className="panel-heading"><div><p className="eyebrow">YOUR ACADEMIC PLAN</p><h2>Study items</h2></div><select aria-label="Filter study items" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All items</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select></div>
           {loading?<p className="studio-muted">Loading your planner…</p>:visibleItems.length?<div className="school-item-list">{visibleItems.map(item=><article className={"school-item-card "+(item.status==="done"?"is-done":"")} key={item.id}><div className="school-item-main"><div className="school-item-tags"><span>{typeLabel(item.item_type)}</span><span className={"school-priority priority-"+item.priority}>{item.priority}</span></div><strong>{item.title}</strong><small>{item.course_name||"Personal study"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"No date set"}{item.estimated_minutes?" · "+item.estimated_minutes+" min":""}</small>{item.description?<p>{item.description}</p>:null}</div><div className="school-item-actions">{item.status!=="done"?<><button type="button" onClick={()=>void updateStatus(item,"in_progress")} disabled={item.status==="in_progress"}>Start</button><button type="button" className="primary-button" onClick={()=>void updateStatus(item,"done")}>Complete</button></>:<button type="button" onClick={()=>void updateStatus(item,"todo")}>Reopen</button>}<button type="button" className="school-delete-button" onClick={()=>void deleteItem(item)}>Delete</button></div></article>)}</div>:<p className="studio-muted">No study items match this filter yet. Add an assignment, exam or study session above.</p>}
