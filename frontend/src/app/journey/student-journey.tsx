@@ -149,14 +149,16 @@ Object.assign(citiesByCountry, {
   "St. Helena":["Jamestown"], "Turks & Caicos Islands":["Cockburn Town"], "British Indian Ocean Territory":["Diego Garcia"],
   "Northern Mariana Islands":["Saipan"], "St. Martin":["Marigot"], "Montserrat":["Plymouth"], "Norfolk Island":["Kingston"],
   "St. Pierre & Miquelon":["Saint-Pierre"], "Pitcairn Islands":["Adamstown"], "U.S. Virgin Islands":["Charlotte Amalie"],
-  "U.S. Outlying Islands":["Washington, DC"], "Falkland Islands (Islas Malvinas)":["Stanley"], "Svalbard & Jan Mayen":["Longyearbyen"]
+  "U.S. Outlying Islands":["Washington, DC"], "Falkland Islands (Islas Malvinas)":["Stanley"], "Svalbard & Jan Mayen":["Longyearbyen"], "Qatar":["Doha"], "Myanmar (Burma)":["Mandalay","Naypyidaw","Yangon"], "Sint Maarten":["Philipsburg"], "St. Barthélemy":["Gustavia"]
 });
 
 function normalizePlaceName(value:string){return value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase();}
+const placeAliases:Record<string,string>={"antigua & barbuda":"antigua and barbuda","bosnia & herzegovina":"bosnia and herzegovina","cape verde":"cabo verde","congo - kinshasa":"democratic republic of the congo","congo - brazzaville":"republic of the congo","myanmar (burma)":"myanmar","trinidad & tobago":"trinidad and tobago","são tomé & príncipe":"são tomé and príncipe","st. kitts & nevis":"saint kitts and nevis","st. lucia":"saint lucia","st. vincent & grenadines":"saint vincent and the grenadines"};
+function canonicalPlaceName(value:string){const key=normalizePlaceName(value);return placeAliases[key]||key;}
 function citySuggestionsFor(country:string,catalog:Record<string,string[]>){
- const key=normalizePlaceName(country);
- const curated=Object.entries(citiesByCountry).find(([name])=>normalizePlaceName(name)===key)?.[1]||[];
- const fromCatalog=Object.entries(catalog).find(([name])=>normalizePlaceName(name)===key)?.[1]||[];
+ const key=canonicalPlaceName(country);
+ const curated=Object.entries(citiesByCountry).find(([name])=>canonicalPlaceName(name)===key)?.[1]||[];
+ const fromCatalog=Object.entries(catalog).find(([name])=>canonicalPlaceName(name)===key)?.[1]||[];
  return [...new Set([...curated,...fromCatalog])].sort((a,b)=>a.localeCompare(b));
 }
 
@@ -206,7 +208,7 @@ export default function StudentJourney(){
    const params=new URLSearchParams();
    if(categoryFilter!=="all")params.set("category",categoryFilter);
    if(searchTerm.trim())params.set("q",searchTerm.trim());
-   if(destinationCountry.trim())params.set("country",destinationCountry.trim());
+   if(destinationCountry.trim())params.set("country",placeAliases[normalizePlaceName(destinationCountry)]||destinationCountry.trim());
    if(destinationCity.trim())params.set("city",destinationCity.trim());
    if(fieldFilter.trim())params.set("field",fieldFilter.trim());
    if(yearFilter)params.set("year",yearFilter);
