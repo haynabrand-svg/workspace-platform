@@ -17,11 +17,17 @@ class StudentProfileSerializer(serializers.ModelSerializer):
 
 class OpportunitySerializer(serializers.ModelSerializer):
     is_verified=serializers.SerializerMethodField()
+    verification_label=serializers.SerializerMethodField()
+    is_institution_confirmed=serializers.SerializerMethodField()
     class Meta:
         model=Opportunity
         fields="__all__"
         read_only_fields=["created_by","created_at","updated_at","verified_at"]
-    def get_is_verified(self,obj): return bool(obj.verified_at)
+    def get_is_verified(self,obj): return bool(obj.verified_at and obj.verification_status != "unverified")
+    def get_verification_label(self,obj):
+        return dict(Opportunity.VERIFICATION_STATUSES).get(obj.verification_status, "Not verified")
+    def get_is_institution_confirmed(self,obj):
+        return obj.verification_status in {"institution_confirmed", "partner_confirmed"}
 
 class SavedOpportunitySerializer(serializers.ModelSerializer):
     opportunity_detail=OpportunitySerializer(source="opportunity",read_only=True)
