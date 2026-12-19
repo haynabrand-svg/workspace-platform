@@ -24,7 +24,7 @@ CampusFlow brings student life, university applications, scholarships, internshi
 - CV and statement drafts with PDF and DOCX export.
 - Optional AI Provider Centre supporting OpenAI, Anthropic, Gemini, Mistral, Groq, OpenRouter, DeepSeek and custom OpenAI-compatible HTTPS endpoints.
 
-The opportunity catalogue currently contains 22 curated public-source records. It is intentionally not described as exhaustive or automatically collected from every institution or country. Public-source checks are not university endorsements or partnerships.
+The opportunity catalogue currently contains 27 curated public-source records. It is intentionally not described as exhaustive or automatically collected from every institution or country. Public-source checks are not university endorsements or partnerships.
 
 ## Student agency and institutional integrity
 
