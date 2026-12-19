@@ -42,10 +42,16 @@ class OpportunityCurationSerializer(serializers.ModelSerializer):
         read_only_fields=["id","created_by","created_at","updated_at","verified_at"]
 
     def validate(self,attrs):
+        publication=attrs.get("status",getattr(self.instance,"status","draft"))
         status=attrs.get("verification_status",getattr(self.instance,"verification_status","unverified"))
         source_url=attrs.get("source_url",getattr(self.instance,"source_url",""))
         source_name=attrs.get("source_name",getattr(self.instance,"source_name",""))
         notes=attrs.get("verification_notes",getattr(self.instance,"verification_notes",""))
+        official_url=attrs.get("official_url",getattr(self.instance,"official_url",""))
+        if publication=="published" and not official_url:
+            raise serializers.ValidationError({"official_url":"A published opportunity must link to its official information page."})
+        if publication=="published" and status=="unverified":
+            raise serializers.ValidationError({"verification_status":"Check the official source before publishing this opportunity."})
         if status=="public_source" and (not source_url or not source_name):
             raise serializers.ValidationError("Public-source verification requires a named source and source URL.")
         if status in {"institution_confirmed","partner_confirmed"} and len(notes.strip())<20:
