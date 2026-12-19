@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 from .models import Application,Opportunity,StudentProfile
 from .matching import match_opportunity
+from .serializers import OpportunitySerializer
 User=get_user_model()
 class JourneyApiTests(APITestCase):
     def setUp(self):
@@ -58,6 +59,12 @@ class JourneyApiTests(APITestCase):
         response=self.client.post("/api/v1/journey/curation/",{"category":"scholarship","title":"Test award","organization":"University","summary":"Test","official_url":"https://example.org","verification_status":"partner_confirmed","status":"draft"},format="json")
         self.assertEqual(response.status_code,400)
         self.assertIn("verification_notes",response.data)
+
+    def test_public_source_verification_expires_after_30_days(self):
+        self.op.verified_at=timezone.now()-timedelta(days=31); self.op.save(update_fields=["verified_at"])
+        data=OpportunitySerializer(self.op).data
+        self.assertFalse(data["is_verified"])
+        self.assertIn("review due",data["verification_label"])
 
     def test_matching_explains_why(self):
         self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18,"fields_of_interest":["business"],"languages":["English"],"funding_needed":True},format="json")
