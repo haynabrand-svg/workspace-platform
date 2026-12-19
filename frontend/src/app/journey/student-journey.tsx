@@ -129,7 +129,27 @@ Object.assign(citiesByCountry, {
   "San Marino":["San Marino"], "Seychelles":["Victoria"], "Sierra Leone":["Freetown"], "Slovenia":["Ljubljana"],
   "Somalia":["Mogadishu"], "South Sudan":["Juba"], "Sudan":["Khartoum"], "Suriname":["Paramaribo"], "Syria":["Damascus"],
   "Tajikistan":["Dushanbe"], "Togo":["Lomé"], "Trinidad and Tobago":["Port of Spain"], "Turkmenistan":["Ashgabat"],
-  "Vanuatu":["Port Vila"], "Venezuela":["Caracas","Maracaibo"], "Yemen":["Aden","Sana'a"]
+  "Vanuatu":["Port Vila"], "Venezuela":["Caracas","Maracaibo"], "Yemen":["Aden","Sana'a"],
+  "Antigua & Barbuda":["St. John's"], "Anguilla":["The Valley"], "American Samoa":["Pago Pago"], "Aruba":["Oranjestad"],
+  "Åland Islands":["Mariehamn"], "Bosnia & Herzegovina":["Sarajevo"], "Brunei":["Bandar Seri Begawan"],
+  "Caribbean Netherlands":["Kralendijk"], "Congo - Kinshasa":["Kinshasa"], "Congo - Brazzaville":["Brazzaville"],
+  "Cook Islands":["Avarua"], "Cuba":["Havana"], "Cape Verde":["Praia"], "Curaçao":["Willemstad"],
+  "Djibouti":["Djibouti"], "Dominica":["Roseau"], "Western Sahara":["Laayoune"], "Micronesia":["Palikir"],
+  "Faroe Islands":["Tórshavn"], "Grenada":["St. George's"], "French Guiana":["Cayenne"], "Greenland":["Nuuk"],
+  "Guadeloupe":["Basse-Terre"], "Hong Kong":["Hong Kong"], "Kiribati":["South Tarawa"], "St. Kitts & Nevis":["Basseterre"],
+  "Cayman Islands":["George Town"], "St. Lucia":["Castries"], "Marshall Islands":["Majuro"], "Macao":["Macao"],
+  "Martinique":["Fort-de-France"], "Namibia":["Windhoek"], "New Caledonia":["Nouméa"], "Nicaragua":["Managua"],
+  "Palestine":["Gaza City","Ramallah"], "Palau":["Ngerulmud"], "Réunion":["Saint-Denis"], "Solomon Islands":["Honiara"],
+  "São Tomé & Príncipe":["São Tomé"], "Timor-Leste":["Dili"], "Tonga":["Nuku'alofa"], "Trinidad & Tobago":["Port of Spain"],
+  "Tuvalu":["Funafuti"], "Vatican City":["Vatican City"], "St. Vincent & Grenadines":["Kingstown"], "British Virgin Islands":["Road Town"],
+  "Samoa":["Apia"], "Kosovo":["Pristina"], "Mayotte":["Mamoudzou"], "Puerto Rico":["San Juan"], "Guam":["Hagåtña"],
+  "Jersey":["St Helier"], "Guernsey":["St Peter Port"], "Isle of Man":["Douglas"], "Bermuda":["Hamilton"],
+  "Cocos (Keeling) Islands":["West Island"], "Christmas Island":["Flying Fish Cove"], "French Polynesia":["Papeete"],
+  "Gibraltar":["Gibraltar"], "Niue":["Alofi"], "Tokelau":["Fakaofo"], "Wallis & Futuna":["Mata Utu"],
+  "St. Helena":["Jamestown"], "Turks & Caicos Islands":["Cockburn Town"], "British Indian Ocean Territory":["Diego Garcia"],
+  "Northern Mariana Islands":["Saipan"], "St. Martin":["Marigot"], "Montserrat":["Plymouth"], "Norfolk Island":["Kingston"],
+  "St. Pierre & Miquelon":["Saint-Pierre"], "Pitcairn Islands":["Adamstown"], "U.S. Virgin Islands":["Charlotte Amalie"],
+  "U.S. Outlying Islands":["Washington, DC"], "Falkland Islands (Islas Malvinas)":["Stanley"], "Svalbard & Jan Mayen":["Longyearbyen"]
 });
 
 function normalizePlaceName(value:string){return value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase();}
