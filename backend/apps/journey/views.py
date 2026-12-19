@@ -2,7 +2,7 @@ from io import BytesIO
 import re
 import unicodedata
 
-from django.db.models import Q, CharField
+from django.db.models import Q, CharField, Sum
 from django.http import HttpResponse
 from django.db.models.functions import Cast
 from django.utils import timezone
@@ -12,6 +12,7 @@ from rest_framework.permissions import IsAdminUser,IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
+from apps.files.models import FileAsset
 from .matching import match_opportunity
 from .models import Application,Opportunity,SavedOpportunity,StudentDocument,StudentProfile
 from .serializers import ApplicationSerializer,OpportunityCurationSerializer,OpportunitySerializer,SavedOpportunitySerializer,StudentDocumentSerializer,StudentProfileSerializer
@@ -194,6 +195,59 @@ class StudentDocumentViewSet(ModelViewSet):
             response["Content-Disposition"]=f'attachment; filename="{safe_title}.pdf"'
             return response
         return Response({"detail":"Choose pdf or docx export."},status=400)
+
+    @action(detail=False,methods=["post"],url_path="import_cv")
+    def import_cv(self,request):
+        upload=request.FILES.get("upload")
+        if not upload:
+            return Response({"detail":"Choose a PDF, DOCX or TXT CV to import."},status=400)
+        if upload.size>FileAsset.MAX_FILE_SIZE:
+            return Response({"detail":"Each file must be 5 MB or smaller."},status=400)
+        used=FileAsset.objects.filter(owner=request.user).aggregate(total=Sum("size"))["total"] or 0
+        if used+upload.size>FileAsset.OWNER_QUOTA:
+            return Response({"detail":"Your Files storage limit is 25 MB per account."},status=400)
+        filename=upload.name or "student-cv"
+        suffix=filename.lower().rsplit(".",1)[-1] if "." in filename else ""
+        raw=upload.read()
+        try:
+            if suffix=="docx":
+                from docx import Document
+                source=Document(BytesIO(raw))
+                extracted="\\n".join(paragraph.text for paragraph in source.paragraphs if paragraph.text.strip())
+                for table in source.tables:
+                    for row in table.rows:
+                        values=[cell.text.strip() for cell in row.cells if cell.text.strip()]
+                        if values:
+                            extracted+="\\n"+" | ".join(values)
+            elif suffix=="pdf":
+                from pypdf import PdfReader
+                reader=PdfReader(BytesIO(raw))
+                extracted="\\n".join(page.extract_text() or "" for page in reader.pages).strip()
+            elif suffix=="txt":
+                extracted=raw.decode("utf-8-sig")
+            else:
+                return Response({"detail":"Supported CV formats are PDF, DOCX and TXT. You can still store other formats in Files."},status=400)
+        except Exception:
+            return Response({"detail":"The CV file could not be read. Try exporting it as a text-based PDF, DOCX or TXT file."},status=400)
+        if not extracted.strip():
+            return Response({"detail":"No selectable text could be extracted. Scanned image-only PDFs are not supported for import yet; you can attach the original file in Files instead."},status=400)
+        asset=FileAsset.objects.create(
+            owner=request.user,
+            original_name=filename[:255],
+            content_type=upload.content_type or "application/octet-stream",
+            size=len(raw),
+            data=raw,
+        )
+        profile=StudentProfile.objects.filter(owner=request.user).first()
+        content="\\n\\n".join([
+            "## PERSONAL INFORMATION\\nFull name: "+(profile.display_name if profile else "")+"\\nFirst name: \\nLast name: \\nNationality: "+(profile.nationality if profile else "")+"\\nLocation: "+(profile.country_of_residence if profile else ""),
+            "## CONTACT DETAILS\\nEmail: "+(profile.contact_email if profile else "")+"\\nPhone: "+(profile.phone if profile else "")+"\\nPortfolio: "+(profile.portfolio_url if profile else ""),
+            "## EDUCATION\\nSchool / institution: "+(profile.school_name if profile else "")+"\\nQualification: "+(profile.qualification_name if profile else "")+"\\nGraduation year: "+(str(profile.graduation_year or "") if profile else ""),
+            "## IMPORTED CV CONTENT — REVIEW AND ORGANISE\\n"+extracted.strip(),
+            "## ATTACHED SOURCE FILE\\nFilename: "+filename+"\\nFiles library: /files?file="+str(asset.id),
+        ])
+        document=StudentDocument.objects.create(user=request.user,kind="cv",title="Imported CV draft",content=content)
+        return Response(StudentDocumentSerializer(document).data,status=status.HTTP_201_CREATED)
 
     @action(detail=False,methods=["post"])
     def generate_template(self,request):
