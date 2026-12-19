@@ -1902,3 +1902,4 @@ body {
 .school-life-upcoming li small { color:var(--muted); font-size:10px; }
 @media(max-width:760px){.school-life-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.school-life-grid{grid-template-columns:1fr;}.school-life-upcoming{grid-template-columns:1fr;}}
 @media(max-width:500px){.school-form{grid-template-columns:1fr;}.school-form-wide{grid-column:auto;}.school-item-card{align-items:flex-start;flex-direction:column;}.school-item-actions{width:100%;}.school-item-actions button{flex:1;}}
+.school-course-card .school-delete-button,.school-item-actions .school-delete-button { width:32px; min-height:32px; padding:5px; border:1px solid var(--line); border-radius:8px; background:#fff; color:#8b5148; font-size:14px; cursor:pointer; }
