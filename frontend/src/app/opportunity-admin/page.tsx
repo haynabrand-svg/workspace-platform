@@ -38,7 +38,7 @@ function toForm(item:Opportunity):FormState{
 function toPayload(form:FormState){
   const result:Record<string,unknown>={...form};
   for(const key of arrayFields)result[key]=form[key].split(",").map(v=>v.trim()).filter(Boolean);
-  for(const key of ["duration_months","program_year","min_age","max_age"])result[key]=form[key]?Number(form[key]):null;
+  for(const key of ["duration_months","duration_min_months","duration_max_months","program_year","min_age","max_age"])result[key]=form[key]?Number(form[key]):null;
   for(const key of ["minimum_grade","minimum_grade_scale","cost_amount"])result[key]=form[key]?Number(form[key]):null;
   for(const key of ["deadline","start_date","end_date"])result[key]=form[key]||null;
   return result;
