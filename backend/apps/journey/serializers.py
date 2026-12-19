@@ -62,7 +62,7 @@ class OpportunityCurationSerializer(serializers.ModelSerializer):
         if status=="public_source" and (not source_url or not source_name):
             raise serializers.ValidationError("Public-source verification requires a named source and source URL.")
         if status in {"institution_confirmed","partner_confirmed"} and len(notes.strip())<20:
-            raise serializers.ValidationError("Institution or partnership confirmation requires internal notes describing who confirmed it, when, and the evidence.")
+            raise serializers.ValidationError({"verification_notes":"Institution or partnership confirmation requires internal notes describing who confirmed it, when, and the evidence."})
         return attrs
 
 
