@@ -2,7 +2,7 @@ from datetime import date,timedelta
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APITestCase
-from .models import Application,Opportunity,StudentProfile
+from .models import Application,Opportunity,StudentDocument,StudentProfile
 from .matching import match_opportunity
 from .serializers import OpportunitySerializer
 User=get_user_model()
@@ -91,6 +91,22 @@ class JourneyApiTests(APITestCase):
         profile.save()
         result=match_opportunity(profile,self.op)
         self.assertTrue(any("grading scale differs" in item for item in result["missing_information"]))
+
+    def test_student_can_export_own_documents_as_docx_and_pdf(self):
+        document=StudentDocument.objects.create(user=self.user,kind="cv",title="My CV",content="MY PROFILE\\nA factual student CV\\nEDUCATION\\nBachelor's degree")
+        docx=self.client.get(f"/api/v1/journey/documents/{document.id}/export/?format=docx")
+        self.assertEqual(docx.status_code,200)
+        self.assertEqual(docx["Content-Type"],"application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        self.assertTrue(docx.content.startswith(b"PK"))
+        pdf=self.client.get(f"/api/v1/journey/documents/{document.id}/export/?format=pdf")
+        self.assertEqual(pdf.status_code,200)
+        self.assertEqual(pdf["Content-Type"],"application/pdf")
+        self.assertTrue(pdf.content.startswith(b"%PDF"))
+
+    def test_student_cannot_export_another_users_document(self):
+        document=StudentDocument.objects.create(user=self.other,kind="cv",title="Private CV",content="Private information")
+        response=self.client.get(f"/api/v1/journey/documents/{document.id}/export/?format=pdf")
+        self.assertEqual(response.status_code,404)
 
     def test_student_can_save_and_track_application_privately(self):
         r=self.client.post("/api/v1/journey/saved-opportunities/",{"opportunity":self.op.id},format="json"); self.assertEqual(r.status_code,201)
