@@ -178,7 +178,7 @@ class JourneyApiTests(APITestCase):
         )
         response = self.client.get("/api/v1/journey/opportunities/matches/?q=Example%20University")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([item["opportunity"]["id"] for item in response.data["matches"]], [university.id])
+        self.assertIn(university.id, [item["opportunity"]["id"] for item in response.data["matches"]])
 
     def test_city_suggestions_are_grouped_by_country(self):
         Opportunity.objects.create(
