@@ -19,7 +19,7 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(self.client.get("/api/v1/journey/profile/").data["nationality"],"")
     def test_opportunity_search_filters_by_destination_field_year_duration_and_format(self):
         StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="undergraduate",age=20)
-        target=Opportunity.objects.create(category="internship",title="Summer Research Internship",organization="Research Institute",country="Singapore",city="Singapore",delivery_mode="in_person",duration_months=2,summary="Research placement in climate science",official_url="https://example.org/research",fields_of_study=["climate science"],funding="partial",program_year=2027,award_basis="merit_based",status="published")
+        target=Opportunity.objects.create(category="internship",title="Summer Research Internship",organization="Research Institute",country="Singapore",city="Singapore",delivery_mode="in_person",duration_min_months=2,duration_max_months=6,summary="Research placement in climate science",official_url="https://example.org/research",fields_of_study=["climate science"],funding="partial",program_year=2027,award_basis="merit_based",status="published")
         response=self.client.get("/api/v1/journey/opportunities/matches/?country=Singapore&city=Singapore&field=climate&year=2027&duration_months=4&funding=partial&award_basis=merit_based&delivery=in_person")
         self.assertEqual(response.status_code,200)
         self.assertEqual([item["opportunity"]["id"] for item in response.data["matches"]],[target.id])
