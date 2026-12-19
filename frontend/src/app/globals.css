@@ -1847,3 +1847,10 @@ body {
 
 .journey-doc-export-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 .journey-doc-export-actions button { min-height:38px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:11px; font-weight:650; cursor:pointer; }
+
+.ai-usage-panel { display:grid; gap:12px; }
+.ai-usage-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.ai-usage-metrics>div { display:grid; gap:4px; padding:14px; border:1px solid var(--line); border-radius:10px; background:#fafbf9; }
+.ai-usage-metrics strong { font-size:21px; font-variant-numeric:tabular-nums; }
+.ai-usage-metrics span,.ai-usage-panel>small { color:var(--muted); font-size:11px; line-height:1.5; }
+@media(max-width:560px){.ai-usage-metrics{grid-template-columns:1fr;}}
