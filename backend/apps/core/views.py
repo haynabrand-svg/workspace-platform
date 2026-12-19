@@ -107,6 +107,7 @@ class OverviewView(APIView):
                 "pages": format_items(pages),
                 "activity": activity,
                 "deadline_alerts": deadline_alerts,
+                "is_staff": bool(user.is_staff),
             }
         )
 
