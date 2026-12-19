@@ -224,7 +224,7 @@ export default function WorkspacesWorkspace() {
   }
 
   return <main className="boxes-page">
-    <header className="boxes-topbar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
+    <header className="boxes-topbar"><Link className="brand" href="/">CampusFlow<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
     <div className="boxes-content">
       <p className="eyebrow">WORK WITH OTHER PEOPLE</p>
       <div className="boxes-heading"><div><h1>Shared Workspaces<span>.</span></h1><p className="boxes-intro">Create a home for your study group, club or community project.</p></div><span className="boxes-count">{items.length} SPACES</span></div>
