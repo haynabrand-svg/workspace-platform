@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import LogoutButton from "../logout-button";
 
 type Opportunity = {
@@ -61,7 +62,7 @@ export default function OpportunityCurationPage(){
   function update(key:string,value:string){setForm(current=>({...current,[key]:value}));}
   function startNew(){setEditing(null);setForm({...blank});setError("");setMessage("");}
   function edit(item:Opportunity){setEditing(item.id);setForm(toForm(item));setError("");setMessage("");}
-  async function save(event:React.FormEvent<HTMLFormElement>){
+  async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setBusy(true);setError("");setMessage("");
     try{
       const r=await fetch(editing?"/api/journey/curation/"+editing:"/api/journey/curation",{method:editing?"PATCH":"POST",headers:{"content-type":"application/json"},body:JSON.stringify(toPayload(form))});
