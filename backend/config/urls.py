@@ -15,5 +15,6 @@ urlpatterns = [
     path("api/v1/", include("apps.ideas.urls")),
     path("api/v1/ai/", include("apps.ai.urls")),
     path("api/v1/journey/", include("apps.journey.urls")),
+    path("api/v1/study/", include("apps.study.urls")),
     path("api/v1/designs/", include("apps.workspaces.design_urls")),
 ]
