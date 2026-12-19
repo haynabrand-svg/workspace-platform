@@ -127,7 +127,7 @@ class StudentDocumentViewSet(ModelViewSet):
     @action(detail=True,methods=["get"])
     def export(self,request,pk=None):
         document=self.get_object()
-        export_format=(request.query_params.get("file_format") or request.query_params.get("format") or "docx").lower()
+        export_format=request.query_params.get("file_format","docx").lower()
         safe_title=re.sub(r"[^A-Za-z0-9._-]+","_",document.title).strip("_") or "student-document"
         if export_format=="docx":
             from docx import Document
