@@ -24,15 +24,6 @@ PROVIDER_BASE_URLS = {
     "openrouter": "https://openrouter.ai/api/v1",
     "deepseek": "https://api.deepseek.com",
 }
-DEFAULT_MODELS = {
-    "openai": "gpt-4o-mini",
-    "anthropic": "claude-3-5-haiku-latest",
-    "gemini": "gemini-2.0-flash",
-    "mistral": "mistral-small-latest",
-    "groq": "llama-3.3-70b-versatile",
-    "openrouter": "openai/gpt-4o-mini",
-    "deepseek": "deepseek-chat",
-}
 MAX_PROMPT_CHARS = 12000
 
 
@@ -86,7 +77,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 def _provider_reply(credential, prompt):
     key = decrypt_api_key(credential.encrypted_api_key)
     provider = credential.provider
-    model = (credential.default_model or DEFAULT_MODELS.get(provider, "")).strip()
+    model = credential.default_model.strip()
     if not model:
         raise ValueError("Add a model ID in AI provider settings before using this connection.")
     if provider in PROVIDER_BASE_URLS or provider == "custom":
@@ -201,6 +192,8 @@ class ProviderVerifyView(APIView):
         credential = ProviderCredential.objects.filter(user=request.user, provider=provider).first()
         if not credential:
             return Response({"detail": "Connect this provider first."}, status=404)
+        if not credential.default_model.strip():
+            return Response({"detail": "Add the exact model ID from your provider settings before testing this connection."}, status=400)
         try:
             reply = _provider_reply(credential, "Reply with exactly the single word CONNECTED.")
         except (ValueError, ImproperlyConfigured) as exc:
@@ -228,6 +221,8 @@ class AiAssistView(APIView):
         credential = ProviderCredential.objects.filter(user=request.user, provider=provider).first()
         if not credential:
             return Response({"detail": "Connect this provider first."}, status=404)
+        if not credential.default_model.strip():
+            return Response({"detail": "Add the exact model ID from your provider settings before using AI assistance."}, status=400)
         try:
             answer = _provider_reply(credential, prompt.strip())
         except (ValueError, ImproperlyConfigured) as exc:
@@ -236,7 +231,7 @@ class AiAssistView(APIView):
             return Response({"detail": "The provider returned an empty response."}, status=502)
         return Response({
             "provider": provider,
-            "model": credential.default_model or DEFAULT_MODELS.get(provider, "custom model"),
+            "model": credential.default_model,
             "answer": answer[:20000],
             "notice": "Only the text you entered was sent to the selected provider. CampusFlow did not attach your profile, files, projects or application data. Review the answer and verify all facts.",
         })
