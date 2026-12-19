@@ -62,8 +62,7 @@ class OpportunityViewSet(ModelViewSet):
     def perform_create(self,serializer): serializer.save(created_by=self.request.user)
     @action(detail=False,methods=["get"])
     def matches(self,request):
-        profile=StudentProfile.objects.filter(owner=request.user).first()
-        if not profile: return Response({"matches":[],"detail":"Complete your student profile to receive matches."})
+        profile,_=StudentProfile.objects.get_or_create(owner=request.user)
         results=[{"opportunity":OpportunitySerializer(o).data,"match":match_opportunity(profile,o)} for o in self.get_queryset()]
         order={"likely_eligible":0,"needs_review":1,"ineligible":2}
         results.sort(key=lambda x:(order[x["match"]["eligibility"]],-x["match"]["score"]))
@@ -122,7 +121,7 @@ class StudentDocumentViewSet(ModelViewSet):
     @action(detail=True,methods=["get"])
     def export(self,request,pk=None):
         document=self.get_object()
-        export_format=request.query_params.get("file_format","docx").lower()
+        export_format=(request.query_params.get("file_format") or request.query_params.get("format") or "docx").lower()
         safe_title=re.sub(r"[^A-Za-z0-9._-]+","_",document.title).strip("_") or "student-document"
         if export_format=="docx":
             from docx import Document
@@ -134,6 +133,8 @@ class StudentDocumentViewSet(ModelViewSet):
                 clean=line.strip()
                 if not clean:
                     file.add_paragraph()
+                elif clean.startswith("## "):
+                    file.add_heading(clean[3:].strip(),level=1)
                 elif clean.isupper() and len(clean)<=72:
                     file.add_heading(clean,level=1)
                 else:
@@ -163,7 +164,9 @@ class StudentDocumentViewSet(ModelViewSet):
                     story.append(Spacer(1,4))
                     continue
                 clean=unicodedata.normalize("NFC",clean).replace("’","'").replace("‘","'").replace("“",'"').replace("”",'"').replace("–","-").replace("—","-").replace("•","-")
-                if clean.isupper() and len(clean)<=72:
+                if clean.startswith("## "):
+                    story.append(Paragraph(escape(clean[3:].strip()),heading))
+                elif clean.isupper() and len(clean)<=72:
                     story.append(Paragraph(escape(clean),heading))
                 else:
                     story.append(Paragraph(escape(clean),body))
