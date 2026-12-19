@@ -13,6 +13,7 @@ from apps.files.models import FileAsset, FileFolder
 from apps.notes.models import Note
 from apps.pages.models import Page
 from apps.projects.models import Project, Task
+from apps.study.models import StudyItem
 from apps.workspaces.models import WorkspaceMembership
 
 from .models import ActivityEvent, UserPreference
@@ -83,6 +84,14 @@ class OverviewView(APIView):
         due_projects += list(project_deadlines.filter(due_date__gte=today, due_date__lte=today + timedelta(days=7)).order_by("due_date")[:5])
         for project in due_projects:
             deadline_alerts.append({"type":"project","id":project.id,"title":project.name,"project_id":project.id,"project_name":project.name,"due_date":project.due_date.isoformat(),"status":project.status,"assignee":"","is_overdue":project.due_date < today})
+        academic_deadlines = StudyItem.objects.filter(owner=user).exclude(status="done").filter(
+            Q(due_date__lt=today) | Q(due_date__range=(today, today + timedelta(days=7))) |
+            Q(scheduled_at__date__lt=today) | Q(scheduled_at__date__range=(today, today + timedelta(days=7)))
+        ).select_related("course").order_by("due_date", "scheduled_at")[:10]
+        for item in academic_deadlines:
+            due = item.due_date or (item.scheduled_at.date() if item.scheduled_at else None)
+            if due:
+                deadline_alerts.append({"type":"academic","id":item.id,"title":item.title,"project_id":None,"project_name":item.course.name if item.course else "School Life","due_date":due.isoformat(),"status":item.status,"assignee":"You","is_overdue":due < today})
         deadline_alerts.sort(key=lambda item:item["due_date"])
 
         activity = list(
