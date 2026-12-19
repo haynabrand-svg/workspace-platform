@@ -9,6 +9,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -192,6 +193,8 @@ class ProviderCredentialDetailView(APIView):
 
 class ProviderVerifyView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ai_verify"
 
     def post(self, request):
         provider = request.data.get("provider", "")
@@ -211,6 +214,8 @@ class ProviderVerifyView(APIView):
 
 class AiAssistView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ai_assist"
 
     def post(self, request):
         provider = request.data.get("provider", "")
