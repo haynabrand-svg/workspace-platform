@@ -44,6 +44,7 @@ class Opportunity(models.Model):
     delivery_mode = models.CharField(max_length=16,choices=[("in_person","In person"),("online","Online / remote"),("hybrid","Hybrid"),("unknown","Not specified")],default="unknown")
     duration_months = models.PositiveSmallIntegerField(null=True,blank=True)
     program_year = models.PositiveSmallIntegerField(null=True,blank=True)
+    award_basis = models.CharField(max_length=20,choices=[("need_based","Need-based"),("merit_based","Merit-based"),("need_and_merit","Need and merit"),("automatic","Automatic consideration"),("other","Other"),("unknown","Not specified")],default="unknown")
     summary = models.TextField(max_length=3000)
     description = models.TextField(blank=True)
     official_url = models.URLField(max_length=1000)
