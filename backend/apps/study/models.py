@@ -51,3 +51,20 @@ class StudyItem(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class WeeklyStudyGoal(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="weekly_study_goals")
+    week_start = models.DateField()
+    target_minutes = models.PositiveIntegerField(default=300)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-week_start"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "week_start"], name="unique_weekly_study_goal_per_user")
+        ]
+
+    def __str__(self):
+        return f"{self.owner} — week of {self.week_start}"
