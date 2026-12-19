@@ -9,7 +9,7 @@ type Opportunity = {
   id:number; title:string; organization:string; category:string; country:string; city:string;
   status:string; verification_status:string; verified_at:string|null; summary:string; official_url:string; source_name:string;
   source_url:string; deadline:string|null; delivery_mode:string; program_year:number|null;
-  duration_months:number|null; funding:string; award_basis:string; compensation_type:string;
+  duration_months:number|null; duration_min_months:number|null; duration_max_months:number|null; funding:string; award_basis:string; compensation_type:string;
   eligible_countries:string[]; education_levels:string[]; fields_of_study:string[]; languages:string[];
   accepted_qualifications:string[]; academic_requirements:string; description:string;
   application_url:string; min_age:number|null; max_age:number|null; cost_amount:string|null;
@@ -19,7 +19,7 @@ type Opportunity = {
 type FormState = Record<string,string>;
 const blank:FormState={
   title:"",organization:"",category:"internship",country:"",city:"",delivery_mode:"in_person",
-  duration_months:"",program_year:"2027",deadline:"",start_date:"",end_date:"",funding:"unknown",
+  duration_months:"",duration_min_months:"",duration_max_months:"",program_year:"2027",deadline:"",start_date:"",end_date:"",funding:"unknown",
   award_basis:"unknown",compensation_type:"unknown",compensation_details:"",cost_amount:"",cost_currency:"USD",
   min_age:"",max_age:"",minimum_grade:"",minimum_grade_scale:"",eligible_countries:"worldwide",
   education_levels:"",fields_of_study:"",languages:"",accepted_qualifications:"",summary:"",
@@ -91,7 +91,7 @@ export default function OpportunityCurationPage(){
         <section className="dashboard-panel"><div className="boxes-section-title"><div><p className="eyebrow">{editing?"EDIT RECORD #"+editing:"CREATE RECORD"}</p><h2>{editing?"Update opportunity":"New opportunity"}</h2></div></div>
           <form className="curation-form" onSubmit={save}>
             {field("title","Title")}{field("organization","Organisation")}{select("category","Category",[["university","University programme"],["internship","Internship"],["scholarship","Scholarship"],["summer_program","Summer programme"],["competition","Competition"],["volunteer","Volunteering"]])}{field("country","Country")}{field("city","City")}{select("delivery_mode","Delivery mode",[["in_person","In person"],["online","Online / remote"],["hybrid","Hybrid"],["unknown","Not specified"]])}
-            {field("program_year","Programme year","number")}{field("duration_months","Duration (months)","number")}{field("deadline","Application deadline","date")}{field("start_date","Start date","date")}{field("end_date","End date","date")}
+            {field("program_year","Programme year","number")}{field("duration_months","Fixed duration (months)","number")}{field("duration_min_months","Minimum duration (months)","number")}{field("duration_max_months","Maximum duration (months)","number")}{field("deadline","Application deadline","date")}{field("start_date","Start date","date")}{field("end_date","End date","date")}
             {select("funding","Funding",[["full","Fully funded"],["partial","Partially funded"],["none","No funding"],["unknown","Not specified"]])}{select("award_basis","Scholarship basis",[["need_based","Need-based"],["merit_based","Merit-based"],["need_and_merit","Need and merit"],["automatic","Automatic consideration"],["other","Other"],["unknown","Not specified"]])}{select("compensation_type","Pay / expenses",[["paid","Paid role"],["stipend","Stipend"],["expenses_covered","Expenses covered"],["unpaid","Unpaid"],["unknown","Not specified"]])}
             {area("compensation_details","Pay / expense details",3)}{field("cost_amount","Participation cost","number")}{field("cost_currency","Cost currency")}{field("min_age","Minimum age","number")}{field("max_age","Maximum age","number")}
             {field("eligible_countries","Eligible countries (comma-separated)")}{field("education_levels","Education levels (comma-separated)")}{field("fields_of_study","Fields / subjects (comma-separated)")}{field("languages","Required languages (comma-separated)")}{field("accepted_qualifications","Accepted qualifications (comma-separated)")}{field("minimum_grade","Minimum grade","number")}{field("minimum_grade_scale","Grade scale","number")}
