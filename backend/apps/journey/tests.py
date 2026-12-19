@@ -35,6 +35,30 @@ class JourneyApiTests(APITestCase):
         result=match_opportunity(profile,competition)
         self.assertNotIn("Your profile requests funding, but this opportunity is listed as unfunded.",result["blockers"])
 
+    def test_opportunity_curation_is_staff_only(self):
+        response=self.client.get("/api/v1/journey/curation/")
+        self.assertEqual(response.status_code,403)
+
+    def test_staff_can_create_public_source_record_and_edits_reset_verification(self):
+        self.user.is_staff=True; self.user.save(update_fields=["is_staff"])
+        payload={"category":"internship","title":"Curated research role","organization":"Research Centre","country":"Germany","summary":"A verified opportunity.","official_url":"https://example.org/role","source_name":"Official opportunity page","source_url":"https://example.org/role","verification_status":"public_source","status":"published"}
+        response=self.client.post("/api/v1/journey/curation/",payload,format="json")
+        self.assertEqual(response.status_code,201,response.data)
+        opportunity=Opportunity.objects.get(pk=response.data["id"])
+        self.assertEqual(opportunity.created_by,self.user)
+        self.assertIsNotNone(opportunity.verified_at)
+        edited=self.client.patch(f"/api/v1/journey/curation/{opportunity.id}/",{"official_url":"https://example.org/updated"},format="json")
+        self.assertEqual(edited.status_code,200,edited.data)
+        opportunity.refresh_from_db()
+        self.assertEqual(opportunity.verification_status,"unverified")
+        self.assertIsNone(opportunity.verified_at)
+
+    def test_institution_confirmation_requires_internal_evidence(self):
+        self.user.is_staff=True; self.user.save(update_fields=["is_staff"])
+        response=self.client.post("/api/v1/journey/curation/",{"category":"scholarship","title":"Test award","organization":"University","summary":"Test","official_url":"https://example.org","verification_status":"partner_confirmed","status":"draft"},format="json")
+        self.assertEqual(response.status_code,400)
+        self.assertIn("verification_notes",response.data)
+
     def test_matching_explains_why(self):
         self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18,"fields_of_interest":["business"],"languages":["English"],"funding_needed":True},format="json")
         r=self.client.get("/api/v1/journey/opportunities/matches/")
