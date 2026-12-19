@@ -55,6 +55,56 @@ const citiesByCountry: Record<string,string[]> = {
   "United Kingdom":["Birmingham","Bristol","Cambridge","Edinburgh","Glasgow","Leeds","London","Manchester","Oxford"],
   "United States":["Austin","Boston","Chicago","Los Angeles","New York","San Diego","San Francisco","Seattle","Washington, D.C."]
 };
+
+Object.assign(citiesByCountry, {
+  "Algeria":["Algiers","Annaba","Constantine","Oran","Sétif"],
+  "Argentina":["Buenos Aires","Córdoba","La Plata","Mendoza","Rosario"],
+  "Austria":["Graz","Innsbruck","Linz","Salzburg","Vienna"],
+  "Bangladesh":["Chattogram","Dhaka","Khulna","Rajshahi","Sylhet"],
+  "Bulgaria":["Burgas","Plovdiv","Sofia","Varna"],
+  "Cambodia":["Battambang","Phnom Penh","Siem Reap"],
+  "Chile":["Antofagasta","Concepción","Santiago","Valparaíso"],
+  "Colombia":["Bogotá","Cali","Cartagena","Medellín"],
+  "Croatia":["Dubrovnik","Osijek","Split","Zagreb"],
+  "Cyprus":["Larnaca","Limassol","Nicosia"],
+  "Czechia":["Brno","Olomouc","Ostrava","Prague"],
+  "Ecuador":["Cuenca","Guayaquil","Quito"],
+  "Ethiopia":["Addis Ababa","Bahir Dar","Hawassa"],
+  "Hungary":["Budapest","Debrecen","Szeged"],
+  "Iceland":["Akureyri","Reykjavík"],
+  "Indonesia":["Bandung","Jakarta","Medan","Surabaya","Yogyakarta"],
+  "Iran":["Isfahan","Mashhad","Shiraz","Tehran"],
+  "Iraq":["Baghdad","Basra","Erbil"],
+  "Israel":["Haifa","Jerusalem","Tel Aviv"],
+  "Jordan":["Amman","Aqaba","Irbid"],
+  "Kazakhstan":["Almaty","Astana","Shymkent"],
+  "Kuwait":["Kuwait City"],
+  "Lebanon":["Beirut","Sidon","Tripoli"],
+  "Lithuania":["Kaunas","Klaipėda","Vilnius"],
+  "Luxembourg":["Luxembourg City","Esch-sur-Alzette"],
+  "Madagascar":["Antananarivo","Antsirabe","Toamasina"],
+  "Mexico":["Guadalajara","Mexico City","Monterrey","Puebla"],
+  "Mongolia":["Darkhan","Erdenet","Ulaanbaatar"],
+  "Mozambique":["Beira","Maputo","Nampula"],
+  "Nepal":["Biratnagar","Kathmandu","Pokhara"],
+  "Peru":["Arequipa","Cusco","Lima"],
+  "Philippines":["Cebu City","Davao City","Manila","Quezon City"],
+  "Poland":["Gdańsk","Kraków","Łódź","Poznań","Warsaw","Wrocław"],
+  "Romania":["Bucharest","Cluj-Napoca","Iași","Timișoara"],
+  "Serbia":["Belgrade","Novi Sad","Niš"],
+  "Slovakia":["Bratislava","Košice"],
+  "Sri Lanka":["Colombo","Galle","Kandy"],
+  "Tanzania":["Arusha","Dar es Salaam","Dodoma","Mwanza"],
+  "Tunisia":["Sfax","Sousse","Tunis"],
+  "Uganda":["Entebbe","Kampala","Mbarara"],
+  "Ukraine":["Dnipro","Kharkiv","Kyiv","Lviv","Odesa"],
+  "Uruguay":["Montevideo","Punta del Este"],
+  "Uzbekistan":["Samarkand","Tashkent"],
+  "Vietnam":["Da Nang","Hanoi","Ho Chi Minh City"],
+  "Zambia":["Kitwe","Lusaka","Ndola"],
+  "Zimbabwe":["Bulawayo","Harare"]
+});
+
 function documentSections(content:string):{heading:string;body:string}[]{
  const sections:{heading:string;body:string}[]=[];let heading="Document content";let body:string[]=[];let structured=false;
  for(const line of content.split("\n")){
