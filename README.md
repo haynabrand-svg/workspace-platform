@@ -6,7 +6,7 @@ CampusFlow brings student life, university applications, scholarships, internshi
 
 ## Product spaces
 
-1. **School Life** — courses, assignments, exams, calendars and study planning (planned).
+1. **School Life** — private courses, assignments, exams, reading and study-session planning.
 2. **Student Journey** — student profile, opportunity discovery, eligibility guidance, application tracking and editable CV/statement drafts.
 3. **Opportunity Radar** — curated university programmes, scholarships, internships, summer programmes, competitions and volunteering opportunities.
 4. **Team Workspace** — shared workspaces, member roles, project boards, task ownership, progress and deadline reminders.
@@ -17,6 +17,7 @@ CampusFlow brings student life, university applications, scholarships, internshi
 - Next.js and TypeScript frontend with a Django REST API.
 - Private user profiles, files, projects and application records.
 - Opportunity search by category, country, city, subject, programme year, duration, funding, scholarship basis, delivery format and pay/expense arrangement.
+- School Life course and academic-item planner with private records, due dates, statuses and weekly summary.
 - Dedicated opportunity detail pages with eligibility, dates, costs and official source links.
 - Staff-only opportunity curation with source verification, publication controls and automatic re-verification after material edits.
 - Design Studio templates, page-format preview, image upload and Files-library image selection.
