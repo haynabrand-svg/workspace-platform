@@ -45,6 +45,8 @@ class Opportunity(models.Model):
     duration_months = models.PositiveSmallIntegerField(null=True,blank=True)
     program_year = models.PositiveSmallIntegerField(null=True,blank=True)
     award_basis = models.CharField(max_length=20,choices=[("need_based","Need-based"),("merit_based","Merit-based"),("need_and_merit","Need and merit"),("automatic","Automatic consideration"),("other","Other"),("unknown","Not specified")],default="unknown")
+    compensation_type = models.CharField(max_length=20,choices=[("paid","Paid role"),("stipend","Stipend"),("expenses_covered","Expenses covered / reimbursed"),("unpaid","Unpaid"),("unknown","Not specified")],default="unknown")
+    compensation_details = models.TextField(blank=True)
     summary = models.TextField(max_length=3000)
     description = models.TextField(blank=True)
     official_url = models.URLField(max_length=1000)
