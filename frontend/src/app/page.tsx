@@ -9,7 +9,8 @@ type BoxItem = { id: number; name: string; description: string; color: string; u
 type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 type PageItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
 type ActivityItem = { id: number; event_type: "created" | "updated" | "deleted"; object_type: string; title: string; url: string; created_at: string };
-type OverviewData = { counts: { boxes: number; notes: number; pages: number; projects: number; tasks: number; tasks_done: number; tasks_in_progress: number; tasks_overdue: number; task_completion_percent: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; activity: ActivityItem[]; connected: boolean };
+type DeadlineAlert = { type: "task" | "project"; id: number; title: string; project_id: number; project_name: string; due_date: string; status: string; assignee: string; is_overdue: boolean };
+type OverviewData = { counts: { boxes: number; notes: number; pages: number; projects: number; tasks: number; tasks_done: number; tasks_in_progress: number; tasks_overdue: number; task_completion_percent: number }; boxes: BoxItem[]; notes: NoteItem[]; pages: PageItem[]; activity: ActivityItem[]; deadline_alerts: DeadlineAlert[]; connected: boolean };
 
 async function getWorkspaceData(): Promise<OverviewData> {
   try {
@@ -18,7 +19,7 @@ async function getWorkspaceData(): Promise<OverviewData> {
     const overview = await response.json();
     return { ...overview, connected: true } as OverviewData;
   } catch {
-    return { counts: { boxes: 0, notes: 0, pages: 0, projects: 0, tasks: 0, tasks_done: 0, tasks_in_progress: 0, tasks_overdue: 0, task_completion_percent: 0 }, boxes: [], notes: [], pages: [], activity: [], connected: false };
+    return { counts: { boxes: 0, notes: 0, pages: 0, projects: 0, tasks: 0, tasks_done: 0, tasks_in_progress: 0, tasks_overdue: 0, task_completion_percent: 0 }, boxes: [], notes: [], pages: [], activity: [], deadline_alerts: [], connected: false };
   }
 }
 export default async function HomePage() {
@@ -76,6 +77,7 @@ export default async function HomePage() {
               <div className="welcome-aside"><span className="welcome-mark">w.</span><span className="welcome-aside-caption">YOUR SPACE<br />YOUR PACE</span></div>
             </section> },
             { id: "module-journey", label: "Student Journey module", content: <Link className="module-card module-card-featured" href="/journey"><div className="module-card-top"><span className="module-number">01</span><span className="module-status">STUDENT TOOLS</span></div><h3>Student Journey</h3><p className="module-description">Discover universities, scholarships, internships, summer programmes and volunteering opportunities matched to your goals.</p><p className="module-detail">Explore your next step →</p></Link> },
+            { id: "deadline-alerts", label: "Project deadline alerts", content: <section className="dashboard-panel deadline-alert-panel"><div className="panel-heading"><div><p className="eyebrow">TEAM REMINDERS</p><h2>Deadlines needing attention</h2></div><Link className="panel-link" href="/projects">View projects →</Link></div>{data.deadline_alerts.length ? <div className="deadline-alert-list">{data.deadline_alerts.map(item => <Link className={item.is_overdue ? "deadline-alert-item overdue" : "deadline-alert-item"} key={item.type+"-"+item.id} href={"/projects/"+item.project_id}><span className="deadline-alert-icon">{item.is_overdue ? "!" : "◷"}</span><span className="deadline-alert-main"><strong>{item.title}</strong><small>{item.type === "task" ? item.project_name+" · "+item.assignee : "Project deadline"}</small></span><span className="deadline-alert-date">{item.is_overdue ? "Overdue" : "Due"} · {item.due_date}</span></Link>)}</div> : <p className="studio-muted">No project or task deadlines are overdue or due within the next seven days.</p>}</section> },
             { id: "progress-overview", label: "Progress overview", content: <article className="dashboard-panel progress-overview">
               <div className="panel-heading"><div><p className="eyebrow">YOUR PROGRESS</p><h2>Work at a glance</h2></div><Link className="panel-link" href="/projects">Open projects →</Link></div>
               <div className="progress-metrics">
