@@ -9,7 +9,7 @@ type StudyItem = { id:number; course:number|null; course_name:string; title:stri
 type Summary = { course_count:number; open_items:number; completed_items:number; overdue_items:number; due_this_week:number; upcoming:StudyItem[] };
 
 const emptyCourse = { name:"", subject:"", instructor:"", term:"" };
-const emptyItem = { title:"", course:"", item_type:"assignment", description:"", due_date:"", scheduled_at:"", estimated_minutes:"", priority:"normal" };
+const emptyItem = { title:"", course:"", item_type:"assignment", description:"", due_date:"", scheduled_at:"", estimated_minutes:"", priority:"normal", recurrence:"none", repeat_until:"" };
 
 function formatDate(value:string|null) {
   if(!value) return "No date set";
@@ -28,7 +28,8 @@ export default function SchoolLifePage() {
   const [courseForm,setCourseForm] = useState(emptyCourse);
   const [itemForm,setItemForm] = useState(emptyItem);
   const [statusFilter,setStatusFilter] = useState("all");
-  const [calendarMonth,setCalendarMonth] = useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
+  const [calendarMonth,setCalendarMonth] = useState(()=>new Date());
+  const [calendarMode,setCalendarMode] = useState<"month"|"week">("month");
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
@@ -66,7 +67,7 @@ export default function SchoolLifePage() {
   async function createItem(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();setSaving(true);setError("");setNotice("");
     try {
-      const payload={...itemForm,course:itemForm.course?Number(itemForm.course):null,estimated_minutes:itemForm.estimated_minutes?Number(itemForm.estimated_minutes):null,scheduled_at:itemForm.scheduled_at?new Date(itemForm.scheduled_at).toISOString():null,due_date:itemForm.due_date||null};
+      const payload={...itemForm,course:itemForm.course?Number(itemForm.course):null,estimated_minutes:itemForm.estimated_minutes?Number(itemForm.estimated_minutes):null,scheduled_at:itemForm.scheduled_at?new Date(itemForm.scheduled_at).toISOString():null,due_date:itemForm.due_date||null,repeat_until:itemForm.recurrence==="none"?undefined:itemForm.repeat_until};
       const response=await fetch("/api/study/items",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
       const data=await response.json();
       if(!response.ok) throw new Error(data.detail||"Study item could not be saved.");
@@ -99,10 +100,17 @@ export default function SchoolLifePage() {
   }
 
   const visibleItems=items.filter(item=>statusFilter==="all"||item.status===statusFilter);
-  const calendarStartOffset=(calendarMonth.getDay()+6)%7;
+  const firstOfMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1);
+  const calendarStartOffset=(firstOfMonth.getDay()+6)%7;
   const calendarDays=Array.from({length:42},(_,index)=>new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1-calendarStartOffset+index));
+  const weekStart=new Date(calendarMonth);
+  weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+  const weekDays=Array.from({length:7},(_,index)=>new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+index));
+  const visibleCalendarDays=calendarMode==="week"?weekDays:calendarDays;
   const todayKey=calendarKey(new Date());
   const monthLabel=calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const weekLabel=weekStart.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" – "+new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+6).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+  const calendarLabel=calendarMode==="week"?weekLabel:monthLabel;
   return <main className="app-shell">
     <aside className="sidebar">
       <Link className="brand" href="/">CampusFlow<span>.</span></Link>
@@ -143,10 +151,10 @@ export default function SchoolLifePage() {
             <div className="panel-heading"><div><p className="eyebrow">PLAN YOUR WEEK</p><h2>Add to your planner</h2></div></div>
             <form className="school-form" onSubmit={createItem}>
               <label>Title<input required maxLength={180} value={itemForm.title} onChange={e=>setItemForm({...itemForm,title:e.target.value})} placeholder="e.g. Prepare economics presentation"/></label>
-              <label>Type<select value={itemForm.item_type} onChange={e=>setItemForm({...itemForm,item_type:e.target.value})}><option value="assignment">Assignment</option><option value="exam">Exam</option><option value="study_session">Study session</option><option value="class">Class</option><option value="reading">Reading</option><option value="deadline">Deadline</option><option value="other">Other</option></select></label>
+              <label>Type<select value={itemForm.item_type} onChange={e=>setItemForm({...itemForm,item_type:e.target.value,...(e.target.value==="class"?{}:{recurrence:"none",repeat_until:""})})}><option value="assignment">Assignment</option><option value="exam">Exam</option><option value="study_session">Study session</option><option value="class">Class</option><option value="reading">Reading</option><option value="deadline">Deadline</option><option value="other">Other</option></select></label>
               <label>Course<select value={itemForm.course} onChange={e=>setItemForm({...itemForm,course:e.target.value})}><option value="">No course selected</option>{courses.map(course=><option value={course.id} key={course.id}>{course.name}</option>)}</select></label>
               <label>Due date<input type="date" value={itemForm.due_date} onChange={e=>setItemForm({...itemForm,due_date:e.target.value})}/></label>
-              <label>Scheduled time (optional)<input type="datetime-local" value={itemForm.scheduled_at} onChange={e=>setItemForm({...itemForm,scheduled_at:e.target.value})}/></label>
+              <label>Scheduled time (optional)<input type="datetime-local" value={itemForm.scheduled_at} onChange={e=>setItemForm({...itemForm,scheduled_at:e.target.value})}/></label>{itemForm.item_type==="class"?<><label>Repeat<select value={itemForm.recurrence} onChange={e=>setItemForm({...itemForm,recurrence:e.target.value})}><option value="none">Does not repeat</option><option value="weekly">Every week</option><option value="biweekly">Every two weeks</option></select></label>{itemForm.recurrence!=="none"?<label>Repeat until<input type="date" min={itemForm.scheduled_at?itemForm.scheduled_at.slice(0,10):undefined} value={itemForm.repeat_until} onChange={e=>setItemForm({...itemForm,repeat_until:e.target.value})} required/></label>:null}</>:null}
               <label>Estimated study time (minutes)<input type="number" min="5" max="600" step="5" value={itemForm.estimated_minutes} onChange={e=>setItemForm({...itemForm,estimated_minutes:e.target.value})} placeholder="e.g. 45"/></label>
               <label>Priority<select value={itemForm.priority} onChange={e=>setItemForm({...itemForm,priority:e.target.value})}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
               <label className="school-form-wide">Notes<textarea rows={2} value={itemForm.description} onChange={e=>setItemForm({...itemForm,description:e.target.value})} placeholder="What do you need to prepare?"/></label>
@@ -155,13 +163,13 @@ export default function SchoolLifePage() {
           </section>
         </div>
         <section className="studio-panel school-calendar-panel">
-          <div className="panel-heading"><div><p className="eyebrow">MONTH AT A GLANCE</p><h2>Academic calendar</h2><p>See classes, study sessions and deadlines together.</p></div><div className="school-calendar-controls"><button type="button" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1))} aria-label="Previous month">←</button><strong>{monthLabel}</strong><button type="button" onClick={()=>setCalendarMonth(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1))} aria-label="Next month">→</button><button type="button" onClick={()=>setCalendarMonth(new Date(new Date().getFullYear(),new Date().getMonth(),1))}>Today</button></div></div>
-          <div className="school-calendar-grid" role="grid" aria-label={monthLabel}>
+          <div className="panel-heading"><div><p className="eyebrow">{calendarMode==="week"?"WEEK AT A GLANCE":"MONTH AT A GLANCE"}</p><h2>Academic calendar</h2><p>See classes, study sessions and deadlines together.</p></div><div className="school-calendar-controls"><div className="school-calendar-view-toggle"><button type="button" className={calendarMode==="month"?"active":""} onClick={()=>setCalendarMode("month")}>Month</button><button type="button" className={calendarMode==="week"?"active":""} onClick={()=>setCalendarMode("week")}>Week</button></div><button type="button" onClick={()=>setCalendarMonth(current=>calendarMode==="week"?new Date(current.getFullYear(),current.getMonth(),current.getDate()-7):new Date(current.getFullYear(),current.getMonth()-1,1))} aria-label={calendarMode==="week"?"Previous week":"Previous month"}>←</button><strong>{calendarLabel}</strong><button type="button" onClick={()=>setCalendarMonth(current=>calendarMode==="week"?new Date(current.getFullYear(),current.getMonth(),current.getDate()+7):new Date(current.getFullYear(),current.getMonth()+1,1))} aria-label={calendarMode==="week"?"Next week":"Next month"}>→</button><button type="button" onClick={()=>setCalendarMonth(new Date())}>Today</button></div></div>
+          <div className="school-calendar-grid" role="grid" aria-label={calendarLabel}>
             {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=><div className="school-calendar-weekday" role="columnheader" key={day}>{day}</div>)}
-            {calendarDays.map(day=>{
+            {visibleCalendarDays.map(day=>{
               const key=calendarKey(day);
               const dayItems=items.filter(item=>itemCalendarDate(item)===key);
-              return <div className={"school-calendar-day "+(day.getMonth()!==calendarMonth.getMonth()?"is-outside":"")+(key===todayKey?" is-today":"")} role="gridcell" key={key}>
+              return <div className={"school-calendar-day "+(calendarMode==="month"&&day.getMonth()!==calendarMonth.getMonth()?"is-outside":"")+(key===todayKey?" is-today":"")} role="gridcell" key={key}>
                 <span className="school-calendar-date">{day.getDate()}</span>
                 <div className="school-calendar-events">{dayItems.slice(0,3).map(item=><div className={"school-calendar-event priority-"+item.priority} key={item.id} title={item.title}>{item.title}</div>)}{dayItems.length>3?<small>+{dayItems.length-3} more</small>:null}</div>
               </div>;
