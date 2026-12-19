@@ -84,6 +84,19 @@ export default function WorkspacesWorkspace() {
     return () => { active = false; };
   }, [selected]);
 
+  async function updateMemberRole(member: Member, role: "admin" | "member") {
+    if (!selected) return;
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/workspaces/${selected}/members/${member.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ role }) });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.detail || "Member role could not be updated.");
+      setMembers(current => current.map(item => item.id === member.id ? { ...item, role } : item));
+      setNotice(`Updated ${member.username}'s role to ${role}.`);
+    } catch (err) { setError(err instanceof Error ? err.message : "Member role could not be updated."); }
+    finally { setSaving(false); }
+  }
+
   async function refreshIdeas() {
     if (!selected) return;
     const response = await fetch(`/api/workspaces/${selected}/ideas`, { cache: "no-store" });
@@ -280,7 +293,7 @@ export default function WorkspacesWorkspace() {
             {idea.status === "accepted" && <div className="note-card-actions"><label><span>Project for task</span><select value={convertProject[idea.id] || ""} onChange={event => setConvertProject(current => ({ ...current, [idea.id]: event.target.value }))}><option value="">Choose a shared Project</option>{workspaceProjects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="note-save-button" type="button" disabled={!convertProject[idea.id]} onClick={() => void convertIdea(idea.id)}>Convert to task →</button></div>}
           </article>)}</div>}
           <div className="boxes-section-title"><div><p className="eyebrow">PEOPLE</p><h3>Members ({members.length})</h3></div></div>
-          <div className="dashboard-list">{members.map(member => <div className="dashboard-list-item" key={member.id}><span className="box-item-icon box-color-sage">◎</span><span className="dashboard-list-copy"><strong>{member.username}</strong><small>{member.role} · Joined {new Date(member.joined_at).toLocaleDateString()}</small></span></div>)}</div>
+          <div className="dashboard-list">{members.map(member => <div className="dashboard-list-item" key={member.id}><span className="box-item-icon box-color-sage">◎</span><span className="dashboard-list-copy"><strong>{member.username}</strong><small>{member.role} · Joined {new Date(member.joined_at).toLocaleDateString()}</small></span>{current.role === "owner" && member.role !== "owner" ? <label className="member-role-control"><span className="sr-only">Role for {member.username}</span><select value={member.role} disabled={saving} onChange={event => void updateMemberRole(member,event.target.value as "admin"|"member")}><option value="member">Member</option><option value="admin">Admin</option></select></label> : null}</div>)}</div>
         </section>;
       })()}
     </div>
