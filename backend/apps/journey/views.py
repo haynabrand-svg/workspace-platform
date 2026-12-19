@@ -42,6 +42,8 @@ class OpportunityViewSet(ModelViewSet):
         if year.isdigit() and 2000 <= int(year) <= 2100: qs=qs.filter(Q(program_year=int(year))|Q(start_date__year=int(year))|Q(deadline__year=int(year)))
         funding=self.request.query_params.get("funding","").strip()
         if funding in {"full","partial","none","unknown"}: qs=qs.filter(funding=funding)
+        award_basis=self.request.query_params.get("award_basis","").strip()
+        if award_basis in {"need_based","merit_based","need_and_merit","automatic","other","unknown"}: qs=qs.filter(award_basis=award_basis)
         delivery=self.request.query_params.get("delivery","").strip()
         if delivery in {"in_person","online","hybrid","unknown"}: qs=qs.filter(delivery_mode=delivery)
         duration=self.request.query_params.get("duration_months","").strip()
