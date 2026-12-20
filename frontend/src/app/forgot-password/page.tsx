@@ -1,0 +1,4 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+export const metadata: Metadata = { title: "Mot de passe oublié", description: "Informations sur la récupération de compte CampusFlow." };
+export default function ForgotPasswordPage() { return <main className="auth-page"><section className="auth-card"><Link className="brand" href="/">CampusFlow<span>.</span></Link><p className="eyebrow">AIDE À LA CONNEXION</p><h1>Mot de passe oublié ?</h1><p className="auth-intro">La procédure automatisée de réinitialisation n’est pas encore activée. Nous préférons te le dire clairement plutôt que de te faire remplir un formulaire qui ne pourrait pas envoyer de lien.</p><p className="auth-switch"><Link href="/login">Retour à la connexion</Link></p><p className="auth-footnote">La récupération par e-mail sera disponible après configuration et vérification du service d’envoi de messages de CampusFlow.</p></section></main>; }
