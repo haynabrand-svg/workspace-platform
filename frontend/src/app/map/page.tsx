@@ -21,9 +21,9 @@ const groups = [
     ["Presentation workspace", "Prepare and edit slide-based presentations.", "/studio"],
   ]},
   { title: "Organise your work", intro: "Keep information, documents and projects connected.", items: [
-    ["Boxes", "Group resources around a subject, club or initiative.", "/boxes"],
-    ["Pages", "Write longer plans, briefs and reports.", "/pages"],
-    ["Notes", "Capture quick thoughts and research.", "/notes"],
+    ["Boxes · Collections", "A container for grouping related notes, Pages, files and project resources. It organises content; it is not itself a long document.", "/boxes"],
+    ["Pages · Documents", "Write and edit longer content such as plans, reports, briefs and project descriptions.", "/pages"],
+    ["Notes · Quick capture", "Save short thoughts, meeting notes and research snippets without creating a full document.", "/notes"],
     ["Files", "Store, preview and reuse your documents.", "/files"],
   ]},
   { title: "Collaborate", intro: "Work with classmates and project teams.", items: [
