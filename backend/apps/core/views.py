@@ -281,6 +281,7 @@ class CampusFlowAdminOverviewView(APIView):
         feedback = FeedbackSubmission.objects.all()
         return Response({
             "generated_at": now.isoformat(),
+            "staff_accounts": list(users.filter(is_staff=True).values("id", "username", "email", "is_superuser", "last_login").order_by("username")),
             "users": {
                 "total": users.count(),
                 "active_7_days": users.filter(last_login__gte=week_ago).count(),
