@@ -244,3 +244,68 @@ class UserPreferenceView(APIView):
             "value": preference.value,
             "updated_at": preference.updated_at.isoformat(),
         })
+
+
+class CampusFlowAdminOverviewView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from datetime import timedelta
+        from django.contrib.auth import get_user_model
+        from django.db.models import Count
+        from django.db.models.functions import TruncDate
+        from django.utils import timezone
+        from apps.feedback.models import FeedbackSubmission
+
+        if not request.user.is_staff:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("CampusFlow administration is restricted to authorised staff.")
+
+        User = get_user_model()
+        now = timezone.now()
+        today = timezone.localdate()
+        week_ago = now - timedelta(days=7)
+        month_ago = now - timedelta(days=30)
+        users = User.objects.all()
+        registrations = list(
+            users.filter(date_joined__date__gte=today - timedelta(days=13))
+            .annotate(day=TruncDate("date_joined"))
+            .values("day").annotate(count=Count("id")).order_by("day")
+        )
+        registration_days = {item["day"].isoformat(): item["count"] for item in registrations}
+        registration_trend = [
+            {"date": (today - timedelta(days=13 - offset)).isoformat(),
+             "count": registration_days.get((today - timedelta(days=13 - offset)).isoformat(), 0)}
+            for offset in range(14)
+        ]
+        feedback = FeedbackSubmission.objects.all()
+        return Response({
+            "generated_at": now.isoformat(),
+            "users": {
+                "total": users.count(),
+                "active_7_days": users.filter(last_login__gte=week_ago).count(),
+                "active_30_days": users.filter(last_login__gte=month_ago).count(),
+                "new_7_days": users.filter(date_joined__gte=week_ago).count(),
+                "new_30_days": users.filter(date_joined__gte=month_ago).count(),
+                "registration_trend_14_days": registration_trend,
+            },
+            "feedback": {
+                "total": feedback.count(),
+                "new": feedback.filter(status="new").count(),
+                "in_review": feedback.filter(status="in_review").count(),
+                "resolved": feedback.filter(status="resolved").count(),
+                "by_category": list(feedback.values("category").annotate(count=Count("id")).order_by("category")),
+            },
+            "activity": {
+                "events_7_days": ActivityEvent.objects.filter(created_at__gte=week_ago).count(),
+                "events_30_days": ActivityEvent.objects.filter(created_at__gte=month_ago).count(),
+                "by_module_30_days": list(
+                    ActivityEvent.objects.filter(created_at__gte=month_ago)
+                    .values("object_type").annotate(count=Count("id")).order_by("-count")[:8]
+                ),
+            },
+            "forecast": {
+                "available": False,
+                "reason": "Reliable forecasts require a longer, consistent history of usage data. Current figures are descriptive, not predictive.",
+            },
+        })
