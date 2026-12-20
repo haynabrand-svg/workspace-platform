@@ -38,24 +38,29 @@ export default async function HomePage() {
         <div className="sidebar-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Workspace navigation">
           <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Dashboard</Link>
-          <Link className="nav-link" href="/map"><span className="nav-icon">▦</span>All modules</Link>
+          <div className="sidebar-label nav-group-label">YOUR STUDENT JOURNEY</div>
           <Link className="nav-link" href="/journey"><span className="nav-icon">✦</span>Student Journey</Link>
           <Link className="nav-link" href="/school-life"><span className="nav-icon">▤</span>School Life</Link>
-          {data.is_staff ? <Link className="nav-link" href="/opportunity-admin"><span className="nav-icon">⚙</span>Opportunity curation</Link> : null}
-          <Link className="nav-link" href="/search"><span className="nav-icon">⌕</span>Search</Link>
-          <Link className="nav-link" href="/boxes"><span className="nav-icon">▦</span>Boxes</Link>
-          <Link className="nav-link" href="/studio"><span className="nav-icon">✎</span>Student Studio</Link>
-          <Link className="nav-link" href="/ai"><span className="nav-icon">✧</span>AI Providers</Link>
+          <div className="sidebar-label nav-group-label">YOUR TOOLS</div>
+          <Link className="nav-link" href="/studio"><span className="nav-icon">✎</span>Student Portfolio</Link>
+          <Link className="nav-link" href="/design"><span className="nav-icon">▧</span>Design Studio</Link>
+          <Link className="nav-link" href="/ai"><span className="nav-icon">✧</span>AI Workspace</Link>
+          <div className="sidebar-label nav-group-label">ORGANISE & COLLABORATE</div>
+          <Link className="nav-link" href="/projects"><span className="nav-icon">◷</span>Projects & tasks</Link>
           <Link className="nav-link" href="/workspaces"><span className="nav-icon">◎</span>Shared Workspaces</Link>
+          <Link className="nav-link" href="/meetings"><span className="nav-icon">◉</span>Meetings</Link>
+          <Link className="nav-link" href="/boxes"><span className="nav-icon">▦</span>Boxes & collections</Link>
           <Link className="nav-link" href="/pages"><span className="nav-icon">▤</span>Pages</Link>
           <Link className="nav-link" href="/notes"><span className="nav-icon">▧</span>Notes</Link>
-          <Link className="nav-link" href="/meetings"><span className="nav-icon">◉</span>Meeting Rooms</Link>
           <Link className="nav-link" href="/files"><span className="nav-icon">▤</span>Files</Link>
-          <Link className="nav-link" href="/projects"><span className="nav-icon">◷</span>Projects</Link>
-          <Link className="nav-link" href="/guide"><span className="nav-icon">?</span>User guide</Link>
-          <Link className="nav-link" href="/feedback"><span className="nav-icon">✉</span>Suggestions &amp; feedback</Link>
-          <Link className="nav-link" href="/announcements"><span className="nav-icon">↗</span>Release announcements</Link>
+          <div className="sidebar-label nav-group-label">DISCOVER & HELP</div>
+          <Link className="nav-link" href="/map"><span className="nav-icon">▦</span>Module directory</Link>
+          <Link className="nav-link" href="/search"><span className="nav-icon">⌕</span>Search</Link>
+          <Link className="nav-link" href="/guide"><span className="nav-icon">?</span>Help & guide</Link>
+          <Link className="nav-link" href="/feedback"><span className="nav-icon">✉</span>Feedback</Link>
+          <Link className="nav-link" href="/announcements"><span className="nav-icon">↗</span>What's new</Link>
           <Link className="nav-link" href="/announcement-preferences"><span className="nav-icon">✉</span>Email preferences</Link>
+          {data.is_staff ? <Link className="nav-link" href="/opportunity-admin"><span className="nav-icon">⚙</span>Opportunity curation</Link> : null}
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-label">WORKSPACE STATUS</div>
