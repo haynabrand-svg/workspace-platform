@@ -65,7 +65,18 @@ TEMPLATES = []
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-if os.environ.get("DB_ENGINE", "sqlite").lower() == "postgres":
+DB_ENGINE = os.environ.get("DB_ENGINE", "").strip().lower()
+IS_RAILWAY = bool(os.environ.get("RAILWAY_ENVIRONMENT_ID") or os.environ.get("RAILWAY_PROJECT_ID"))
+
+if not DEBUG and DB_ENGINE != "postgres":
+    raise RuntimeError(
+        "Production requires DB_ENGINE=postgres. Set DB_ENGINE=postgres and configure "
+        "POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_HOST and POSTGRES_PORT."
+    )
+if IS_RAILWAY and DB_ENGINE != "postgres":
+    raise RuntimeError("Railway deployments require DB_ENGINE=postgres; refusing to start with SQLite.")
+
+if DB_ENGINE == "postgres":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
