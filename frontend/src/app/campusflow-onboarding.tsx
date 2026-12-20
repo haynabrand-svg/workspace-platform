@@ -75,7 +75,7 @@ export default function CampusFlowOnboarding() {
   useEffect(() => {
     const replay = new URLSearchParams(window.location.search).get("tour") === "1";
     const completed = window.localStorage.getItem(STORAGE_KEY) === "yes";
-    if (replay || !completed) setOpen(true);
+    // Read persisted first-run state after hydration; this is the browser-only initialisation step.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    if (replay || !completed) setOpen(true);
     setReady(true);
   }, []);
 
