@@ -59,9 +59,9 @@ export default async function HomePage() {
           <Link className="nav-link" href="/search"><span className="nav-icon">⌕</span>Search</Link>
           <Link className="nav-link" href="/guide"><span className="nav-icon">?</span>Help & guide</Link>
           <Link className="nav-link" href="/feedback"><span className="nav-icon">✉</span>Feedback</Link>
-          <Link className="nav-link" href="/announcements"><span className="nav-icon">↗</span>What's new</Link>
+          <Link className="nav-link" href="/announcements"><span className="nav-icon">↗</span>What&apos;s new</Link>
           <Link className="nav-link" href="/announcement-preferences"><span className="nav-icon">✉</span>Email preferences</Link>
-          {data.is_staff ? <Link className="nav-link" href="/opportunity-admin"><span className="nav-icon">⚙</span>Opportunity curation</Link> : null}
+          {data.is_staff ? <><Link className="nav-link" href="/admin"><span className="nav-icon">▥</span>CampusFlow administration</Link><Link className="nav-link" href="/feedback-admin"><span className="nav-icon">✉</span>Feedback inbox</Link><Link className="nav-link" href="/opportunity-admin"><span className="nav-icon">⚙</span>Opportunity curation</Link></> : null}
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-label">WORKSPACE STATUS</div>
