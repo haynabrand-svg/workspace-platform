@@ -279,3 +279,39 @@ class UserPreferenceEndpointTests(APITestCase):
         )
         self.assertEqual(theme.status_code, 200)
         self.assertEqual(focus.status_code, 200)
+
+
+class CampusFlowAdminOverviewTests(APITestCase):
+    def setUp(self):
+        from django.utils import timezone
+        from datetime import timedelta
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(username="admin-overview-user", password="test-password-123")
+        self.staff = user_model.objects.create_user(username="admin-overview-staff", password="test-password-123", is_staff=True)
+        self.recent_user = user_model.objects.create_user(username="admin-overview-recent", password="test-password-123")
+        user_model.objects.filter(pk=self.recent_user.pk).update(
+            date_joined=timezone.now() - timedelta(days=2),
+            last_login=timezone.now() - timedelta(days=1),
+        )
+        from apps.feedback.models import FeedbackSubmission
+        FeedbackSubmission.objects.create(owner=self.user, category="suggestion", title="Calendar", message="Please add calendar sync.")
+        FeedbackSubmission.objects.create(owner=self.recent_user, category="bug", title="Issue", message="A bug.", status="resolved")
+
+    def test_admin_overview_is_staff_only(self):
+        self.client.force_authenticate(self.user)
+        denied = self.client.get("/api/v1/admin/overview/")
+        self.assertEqual(denied.status_code, 403)
+        self.client.force_authenticate(self.staff)
+        allowed = self.client.get("/api/v1/admin/overview/")
+        self.assertEqual(allowed.status_code, 200)
+        self.assertEqual(allowed.data["users"]["total"], 3)
+        self.assertEqual(allowed.data["users"]["active_7_days"], 1)
+        self.assertEqual(allowed.data["feedback"]["total"], 2)
+        self.assertEqual(allowed.data["feedback"]["new"], 1)
+        self.assertEqual(allowed.data["feedback"]["resolved"], 1)
+        self.assertFalse(allowed.data["forecast"]["available"])
+        self.assertEqual(len(allowed.data["users"]["registration_trend_14_days"]), 14)
+
+    def test_admin_overview_requires_authentication(self):
+        response = APIClient().get("/api/v1/admin/overview/")
+        self.assertEqual(response.status_code, 401)
