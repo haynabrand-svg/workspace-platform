@@ -2059,3 +2059,12 @@ body {
   .design-fullscreen .design-toolbar { top: 52px; }
   .design-fullscreen .design-format-below { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Clearer grouped navigation for the CampusFlow workspace */
+.side-nav .nav-group-label { margin: 18px 10px 6px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; line-height: 1.4; }
+.side-nav .nav-group-label:first-of-type { margin-top: 12px; border-top: 0; padding-top: 0; }
+.side-nav .nav-link { min-height: 38px; }
+@media (max-width: 900px) {
+  .side-nav .nav-group-label { margin-top: 12px; }
+}
