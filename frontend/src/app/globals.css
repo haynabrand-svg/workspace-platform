@@ -2030,3 +2030,32 @@ body {
 @keyframes cfFadeIn{from{opacity:0}to{opacity:1}}@keyframes cfRiseIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){.cf-tour-backdrop{padding:10px}.cf-tour-dialog{max-height:calc(100vh - 20px);border-radius:15px}.cf-tour-top{padding:17px 18px 14px}.cf-tour-progress{padding:0 18px}.cf-tour-content{grid-template-columns:1fr;gap:22px;padding:24px 22px 28px}.cf-tour-visual-window{max-width:420px;margin:auto}.cf-tour-preview{min-height:160px;grid-template-columns:38px 1fr}.cf-tour-preview-main{padding:15px}.cf-tour-preview-icon{width:43px;height:43px;margin:13px 0;font-size:24px}.cf-tour-preview-cards{margin-top:12px}.cf-tour-visual-caption{margin-top:10px}.cf-tour-copy h2{font-size:29px}.cf-tour-description{margin:12px 0 14px;font-size:12px}.cf-tour-copy ul{gap:8px}.cf-tour-footer{padding:14px 18px}.cf-guide-launcher{right:13px;bottom:13px;padding:9px 12px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.cf-tour-backdrop,.cf-tour-dialog{animation:none}.cf-guide-launcher,.cf-tour-progress span,.cf-tour-deeplink span{transition:none}}
+
+
+/* Focused, viewport-sized Design Studio editor */
+.design-selection-preview-clickable { cursor: pointer; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.design-selection-preview-clickable:hover,
+.design-selection-preview-clickable:focus-visible { border-color: var(--accent); box-shadow: 0 8px 28px rgba(32,37,31,.09); outline: none; transform: translateY(-1px); }
+.design-selection-preview-clickable::after { content: "Open full-screen editor →"; grid-column: 1 / -1; color: var(--accent-dark); font-size: 10px; font-weight: 700; }
+.workspace-app:has(.design-fullscreen) .sidebar { display: none; }
+.main-content:has(.design-fullscreen) { margin-left: 0; }
+.main-content:has(.design-fullscreen) > .topbar { display: none; }
+.studio-content.design-fullscreen { position: fixed; inset: 0; z-index: 50; overflow: auto; width: 100vw; min-height: 100vh; margin: 0; padding: 14px clamp(12px, 2vw, 28px) 28px; background: var(--paper); }
+.design-fullscreen .design-layout { display: block; margin: 0; }
+.design-fullscreen .design-workspace { min-height: calc(100vh - 28px); padding: 12px clamp(10px, 2vw, 24px) 22px; border: 0; border-radius: 0; box-shadow: none; }
+.design-fullscreen .design-topbar { position: sticky; top: 0; z-index: 3; padding: 8px 0 12px; background: var(--paper); }
+.design-fullscreen .design-toolbar { position: sticky; top: 58px; z-index: 3; background: var(--paper); }
+.design-fullscreen .design-canvas-area { min-height: 260px; max-height: none; height: min(68vh, 820px); overflow: auto; align-items: center; padding: 14px; }
+.design-fullscreen .design-stage { height: calc(min(68vh, 820px) - 28px); width: auto !important; max-width: 100%; }
+.design-format-below { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 13px 2px; border-bottom: 1px solid var(--line); }
+.design-format-below > span { color: var(--muted); font-size: 10px; }
+.design-format-control { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+.design-format-control select { max-width: 220px; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; background: #fff; color: var(--ink); font: inherit; }
+@media (max-width: 720px) {
+  .studio-content.design-fullscreen { padding: 8px 8px 20px; }
+  .design-fullscreen .design-workspace { padding: 8px; }
+  .design-fullscreen .design-canvas-area { height: 56vh; padding: 8px; }
+  .design-fullscreen .design-stage { height: calc(56vh - 16px); }
+  .design-fullscreen .design-toolbar { top: 52px; }
+  .design-fullscreen .design-format-below { align-items: flex-start; flex-direction: column; }
+}
