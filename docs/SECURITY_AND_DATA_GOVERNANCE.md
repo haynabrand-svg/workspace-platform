@@ -141,3 +141,19 @@ This document is a product engineering baseline, not a legal compliance certific
 ## 14. Product announcement safeguards
 
 The prototype stores release announcements as administrator-only drafts. There is intentionally no sending endpoint. Before non-essential product updates can be delivered, implement verified email ownership, explicit opt-in preferences, unsubscribe handling, a configured sender, queued delivery, idempotency, retry limits and restricted delivery/audit records. Never expose recipient lists or infer consent from account registration.
+
+
+## 15. Senegal data-protection review before public launch
+
+CampusFlow is intended initially for students, including users in Senegal. The project must assess the Senegalese Law No. 2008-12 of 25 January 2008 on personal data and its implementing Decree No. 2008-721 of 30 June 2008. The Commission de Protection des Données Personnelles (CDP) is the relevant independent authority.
+
+Before collecting real student accounts at public scale, the responsible entity must obtain qualified local legal advice and confirm, based on the actual processing purposes and data flows:
+- whether a prior declaration, authorization or other CDP formality applies;
+- the identity and contact details of the data controller and any representative;
+- the lawful basis and precise purposes for each data category;
+- user notices, access/rectification/deletion rights and retention periods;
+- processor contracts and hosting/subprocessor locations;
+- whether international transfers (including hosting, email, analytics or AI providers) require specific safeguards or authorization;
+- additional safeguards if minors may use the service.
+
+Official starting points: [CDP presentation](https://www.cdp.sn/commission/presentation), [CDP regulatory texts](https://www.cdp.sn/legislation/textes-reglementaires), and [Law No. 2008-12 text](https://senlii.org/en/akn/sn/act/2008/12/fra%402008-05-03). This checklist is not a legal opinion or a statement that CampusFlow is compliant.
