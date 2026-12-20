@@ -2101,3 +2101,5 @@ body {
 .admin-updated { margin-top:18px; }
 @media(max-width:800px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-grid{grid-template-columns:1fr}.admin-actions-panel{align-items:start;flex-direction:column}}
 @media(max-width:480px){.admin-content{width:calc(100% - 36px)}.admin-stat{padding:14px}.admin-stat strong{font-size:26px}.admin-panel{padding:17px}.admin-bars{gap:3px}.admin-bar-column small{font-size:7px}.admin-actions-panel{padding:17px}}
+
+.admin-team-panel{margin-top:14px}.admin-module-list small{display:block;margin-top:5px;color:var(--muted);font-size:10px;font-weight:400}.admin-team-panel .admin-module-list div{align-items:center;gap:12px}.admin-team-panel .admin-module-list div span{min-width:0}
