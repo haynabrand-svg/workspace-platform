@@ -1,86 +1,76 @@
 # CampusFlow
 
-**Your personal student workspace, from school life to future opportunities.**
+**L’espace numérique personnel des étudiants pour organiser leurs études, leurs notes et leurs fichiers.**
 
-CampusFlow brings student life, university applications, scholarships, internships, competitions, volunteering and collaborative projects into one connected platform.
+CampusFlow est conçu d’abord pour les étudiants. Le premier MVP est volontairement limité à quatre fonctions : compte et connexion, Boxes, Notes et Fichiers. Les autres modules présents dans le prototype sont des pistes futures et ne constituent pas une promesse de livraison du MVP.
 
-## Product spaces
+## MVP : périmètre retenu
 
-1. **School Life** — private courses, assignments, exams, reading and study-session planning.
-2. **Student Journey** — student profile, opportunity discovery, eligibility guidance, application tracking and editable CV/statement drafts.
-3. **Opportunity Radar** — curated university programmes, scholarships, internships, summer programmes, competitions and volunteering opportunities.
-4. **Team Workspace** — shared workspaces, member roles, project boards, task ownership, progress and deadline reminders.
-5. **Personal Portfolio & Projects** — record skills, experiences, achievements and personal projects; a fuller portfolio builder is planned.
+1. **Compte et connexion** — créer un compte, se connecter et gérer sa session.
+2. **Boxes** — créer des espaces personnels pour organiser son travail.
+3. **Notes** — créer et gérer des notes, avec rattachement facultatif à une Box.
+4. **Fichiers** — téléverser, consulter et supprimer ses propres fichiers.
 
-## Current prototype
+Les projets, tâches, calendrier, partage, collaboration, notifications, IA, catalogue d’opportunités, portfolio et outils de design sont différés. Leur code peut rester dans le dépôt, mais ils ne doivent pas élargir le MVP ni être présentés comme fonctionnalités garanties.
 
-- Next.js and TypeScript frontend with a Django REST API.
-- Private user profiles, files, projects and application records.
-- Opportunity search by category, country, city, subject, programme year, duration, funding, scholarship basis, delivery format and pay/expense arrangement.
-- School Life course and academic-item planner with private records, due dates, statuses, weekly summary and a monthly calendar view.
-- Dedicated opportunity detail pages with eligibility, dates, costs and official source links.
-- Staff-only opportunity curation with source verification, publication controls and automatic re-verification after material edits.
-- Design Studio templates, page-format preview, image upload and Files-library image selection.
-- CV and statement drafts with PDF and DOCX export.
-- Optional AI Provider Centre supporting OpenAI, Anthropic, Gemini, Mistral, Groq, OpenRouter, DeepSeek and custom OpenAI-compatible HTTPS endpoints.
+## Stack et hébergement décidés
 
-The opportunity catalogue currently contains 39 curated public-source records. It is intentionally not described as exhaustive or automatically collected from every institution or country. Public-source checks are not university endorsements or partnerships.
+- Frontend : Next.js App Router, React et TypeScript.
+- Backend : Django 5.2 LTS et Django REST Framework, en monolithe modulaire.
+- Base de données : PostgreSQL en environnement hébergé ; SQLite pour le développement local simple.
+- Hébergement actuel : Railway (frontend, backend et PostgreSQL).
+- API : REST versionnée sous `/api/v1/`, HTTPS en production.
 
-## Student agency and institutional integrity
+Voir [ADR-0001 – Stack et hébergement](docs/decisions/ADR-0001-campusflow-mvp-stack.md).
 
-CampusFlow helps students discover opportunities, understand published criteria, organise documents and prepare drafts. Students provide their own personal answers, verify all facts, make decisions and submit directly through official institutional channels. CampusFlow does not guarantee admission or submit applications on a student's behalf.
+## Documentation technique
 
-A public-source verification label means a staff member checked a public official page. Institution-confirmed and partnership-confirmed labels require direct evidence. No university partnership is claimed unless a documented agreement exists.
+- [Périmètre MVP et modèle de données](docs/MVP_DATA_MODEL.md)
+- [Routes API MVP](docs/MVP_API_ROUTES.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Sécurité et protection des données](docs/SECURITY_AND_DATA_GOVERNANCE.md)
+- [Feuille de route datée](docs/ROADMAP.md)
+- [Guide de développement](docs/DEVELOPMENT_GUIDE.md)
+- [Configuration du prototype](docs/TECHNICAL_PROTOTYPE.md)
 
-## AI and privacy
+## Démarrage local
 
-AI use is optional. Students connect their own provider API keys; keys are encrypted at rest. Every prompt requires an explicit user action and consent. Only the text entered in the prompt is sent—CampusFlow does not attach the student's profile, files or project records automatically. Usage summaries show request and character counts, not dollar costs; provider billing remains separate.
-
-## Important prototype limitations
-
-- The opportunity catalogue is curated and growing, not exhaustive; there is no automatic global crawler.
-- Institutional data integrations and formal university partnerships are not yet established.
-- AI provider dollar spending caps are not implemented; students must monitor provider billing.
-- Project deadline alerts are in-app; email/push reminders are not yet implemented.
-- Shared whiteboards use periodic refresh rather than true real-time co-editing.
-- A full school timetable/LMS and richer portfolio builder remain on the roadmap.
-
-## Repository structure
-
-- `frontend/` — Next.js and TypeScript application.
-- `backend/` — Django API and database models.
-- `docs/` — product, architecture, security, AI and curation documentation.
-
-## Documentation
-
-- [Prototype status and launch boundaries](docs/PRODUCT_STATUS.md)
-- [Opportunity curation and verification policy](docs/OPPORTUNITY_CURATION_POLICY.md)
-- [AI provider setup and privacy](docs/AI_PROVIDER_INTEGRATION.md)
-- [Project overview](docs/PROJECT_OVERVIEW.md)
-- [System architecture](docs/ARCHITECTURE.md)
-- [Security and data governance](docs/SECURITY_AND_DATA_GOVERNANCE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Development guide](docs/DEVELOPMENT_GUIDE.md)
-- [Technical prototype setup](docs/TECHNICAL_PROTOTYPE.md)
-- [Contributing](CONTRIBUTING.md)
-
-## Development checks
-
-From `frontend/`:
+### Backend
 
 ```bash
-npm install
-npm run lint
-npm run typecheck
-npm run build
-```
-
-From `backend/`:
-
-```bash
-pip install -r requirements.txt
+cd backend
+python -m venv .venv
+python -m pip install -r requirements.txt
 python manage.py check
 python manage.py test
+python manage.py runserver 8000
 ```
 
-All work for the current prototype is maintained on `prototype/foundation`. Do not merge into `main` without an explicit release decision.
+### Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Configurer les variables backend à partir de `backend/.env.example`. Ne jamais committer les secrets réels.
+
+## Sécurité – valeurs de départ
+
+- Mot de passe : 10 caractères minimum, avec les validateurs Django.
+- Jeton d’accès : 15 minutes.
+- Jeton de renouvellement : 7 jours, rotation activée.
+- Limitation : inscription 5 requêtes/heure ; connexion 10 requêtes/minute.
+- Fichier : 5 MiB maximum par fichier ; quota initial 25 MiB par compte.
+
+Ces valeurs sont des paramètres techniques initiaux, pas une certification de sécurité.
+
+## Protection des données au Sénégal
+
+CampusFlow doit faire l’objet d’une analyse de conformité à la loi sénégalaise n° 2008-12 du 25 janvier 2008 et à ses textes d’application avant tout lancement public. L’identité du responsable de traitement, les finalités, durées de conservation, sous-traitants, transferts internationaux et formalités applicables auprès de la CDP doivent être confirmés. Voir la [CDP](https://www.cdp.sn/commission/presentation) et les [textes réglementaires](https://www.cdp.sn/legislation/textes-reglementaires). Ce dépôt ne constitue pas un avis juridique.
+
+## État et gouvernance
+
+Le développement courant est sur `prototype/foundation`. Ne pas fusionner vers `main` sans décision explicite de release. Le dépôt s’appelle encore `workspace-platform` pour des raisons de slug GitHub ; le nom du produit et de l’interface est **CampusFlow**.
