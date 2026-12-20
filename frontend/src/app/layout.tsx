@@ -7,8 +7,8 @@ import PagePersonalization from "./page-personalization";
 import CampusFlowOnboarding from "./campusflow-onboarding";
 
 export const metadata: Metadata = {
-  title: "CampusFlow",
-  description: "Your student workspace, from school life to future opportunities.",
+  title: { default: "CampusFlow", template: "%s | CampusFlow" },
+  description: "CampusFlow rassemble ton organisation scolaire, tes notes, tes projets et tes opportunités dans un seul espace étudiant.",
 };
 
 export default async function RootLayout({
@@ -20,7 +20,7 @@ export default async function RootLayout({
   const authenticated = Boolean(cookieStore.get("workspace_access") || cookieStore.get("workspace_refresh"));
 
   return (
-    <html lang="en">
+    <html lang="fr">
       <body>
         {children}
         {authenticated ? <><QuickCapture /><FocusMode /><PagePersonalization /><CampusFlowOnboarding /></> : null}
