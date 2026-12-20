@@ -2148,3 +2148,10 @@ body {
 .public-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:18px; padding:25px max(28px,calc((100vw - 1064px)/2)); border-top:1px solid #e8ebe4; color:#899184; font-size:10px; }
 .public-footer>div { flex-wrap:wrap; gap:14px; }
 @media(max-width:720px){.public-hero{padding-top:65px}.public-hero h1{letter-spacing:-3px}.public-benefits,.public-explain{grid-template-columns:1fr}.public-explain{gap:25px}.public-footer{flex-direction:column}.public-nav{padding:20px}.public-nav>div{gap:12px}}
+
+.legal-page { width:min(760px,calc(100% - 40px)); margin:0 auto; padding:42px 0 80px; color:#30382d; }
+.legal-page>a { color:#536d48; font-size:13px; }
+.legal-page h1 { margin:50px 0 12px; font-size:clamp(34px,6vw,52px); letter-spacing:-2px; }
+.legal-page h2 { margin:32px 0 9px; font-size:18px; }
+.legal-page p { color:#626b5e; font-size:14px; line-height:1.8; }
+.legal-updated,.legal-notice { padding:13px 15px; border-radius:8px; background:#f0f3ec; font-size:12px!important; }
