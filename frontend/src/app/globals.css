@@ -2103,3 +2103,19 @@ body {
 @media(max-width:480px){.admin-content{width:calc(100% - 36px)}.admin-stat{padding:14px}.admin-stat strong{font-size:26px}.admin-panel{padding:17px}.admin-bars{gap:3px}.admin-bar-column small{font-size:7px}.admin-actions-panel{padding:17px}}
 
 .admin-team-panel{margin-top:14px}.admin-module-list small{display:block;margin-top:5px;color:var(--muted);font-size:10px;font-weight:400}.admin-team-panel .admin-module-list div{align-items:center;gap:12px}.admin-team-panel .admin-module-list div span{min-width:0}
+
+
+/* Accessible CampusFlow authentication refinements */
+.auth-card .brand { color: var(--ink); }
+.auth-form label { display: grid; gap: 8px; color: #4f594b; font-size: 12px; font-weight: 700; }
+.auth-form input { min-height: 46px; width: 100%; padding: 0 13px; border: 1px solid #dfe5da; border-radius: 8px; background: #fff; color: #20251f; font: inherit; }
+.auth-form input:focus-visible, .auth-form button:focus-visible, .auth-card a:focus-visible { outline: 3px solid #9aaa8b; outline-offset: 3px; }
+.password-field { display: flex; gap: 8px; }
+.password-field input { min-width: 0; flex: 1; }
+.password-toggle { border: 1px solid #dfe5da; border-radius: 8px; background: #fff; color: #46543e; padding: 0 12px; cursor: pointer; }
+.password-rules { display: grid; gap: 6px; margin: -4px 0 0; padding: 0; list-style: none; color: #747b71; font-size: 11px; }
+.password-rules .valid { color: #426b3d; }
+.forgot-password { margin: -6px 0 0; text-align: right; font-size: 12px; }
+.forgot-password a, .auth-footnote a, .auth-legal a { color: #536d48; text-decoration: underline; text-underline-offset: 3px; }
+.auth-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; font-size: 10px; }
+.auth-footnote { line-height: 1.7; }
