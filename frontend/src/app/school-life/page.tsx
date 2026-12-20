@@ -119,12 +119,13 @@ export default function SchoolLifePage() {
         <Link className="nav-link" href="/">⌂ Overview</Link>
         <Link className="nav-link" href="/journey">✦ Student Journey</Link>
         <Link className="nav-link active" href="/school-life">▤ School Life</Link>
+        <Link className="nav-link" href="/ai">✧ AI study assistant</Link>
         <Link className="nav-link" href="/guide">? User guide</Link>
       </nav>
       <div className="sidebar-bottom"><LogoutButton /></div>
     </aside>
     <section className="main-area">
-      <header className="topbar"><div><p className="eyebrow">LEARN · PLAN · MAKE PROGRESS</p><h1>School Life</h1><p className="page-subtitle">Keep courses, assignments, exams and study sessions in one calm place.</p></div><Link className="button-secondary" href="/guide">Open user guide</Link></header>
+      <header className="topbar"><div><p className="eyebrow">LEARN · PLAN · MAKE PROGRESS</p><h1>School Life</h1><p className="page-subtitle">Keep courses, assignments, exams and study sessions in one calm place.</p></div><div className="topbar-actions"><Link className="button-secondary" href="/ai">Open AI study assistant</Link><Link className="button-secondary" href="/guide">Open user guide</Link></div></header>
       <div className="page-content school-life-page">
         {error?<div className="form-error" role="alert">{error}</div>:null}
         {notice?<div className="form-success" role="status">{notice}</div>:null}
