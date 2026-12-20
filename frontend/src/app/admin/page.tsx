@@ -20,6 +20,7 @@ type AdminData = {
     by_module_30_days: { object_type: string; count: number }[];
   };
   forecast: { available: boolean; reason: string };
+  staff_accounts: { id: number; username: string; email: string; is_superuser: boolean; last_login: string | null }[];
 };
 
 async function getAdminData(): Promise<AdminData | null> {
@@ -73,6 +74,7 @@ export default async function CampusFlowAdminPage() {
             <p className="admin-muted">Current dashboard values are measured counts. Predictive estimates will be enabled only when the platform has enough consistent historical data.</p>
           </section>
         </div>
+        <section className="admin-panel admin-team-panel"><div className="panel-heading"><div><p className="eyebrow">ACCESS CONTROL</p><h2>Authorised CampusFlow team</h2></div><span className="activity-count">{data.staff_accounts.length} accounts</span></div><p className="admin-muted">Only staff accounts can access this control room and the feedback inbox. Account privileges are assigned outside the student-facing registration flow.</p><div className="admin-module-list">{data.staff_accounts.map(member => <div key={member.id}><span><strong>{member.username}</strong><small>{member.email || "No email on file"} · {member.is_superuser ? "Super administrator" : "Platform staff"} · {member.last_login ? "Last active " + new Date(member.last_login).toLocaleDateString() : "Not signed in yet"}</small></span><strong>{member.is_superuser ? "Owner" : "Staff"}</strong></div>)}</div></section>
         <section className="admin-actions-panel">
           <div><p className="eyebrow">OPERATIONS</p><h2>Manage CampusFlow</h2><p>Review user messages and maintain the opportunity catalogue.</p></div>
           <div className="admin-action-links"><Link href="/feedback-admin">Feedback inbox →</Link><Link href="/opportunity-admin">Opportunity curation →</Link></div>
