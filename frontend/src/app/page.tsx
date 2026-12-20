@@ -24,7 +24,17 @@ async function getWorkspaceData(): Promise<OverviewData> {
 }
 export default async function HomePage() {
   const cookieStore = await cookies();
-  if (!cookieStore.get("workspace_access") && !cookieStore.get("workspace_refresh")) redirect("/login");
+  if (!cookieStore.get("workspace_access") && !cookieStore.get("workspace_refresh")) {
+    return (
+      <main className="public-home">
+        <nav className="public-nav"><Link className="brand" href="/">CampusFlow<span>.</span></Link><div><Link href="/login">Se connecter</Link><Link className="public-cta" href="/register">Créer un compte</Link></div></nav>
+        <section className="public-hero"><p className="eyebrow">TON ESPACE ÉTUDIANT, À TON RYTHME</p><h1>Fais de la place<br/><span>à ce qui compte.</span></h1><p className="public-lead">CampusFlow rassemble ton organisation scolaire, tes projets, tes notes et tes prochaines opportunités dans un espace pensé pour avancer sereinement.</p><div className="public-actions"><Link className="public-cta" href="/register">Commencer gratuitement →</Link><Link href="/login">J’ai déjà un compte</Link></div></section>
+        <section className="public-benefits"><article><span>01</span><h2>Organise tes études</h2><p>Planifie tes cours, devoirs, examens et séances de travail avec une vue d’ensemble.</p></article><article><span>02</span><h2>Prépare tes prochaines étapes</h2><p>Centralise tes candidatures universitaires, documents, bourses et opportunités.</p></article><article><span>03</span><h2>Construis et garde tes idées</h2><p>Rassemble tes notes, projets, créations et ressources dans des espaces personnalisés.</p></article></section>
+        <section className="public-explain"><div><p className="eyebrow">UN ESPACE QUI T’APPARTIENT</p><h2>Tout ce qui t’aide à avancer, au même endroit.</h2><p>Les « Boxes » sont simplement des espaces personnalisés : crée-en un pour un cours, un projet, une candidature ou toute idée que tu souhaites organiser. Tu peux y regrouper notes et pages.</p></div><div className="public-preview" aria-label="Aperçu illustratif du tableau de bord CampusFlow"><div className="preview-top"><b>CampusFlow.</b><span>TON ESPACE</span></div><div className="preview-welcome">Bonjour !<br/><strong>Par quoi veux-tu commencer ?</strong></div><div className="preview-tiles"><i>Academic Planner</i><i>Opportunity Tracker</i><i>University Applications</i><i>Student Portfolio</i></div></div></section>
+        <footer className="public-footer"><b>CampusFlow.</b><span>Un espace pour apprendre, organiser et construire.</span><div><Link href="/terms">Conditions</Link><Link href="/privacy">Confidentialité</Link><Link href="/legal">Mentions légales</Link></div></footer>
+      </main>
+    );
+  }
   const data = await getWorkspaceData();
   const recentNotes = data.notes.slice(0, 4);
   const recentBoxes = data.boxes.slice(0, 3);
