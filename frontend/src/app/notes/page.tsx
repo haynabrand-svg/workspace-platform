@@ -133,11 +133,11 @@ export default function NotesPage() {
 
   return (
     <main className="boxes-page">
-      <header className="boxes-topbar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
+      <header className="boxes-topbar"><Link className="brand" href="/">CampusFlow<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Dashboard</Link><LogoutButton /></div></header>
       <div className="boxes-content" id="notes-layout-container">
-        <WorkspaceLayoutCustomizer storageKey="workspace-notes-layout" pageLabel="NOTES PAGE" containerId="notes-layout-container" sections={[{ id: "note-editor", label: "Note editor" }, { id: "note-filters", label: "Search and filters" }, { id: "notes-library", label: "Notes library" }]} />
-        <p className="eyebrow">YOUR NOTES LIBRARY</p>
-        <div className="boxes-heading"><div><h1>Notes<span>.</span></h1><p className="boxes-intro">Capture quick thoughts, reminders and working notes. Keep a Note on its own or connect it to a Box.</p></div><span className="boxes-count">{notes.length} {notes.length === 1 ? "NOTE" : "NOTES"}</span></div>
+        <div style={editing !== null ? {display:"none"} : undefined}><WorkspaceLayoutCustomizer storageKey="workspace-notes-layout" pageLabel="NOTES PAGE" containerId="notes-layout-container" sections={[{ id: "note-editor", label: "Note editor" }, { id: "note-filters", label: "Search and filters" }, { id: "notes-library", label: "Notes library" }]} /></div>
+        <p className="eyebrow" style={editing !== null ? {display:"none"} : undefined}>YOUR NOTES LIBRARY</p>
+        <div className="boxes-heading" style={editing !== null ? {display:"none"} : undefined}><div><h1>Notes<span>.</span></h1><p className="boxes-intro">Capture quick thoughts, reminders and working notes. Keep a Note on its own or connect it to a Box.</p></div><span className="boxes-count">{notes.length} {notes.length === 1 ? "NOTE" : "NOTES"}</span></div>
 
         <section className="box-content-panel pages-editor-panel" data-workspace-layout-section="note-editor">
           <form className="note-editor" onSubmit={save}>
@@ -152,12 +152,12 @@ export default function NotesPage() {
         </section>
 
         {error && <p className="boxes-error" role="alert">{error}</p>}
-        <section className="library-toolbar" aria-label="Filter notes" data-workspace-layout-section="note-filters">
+        <section className="library-toolbar" aria-label="Filter notes" data-workspace-layout-section="note-filters" style={editing !== null ? {display:"none"} : undefined}>
           <label className="library-search"><span>Search Notes</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search titles or content..." /></label>
           <label className="library-filter"><span>Box</span><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All Notes</option><option value="standalone">Standalone Notes</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
         </section>
 
-        <section className="notes-list-section pages-list-section" data-workspace-layout-section="notes-library">
+        <section className="notes-list-section pages-list-section" data-workspace-layout-section="notes-library" style={editing !== null ? {display:"none"} : undefined}>
           <div className="boxes-section-title"><div><p className="eyebrow">YOUR COLLECTION</p><h2>{visibleNotes.length} {visibleNotes.length === 1 ? "Note" : "Notes"}</h2></div></div>
           {loading ? <p className="boxes-empty">Loading your Notes...</p> : visibleNotes.length === 0 ? <div className="boxes-empty"><span className="empty-box-symbol">✎</span><h3>{notes.length === 0 ? "Your first Note starts here." : "No Notes match this view."}</h3><p>{notes.length === 0 ? "Create a quick note above. It can stay standalone or be connected to a Box." : "Try another search or filter."}</p></div> : <div className="notes-list">{visibleNotes.map((note) => {
             const boxName = boxes.find((item) => item.id === note.box)?.name;
