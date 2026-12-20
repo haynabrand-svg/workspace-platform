@@ -68,7 +68,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button type="submit" disabled={loading || (isRegister && password.length < 10)}>{loading ? "Un instant…" : isRegister ? "Créer mon compte" : "Se connecter"} <span>→</span></button>
         </form>
-        <p className="auth-switch">{isRegister ? "Tu as déjà un compte ?" : "Tu découvres CampusFlow ?"}{" "}<Link href={isRegister ? "/login" : "/register"}>{isRegister ? "Se connecter" : "Créer un compte"}</Link></p>
+        <p className="auth-switch">{isRegister ? "Tu as déjà un compte&nbsp;?" : "Tu découvres CampusFlow&nbsp;?"}{" "}<Link href={isRegister ? "/login" : "/register"}>{isRegister ? "Se connecter" : "Créer un compte"}</Link></p>
         <p className="auth-footnote">Tes données personnelles sont protégées. Consulte nos <Link href="/privacy">informations sur la confidentialité</Link>.</p>
         <nav className="auth-legal" aria-label="Informations légales"><Link href="/terms">Conditions d’utilisation</Link><Link href="/privacy">Confidentialité</Link><Link href="/legal">Mentions légales</Link></nav>
       </section>
