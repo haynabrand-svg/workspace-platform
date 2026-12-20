@@ -1998,3 +1998,35 @@ body {
 @media(max-width:700px){.school-calendar-controls{gap:5px}.school-calendar-controls strong{min-width:110px;font-size:11px}.school-calendar-view-toggle button{padding:4px 7px}}
 
 .guide-card-compact{min-height:190px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px}.guide-card-compact h3{margin:0}.guide-card-compact p:not(.eyebrow){margin:0}.guide-card-compact .guide-card-open{margin-top:auto;padding-top:10px}.guide-detail-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.guide-detail-actions .panel-link{display:inline-flex;align-items:center;gap:8px}
+
+
+/* CampusFlow first-time interactive introduction */
+.cf-guide-launcher{position:fixed;right:22px;bottom:22px;z-index:30;display:flex;align-items:center;gap:9px;padding:11px 16px;border:1px solid #dfe6d9;border-radius:999px;background:#fff;color:#394735;box-shadow:0 8px 28px rgba(31,42,28,.12);font-size:12px;font-weight:700;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.cf-guide-launcher:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(31,42,28,.16)}
+.cf-guide-launcher>span{display:grid;width:20px;height:20px;place-items:center;border-radius:50%;background:#edf2e9;color:#617b58;font-size:13px}
+.cf-tour-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:rgba(20,27,19,.62);backdrop-filter:blur(7px);animation:cfFadeIn .2s ease}
+.cf-tour-dialog{width:min(940px,100%);max-height:min(760px,calc(100vh - 48px));overflow:auto;border:1px solid rgba(255,255,255,.65);border-radius:20px;background:#fff;box-shadow:0 28px 90px rgba(0,0,0,.24);animation:cfRiseIn .28s ease}
+.cf-tour-top{display:flex;align-items:center;justify-content:space-between;padding:22px 28px 17px}
+.cf-tour-brand{font-size:19px;font-weight:800;letter-spacing:-1px}.cf-tour-brand span{color:#809374}
+.cf-tour-skip{border:0;background:transparent;color:#7d8578;font-size:11px;cursor:pointer}.cf-tour-skip:hover{color:#35452f}
+.cf-tour-progress{display:flex;gap:5px;padding:0 28px}.cf-tour-progress span{height:3px;flex:1;border-radius:9px;background:#edf0eb;transition:background .2s ease}.cf-tour-progress span.is-active{background:#829575}
+.cf-tour-content{display:grid;grid-template-columns:1.02fr 1fr;gap:42px;align-items:center;padding:38px 48px 40px}
+.cf-tour-visual{min-width:0}.cf-tour-visual-window{overflow:hidden;border:1px solid #e5e9e1;border-radius:13px;background:#f7f9f5;box-shadow:0 15px 40px rgba(48,61,43,.08);transform:rotate(-1deg)}
+.cf-tour-window-bar{display:flex;height:35px;align-items:center;gap:5px;padding:0 12px;border-bottom:1px solid #e8ece4;background:#fff}.cf-tour-window-bar i{width:6px;height:6px;border-radius:50%;background:#d9dfd4}.cf-tour-window-bar span{margin-left:auto;color:#a1a99b;font-size:7px;font-weight:700;letter-spacing:1px}
+.cf-tour-preview{display:grid;min-height:250px;grid-template-columns:48px 1fr}
+.cf-tour-preview-sidebar{display:flex;flex-direction:column;align-items:center;gap:17px;padding:16px 0;border-right:1px solid #e8ece4;background:#fff}.cf-tour-preview-sidebar b{margin-bottom:8px;color:#74886a;font-size:18px}.cf-tour-preview-sidebar span{width:17px;height:17px;border-radius:5px;background:#edf0ea}.cf-tour-preview-sidebar span.selected{background:#dfe8d8;outline:1px solid #c6d5bd}
+.cf-tour-preview-main{padding:25px 22px}.cf-tour-preview-kicker{color:#99a18f;font-size:8px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase}.cf-tour-preview-icon{display:grid;width:56px;height:56px;margin:24px 0 18px;place-items:center;border:1px solid #e1e8dc;border-radius:15px;background:#fff;color:#758a6b;font-size:30px;box-shadow:0 5px 15px rgba(50,65,45,.05)}
+.cf-tour-preview-lines{display:grid;gap:7px}.cf-tour-preview-lines i{height:6px;border-radius:8px;background:#e4e9df}.cf-tour-preview-lines i:first-child{width:78%;height:9px;background:#d5dfce}.cf-tour-preview-lines i:last-child{width:55%}
+.cf-tour-preview-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}.cf-tour-preview-cards i{height:36px;border:1px solid #e6ebe2;border-radius:6px;background:#fff}
+.cf-tour-visual-caption{margin:17px 0 0;color:#9aa193;font-size:10px;text-align:center}
+.cf-tour-eyebrow{margin:0 0 13px;color:#829475;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.cf-tour-copy h2{max-width:410px;margin:0;color:#252d23;font-size:clamp(27px,3.2vw,39px);font-weight:650;line-height:1.12;letter-spacing:-1.7px}
+.cf-tour-description{margin:17px 0 19px;color:#6f786b;font-size:13px;line-height:1.8}
+.cf-tour-copy ul{display:grid;gap:11px;margin:0;padding:0;list-style:none}.cf-tour-copy li{display:flex;gap:10px;align-items:flex-start;color:#4d5848;font-size:11px;line-height:1.5}.cf-tour-copy li span{display:grid;width:17px;height:17px;flex:0 0 17px;place-items:center;border-radius:50%;background:#eef3eb;color:#6f8965;font-size:10px}
+.cf-tour-deeplink{display:inline-flex;gap:9px;align-items:center;margin-top:22px;color:#667f5d;font-size:11px;font-weight:700}.cf-tour-deeplink:hover span{transform:translateX(3px)}.cf-tour-deeplink span{transition:transform .18s ease}
+.cf-tour-footer{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-top:1px solid #edf0eb;background:#fcfdfb}
+.cf-tour-count{color:#52634b;font-size:11px;font-weight:800;letter-spacing:.5px}.cf-tour-count span{color:#a2a99d;font-weight:500}
+.cf-tour-actions{display:flex;gap:10px;align-items:center}.cf-tour-back,.cf-tour-next{min-height:40px;padding:0 17px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}.cf-tour-back{border:1px solid #e5e9e1;background:#fff;color:#677161}.cf-tour-back:disabled{opacity:.35;cursor:not-allowed}.cf-tour-next{border:1px solid #667e5d;background:#748a69;color:#fff}.cf-tour-next:hover{background:#627b58}.cf-tour-next span{margin-left:9px}
+@keyframes cfFadeIn{from{opacity:0}to{opacity:1}}@keyframes cfRiseIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.cf-tour-backdrop{padding:10px}.cf-tour-dialog{max-height:calc(100vh - 20px);border-radius:15px}.cf-tour-top{padding:17px 18px 14px}.cf-tour-progress{padding:0 18px}.cf-tour-content{grid-template-columns:1fr;gap:22px;padding:24px 22px 28px}.cf-tour-visual-window{max-width:420px;margin:auto}.cf-tour-preview{min-height:160px;grid-template-columns:38px 1fr}.cf-tour-preview-main{padding:15px}.cf-tour-preview-icon{width:43px;height:43px;margin:13px 0;font-size:24px}.cf-tour-preview-cards{margin-top:12px}.cf-tour-visual-caption{margin-top:10px}.cf-tour-copy h2{font-size:29px}.cf-tour-description{margin:12px 0 14px;font-size:12px}.cf-tour-copy ul{gap:8px}.cf-tour-footer{padding:14px 18px}.cf-guide-launcher{right:13px;bottom:13px;padding:9px 12px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.cf-tour-backdrop,.cf-tour-dialog{animation:none}.cf-guide-launcher,.cf-tour-progress span,.cf-tour-deeplink span{transition:none}}
