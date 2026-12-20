@@ -39,8 +39,8 @@ export default async function HomePage() {
         <nav className="side-nav" aria-label="Workspace navigation">
           <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Dashboard</Link>
           <div className="sidebar-label nav-group-label">YOUR STUDENT JOURNEY</div>
-          <Link className="nav-link" href="/journey"><span className="nav-icon">✦</span>Opportunity Tracker</Link>
-          <Link className="nav-link" href="/journey"><span className="nav-icon">◎</span>University Applications</Link>
+          <Link className="nav-link" href="/journey?tab=matches"><span className="nav-icon">✦</span>Opportunity Tracker</Link>
+          <Link className="nav-link" href="/journey?tab=applications"><span className="nav-icon">◎</span>University Applications</Link>
           <Link className="nav-link" href="/school-life"><span className="nav-icon">▤</span>Academic Planner</Link>
           <div className="sidebar-label nav-group-label">YOUR TOOLS</div>
           <Link className="nav-link" href="/studio"><span className="nav-icon">✎</span>Student Portfolio</Link>
