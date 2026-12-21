@@ -141,6 +141,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth_login": "10/minute",
         "auth_register": "5/hour",
+        "password_reset_request": "3/hour",
+        "password_reset_confirm": "5/hour",
         "feedback_create": "5/hour",
         "announcement_verification": "3/hour",
         "workspace_invitation": "10/hour",
