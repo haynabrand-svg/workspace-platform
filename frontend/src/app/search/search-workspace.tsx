@@ -39,7 +39,7 @@ export default function SearchWorkspace() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const initialQuery = new URLURLSearchParams(window.location.search).get("q");
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
     if (initialQuery) setQuery(initialQuery);
   }, []);
 
@@ -55,7 +55,7 @@ export default function SearchWorkspace() {
     setLoading(true);
     setError("");
     try {
-      const params = new URLURLSearchParams({ q: term, type });
+      const params = new URLSearchParams({ q: term, type });
       const response = await fetch(`/api/search?${params.toString()}`);
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.detail || "La recherche n’a pas pu aboutir.");
