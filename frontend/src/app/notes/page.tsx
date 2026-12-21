@@ -104,7 +104,7 @@ export default function NotesPage() {
       reset();
       await load();
     } catch {
-      setError("Ta note couldn't be saved. Please try again.");
+      setError("Ta note n’a pas pu être enregistrée. Réessaie.");
     } finally {
       setSaving(false);
     }
@@ -162,7 +162,7 @@ export default function NotesPage() {
           {loading ? <p className="boxes-empty">Chargement de tes notes…</p> : visibleNotes.length === 0 ? <div className="boxes-empty"><span className="empty-box-symbol">✎</span><h3>{notes.length === 0 ? "Ta première note commence ici." : "Aucune note ne correspond à cette vue."}</h3><p>{notes.length === 0 ? "Écris une note ci-dessus. Elle peut rester indépendante ou être associée à une Box." : "Essaie une autre recherche ou un autre filtre."}</p></div> : <div className="notes-list">{visibleNotes.map((note) => {
             const boxName = boxes.find((item) => item.id === note.box)?.name;
             return <article className="note-card" key={note.id}>
-              <div className="note-card-copy"><div className="library-note-meta"><span>{note.box ? boxName ?? "Box" : "Standalone"}{note.audio_file ? " · Voice note" : ""}</span><small>Modifiée le {new Date(note.updated_at).toLocaleDateString()}</small></div><h3>{note.title}</h3><p>{plainText(note.content) || "Pas encore de contenu."}</p>{note.audio_file && <audio className="note-card-audio" controls preload="none" src={`/api/files/${note.audio_file}/preview`} />}</div>
+              <div className="note-card-copy"><div className="library-note-meta"><span>{note.box ? boxName ?? "Box" : "Indépendante"}{note.audio_file ? " · Note vocale" : ""}</span><small>Modifiée le {new Date(note.updated_at).toLocaleDateString()}</small></div><h3>{note.title}</h3><p>{plainText(note.content) || "Pas encore de contenu."}</p>{note.audio_file && <audio className="note-card-audio" controls preload="none" src={`/api/files/${note.audio_file}/preview`} />}</div>
               <div className="note-card-actions">{note.box && <Link className="box-open-button" href={`/boxes/${note.box}`}>Ouvrir la Box</Link>}<button className="box-edit-button" type="button" onClick={() => editNote(note)}>Modifier</button><button className="box-delete-button" type="button" onClick={() => void remove(note.id)}>Supprimer</button></div>
             </article>;
           })}</div>}
