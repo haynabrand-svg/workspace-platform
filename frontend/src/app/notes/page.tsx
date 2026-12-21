@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import WorkspaceShell from "../workspace-shell";
-import RichTextModifieror from "../boxes/[id]/rich-text-editor";
+import RichTextEditor from "../boxes/[id]/rich-text-editor";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 import VoiceNoteRecorder from "./voice-note-recorder";
 
@@ -19,7 +19,7 @@ export default function NotesPage() {
   const [audioFile, setAudioFile] = useState<number | null>(null);
   const [recording, setRecording] = useState<Blob | null>(null);
   const [transcription, setTranscription] = useState("");
-  const [editing, setModifiering] = useState<number | null>(null);
+  const [editing, setEditing] = useState<number | null>(null);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -39,7 +39,7 @@ export default function NotesPage() {
       const itemId = new URLSearchParams(window.location.search).get("item");
       const requestedNote = noteData.find((entry: NoteItem) => String(entry.id) === itemId);
       if (requestedNote) {
-        setModifiering(requestedNote.id); setTitle(requestedNote.title); setContent(requestedNote.content); setBox(requestedNote.box ? String(requestedNote.box) : ""); setAudioFile(requestedNote.audio_file ?? null);
+        setEditing(requestedNote.id); setTitle(requestedNote.title); setContent(requestedNote.content); setBox(requestedNote.box ? String(requestedNote.box) : ""); setAudioFile(requestedNote.audio_file ?? null);
         window.history.replaceState({}, "", "/notes");
       }
     } catch {
@@ -52,7 +52,7 @@ export default function NotesPage() {
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
   function reset() {
-    setModifiering(null);
+    setEditing(null);
     setTitle("");
     setContent("");
     setBox("");
@@ -63,7 +63,7 @@ export default function NotesPage() {
   }
 
   function editNote(note: NoteItem) {
-    setModifiering(note.id);
+    setEditing(note.id);
     setTitle(note.title);
     setContent(note.content);
     setBox(note.box ? String(note.box) : "");
@@ -144,7 +144,7 @@ export default function NotesPage() {
             <div className="note-editor-heading"><h3>{editing ? "Modifier la note" : "Écrire une note"}</h3>{editing !== null && <button className="note-text-button" type="button" onClick={reset}>Annuler</button>}</div>
             <label><span>Titre de la note</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Que veux-tu retenir ?" maxLength={160} required /></label>
             <label><span>Associer à une Box (facultatif)</span><select value={box} onChange={(event) => setBox(event.target.value)}><option value="">Garder séparée</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
-            <div className="note-editor-field"><span>Ta note</span><RichTextModifieror key={editing ?? "new-note"} value={content} onChange={setContent} placeholder="Écris une idée, un rappel ou une note rapide…" /></div>
+            <div className="note-editor-field"><span>Ta note</span><RichTextEditor key={editing ?? "new-note"} value={content} onChange={setContent} placeholder="Écris une idée, un rappel ou une note rapide…" /></div>
             <VoiceNoteRecorder onTranscriptChange={setTranscription} onRecordingReady={(blob) => { setRecording(blob); if (blob) setAudioFile(null); }} />
             {audioFile && !recording && <div className="existing-voice-note"><span>Enregistrement vocal sauvegardé</span><audio controls preload="none" src={`/api/files/${audioFile}/preview`} /><button type="button" className="voice-note-clear" onClick={() => setAudioFile(null)}>Supprimer l’enregistrement</button></div>}
             <button className="note-save-button" type="submit" disabled={saving || !title.trim()}>{saving ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Créer la note"} <span>→</span></button>
