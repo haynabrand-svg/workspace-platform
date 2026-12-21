@@ -33,7 +33,7 @@ export default function FilesWorkspace() {
         fetch(fileLibraryUrl, { cache: "no-store" }),
         fetch("/api/boxes", { cache: "no-store" }),
       ]);
-      if (!f.ok || !a.ok || !b.ok || !p.ok) throw new Error();
+      if (!f.ok || !a.ok || !b.ok) throw new Error();
       const [fd, ad, bd] = await Promise.all([f.json(), a.json(), b.json()]);
       setFolders(fd.results ?? fd);
       setAssets(ad.results ?? ad);
