@@ -76,7 +76,7 @@ export default function SearchWorkspace() {
         <div className="dashboard-content">
           <section className="welcome-section">
             <div><p className="eyebrow">RECHERCHE GLOBALE</p><h1>Retrouve ce que<br /><span>tu cherches.</span></h1><p className="welcome-copy">Recherche tes Boxes, tes Notes et tes Fichiers depuis un seul endroit.</p></div>
-            <div className="welcome-aside"><span className="welcome-mark">⌕</span><span className="welcome-aside-caption">ONE SEARCH<br />YOUR WORKSPACE</span></div>
+            <div className="welcome-aside"><span className="welcome-mark">⌕</span><span className="welcome-aside-caption">UNE RECHERCHE<br />TON ESPACE</span></div>
           </section>
 
           <section className="dashboard-panel" aria-label="Contrôles de recherche">
