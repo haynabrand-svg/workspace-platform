@@ -8,15 +8,6 @@ type Preferences = { order: string[]; hidden: string[] };
 const STORAGE_KEY = "workspace-overview-layout";
 const CHANGE_EVENT = "workspace-overview-layout-change";
 
-function readPreferences(): Preferences | null {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) as Preferences : null;
-  } catch {
-    return null;
-  }
-}
-
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
   window.addEventListener(CHANGE_EVENT, callback);
