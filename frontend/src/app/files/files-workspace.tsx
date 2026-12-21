@@ -7,7 +7,7 @@ import WorkspaceShell from "../workspace-shell";
 
 type Folder = { id: number; name: string; parent: number | null };
 type Box = { id: number; name: string };
-type Asset = { id: number; folder: number | null; box: number | null; project: number | null; original_name: string; content_type: string; size: number; created_at: string; download_url: string };
+type Asset = { id: number; folder: number | null; box: number | null; original_name: string; content_type: string; size: number; created_at: string; download_url: string };
 
 export default function FilesWorkspace() {
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -180,14 +180,12 @@ export default function FilesWorkspace() {
           </article>)}
           {assets.map(asset => {
             const boxName = boxes.find(box => box.id === asset.box)?.name;
-            const projectName = projects.find(project => project.id === asset.project)?.name;
             return <article className="note-card" key={asset.id}>
               <div className="note-card-copy">
                 <div className="library-note-meta"><span>{asset.content_type}</span><small>{formatSize(asset.size)} · {new Date(asset.created_at).toLocaleDateString()}</small></div>
                 <h3>▤ {asset.original_name}</h3>
-                {(asset.box || asset.project) && <div className="library-note-meta">
+                {asset.box && <div className="library-note-meta">
                   {asset.box && <Link href={`/boxes/${asset.box}`}>Box: {boxName ?? "Ouvrir Box"}</Link>}
-                  {asset.project && <Link href={`/projects?project=${asset.project}`}>Project: {projectName ?? "View Project"}</Link>}
                 </div>}
               </div>
               <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Ouvrir</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Télécharger</a><button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Supprimer</button></div>
