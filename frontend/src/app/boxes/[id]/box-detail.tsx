@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import LogoutButton from "../../logout-button";
+import WorkspaceShell from "../../workspace-shell";
 import RichTextEditor from "./rich-text-editor";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
@@ -183,11 +183,8 @@ export default function BoxDetail({ id }: { id: string }) {
   }
 
   return (
-    <main className="boxes-page">
-      <header className="boxes-topbar">
-        <Link className="brand" href="/">workspace<span>.</span></Link>
-        <div className="topbar-actions"><Link className="back-link" href="/boxes">← All Boxes</Link><LogoutButton /></div>
-      </header>
+    <WorkspaceShell activeSection="boxes" pageTitle={box?.name ?? "Détail d’une Box"} backHref="/boxes">
+      <main className="boxes-page">
       <div className="boxes-content box-detail-content">
         {loading ? (
           <p className="boxes-empty">Loading your Box...</p>
@@ -290,6 +287,7 @@ export default function BoxDetail({ id }: { id: string }) {
           </>
         ) : null}
       </div>
-    </main>
+      </main>
+    </WorkspaceShell>
   );
 }
