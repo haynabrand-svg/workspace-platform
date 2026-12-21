@@ -133,7 +133,7 @@ export default function BoxDetail({ id }: { id: string }) {
       resetNoteForm();
       await loadNotes();
     } catch {
-      setNoteError("Your note couldn't be saved. Please try again.");
+      setNoteError("Ta note n’a pas pu être enregistrée. Réessaie.");
     } finally {
       setSaving(false);
     }
@@ -147,7 +147,7 @@ export default function BoxDetail({ id }: { id: string }) {
       setNotes((current) => current.filter((note) => note.id !== noteId));
       if (editingNoteId === noteId) resetNoteForm();
     } catch {
-      setNoteError("This note couldn't be deleted. Please try again.");
+      setNoteError("Cette note n’a pas pu être supprimée. Réessaie.");
     }
   }
 
