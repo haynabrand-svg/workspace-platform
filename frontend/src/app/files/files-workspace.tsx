@@ -40,7 +40,7 @@ export default function FilesWorkspace() {
       setBoxes(bd.results ?? bd);
       setError("");
     } catch {
-      setError("Files couldn't be loaded. Refresh the page and try again.");
+      setError("Impossible de charger les fichiers. Actualise la page et réessaie.");
     } finally {
       setLoading(false);
     }
@@ -87,12 +87,12 @@ export default function FilesWorkspace() {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => null);
-        throw new Error(data?.name?.[0] || "The folder couldn't be created.");
+        throw new Error(data?.name?.[0] || "Le dossier n’a pas pu être créé.");
       }
       setFolderName("");
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The folder couldn't be created.");
+      setError(err instanceof Error ? err.message : "Le dossier n’a pas pu être créé.");
     } finally { setSaving(false); }
   }
 
@@ -108,7 +108,7 @@ export default function FilesWorkspace() {
       const response = await fetch("/api/files", { method: "POST", body: form });
       if (!response.ok) {
         const detail = await response.json().catch(() => null);
-        throw new Error(detail?.upload?.[0] || detail?.box?.[0] || detail?.detail || "The file couldn't be uploaded.");
+        throw new Error(detail?.upload?.[0] || detail?.box?.[0] || detail?.detail || "Le fichier n’a pas pu être ajouté.");
       }
       setSelectedFile(null);
       setSelectedBox("");
@@ -116,28 +116,28 @@ export default function FilesWorkspace() {
       if (input) input.value = "";
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The file couldn't be uploaded.");
+      setError(err instanceof Error ? err.message : "Le fichier n’a pas pu être ajouté.");
     } finally { setSaving(false); }
   }
 
   async function deleteFile(id: number) {
-    if (!window.confirm("Supprimer this file permanently?")) return;
+    if (!window.confirm("Supprimer définitivement ce fichier ?")) return;
     try {
       const response = await fetch(`/api/files/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
       if (preview?.id === id) setPreview(null);
       await load();
-    } catch { setError("The file couldn't be deleted."); }
+    } catch { setError("Le fichier n’a pas pu être supprimé."); }
   }
 
   async function deleteFolder(id: number) {
-    if (!window.confirm("Supprimer this folder and any subfolders? Files inside will be kept in the main library.")) return;
+    if (!window.confirm("Supprimer ce dossier et ses sous-dossiers ? Les fichiers qu’il contient seront conservés dans la bibliothèque principale.")) return;
     try {
       const response = await fetch(`/api/files/folders/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
       if (currentFolder === id || breadcrumbs.some(item => item.id === id)) setCurrentFolder(null);
       await load();
-    } catch { setError("The folder couldn't be deleted."); }
+    } catch { setError("Le dossier n’a pas pu être supprimé."); }
   }
 
   const formatSize = (size: number) => size < 1024 ? `${size} B` : size < 1024 * 1024 ? `${(size / 1024).toFixed(1)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
@@ -159,22 +159,22 @@ export default function FilesWorkspace() {
       </div>
       <div className="box-content-panel" data-workspace-layout-section="folder-create">
         <form className="note-editor" onSubmit={createFolder}>
-          <div className="note-editor-heading"><h3>Créer un dossier {currentFolder !== null ? `inside ${folders.find(item => item.id === currentFolder)?.name ?? "this folder"}` : "dans ta bibliothèque"}</h3></div>
+          <div className="note-editor-heading"><h3>Créer un dossier {currentFolder !== null ? `dans ${folders.find(item => item.id === currentFolder)?.name ?? "ce dossier"}` : "dans ta bibliothèque"}</h3></div>
           <label><span>Nom du dossier</span><input value={folderName} onChange={event => setFolderName(event.target.value)} placeholder="ex. Documents de recherche" maxLength={120} required /></label>
           <button className="note-save-button" disabled={saving || !folderName.trim()}>Créer le dossier <span>→</span></button>
         </form>
       </div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
       <section className="notes-list-section" data-workspace-layout-section="file-library">
-        <div className="boxes-section-title"><div><p className="eyebrow">LIBRARY</p><h2>Mes fichiers et dossiers</h2></div></div>
-        <nav className="files-breadcrumbs" aria-label="Folder path">
+        <div className="boxes-section-title"><div><p className="eyebrow">BIBLIOTHÈQUE</p><h2>Mes fichiers et dossiers</h2></div></div>
+        <nav className="files-breadcrumbs" aria-label="Chemin du dossier">
           <button type="button" onClick={() => setCurrentFolder(null)}>Mes fichiers</button>
           {breadcrumbs.map(folder => <span key={folder.id}><span aria-hidden="true">/</span><button type="button" onClick={() => setCurrentFolder(folder.id)}>{folder.name}</button></span>)}
         </nav>
         {loading ? <p className="boxes-empty">Chargement des fichiers…</p> : <div className="notes-list">
           {childFolders.map(folder => <article className="note-card files-folder-card" key={folder.id}>
-            <button className="files-folder-open" type="button" onClick={() => setCurrentFolder(folder.id)} aria-label={`Ouvrir folder ${folder.name}`}>
-              <span className="files-folder-icon">▰</span><span className="note-card-copy"><span className="library-note-meta">FOLDER</span><strong>{folder.name}</strong><small>Ouvrir folder →</small></span>
+            <button className="files-folder-open" type="button" onClick={() => setCurrentFolder(folder.id)} aria-label={`Ouvrir le dossier ${folder.name}`}>
+              <span className="files-folder-icon">▰</span><span className="note-card-copy"><span className="library-note-meta">DOSSIER</span><strong>{folder.name}</strong><small>Ouvrir le dossier →</small></span>
             </button>
             <div className="note-card-actions"><button className="box-delete-button" type="button" onClick={() => void deleteFolder(folder.id)}>Supprimer</button></div>
           </article>)}
@@ -185,7 +185,7 @@ export default function FilesWorkspace() {
                 <div className="library-note-meta"><span>{asset.content_type}</span><small>{formatSize(asset.size)} · {new Date(asset.created_at).toLocaleDateString()}</small></div>
                 <h3>▤ {asset.original_name}</h3>
                 {asset.box && <div className="library-note-meta">
-                  {asset.box && <Link href={`/boxes/${asset.box}`}>Box: {boxName ?? "Ouvrir Box"}</Link>}
+                  {asset.box && <Link href={`/boxes/${asset.box}`}>Box : {boxName ?? "Ouvrir la Box"}</Link>}
                 </div>}
               </div>
               <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Ouvrir</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Télécharger</a><button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Supprimer</button></div>
@@ -196,10 +196,10 @@ export default function FilesWorkspace() {
       </section>
     </div>
     {preview && <div className="files-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPreview(null); }}>
-      <section className="files-preview-dialog" role="dialog" aria-modal="true" aria-label={`Preview ${preview.original_name}`}>
+      <section className="files-preview-dialog" role="dialog" aria-modal="true" aria-label={`Aperçu de ${preview.original_name}`}>
         <header><div><p className="eyebrow">APERÇU DU FICHIER</p><h2>{preview.original_name}</h2></div><button type="button" className="box-delete-button" onClick={() => setPreview(null)}>Fermer</button></header>
-        <iframe key={preview.id} title={`Preview of ${preview.original_name}`} src={`/api/files/${preview.id}/preview`} sandbox="allow-scripts" referrerPolicy="no-referrer" />
-        <footer><span>{preview.content_type} · {formatSize(preview.size)}</span><a className="box-open-button" href={`/api/files/${preview.id}/download`}>Télécharger file</a></footer>
+        <iframe key={preview.id} title={`Aperçu de ${preview.original_name}`} src={`/api/files/${preview.id}/preview`} sandbox="allow-scripts" referrerPolicy="no-referrer" />
+        <footer><span>{preview.content_type} · {formatSize(preview.size)}</span><a className="box-open-button" href={`/api/files/${preview.id}/download`}>Télécharger le fichier</a></footer>
       </section>
     </div>}
   </main></WorkspaceShell>;
