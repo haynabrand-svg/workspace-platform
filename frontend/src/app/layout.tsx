@@ -8,7 +8,7 @@ import CampusFlowOnboarding from "./campusflow-onboarding";
 
 export const metadata: Metadata = {
   title: { default: "CampusFlow", template: "%s | CampusFlow" },
-  description: "CampusFlow rassemble ton organisation scolaire, tes notes, tes projets et tes opportunités dans un seul espace étudiant.",
+  description: "CampusFlow rassemble tes Boxes, tes notes et tes fichiers dans un espace personnel simple et organisé.",
 };
 
 export default async function RootLayout({
