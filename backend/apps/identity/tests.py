@@ -80,7 +80,7 @@ class PasswordResetApiTests(APITestCase):
 
         user = User.objects.create_user(username="member", email="member@example.com", password="A-strong-password-2026!")
         self.client.post(self.request_url, {"email": user.email}, format="json")
-        link = re.search(r"https://campusflow\\.example\\.com/reset-password\\?[^\\s]+", mail.outbox[0].body)
+        link = re.search(r"https://campusflow\.example\.com/reset-password\?[^\s]+", mail.outbox[0].body)
         self.assertIsNotNone(link)
         query = parse_qs(urlparse(link.group(0)).query)
         payload = {"uid": query["uid"][0], "token": query["token"][0], "new_password": "Another-strong-password-2026!"}
