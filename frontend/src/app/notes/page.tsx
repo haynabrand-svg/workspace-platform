@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import LogoutButton from "../logout-button";
+import WorkspaceShell from "../workspace-shell";
 import RichTextEditor from "../boxes/[id]/rich-text-editor";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 import VoiceNoteRecorder from "./voice-note-recorder";
@@ -132,8 +132,8 @@ export default function NotesPage() {
   const plainText = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
   return (
-    <main className="boxes-page">
-      <header className="boxes-topbar"><Link className="brand" href="/">CampusFlow<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Dashboard</Link><LogoutButton /></div></header>
+    <WorkspaceShell activeSection="notes" pageTitle="Notes">
+      <main className="boxes-page">
       <div className="boxes-content" id="notes-layout-container">
         <div style={editing !== null ? {display:"none"} : undefined}><WorkspaceLayoutCustomizer storageKey="workspace-notes-layout" pageLabel="NOTES PAGE" containerId="notes-layout-container" sections={[{ id: "note-editor", label: "Note editor" }, { id: "note-filters", label: "Search and filters" }, { id: "notes-library", label: "Notes library" }]} /></div>
         <p className="eyebrow" style={editing !== null ? {display:"none"} : undefined}>YOUR NOTES LIBRARY</p>
@@ -168,6 +168,7 @@ export default function NotesPage() {
           })}</div>}
         </section>
       </div>
-    </main>
+      </main>
+    </WorkspaceShell>
   );
 }
