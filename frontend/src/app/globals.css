@@ -2353,3 +2353,14 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
  .workspace-page-content { padding-inline:14px; }
  .workspace-page-context strong { font-size:13px; }
 }
+
+.workspace-page-content .dashboard-content { width:min(1120px,100%); margin:0 auto; padding:0; }
+.workspace-page-content .search-workspace-page { min-height:unset; background:transparent; }
+.workspace-page-content .search-workspace-page .welcome-section { min-height:250px; padding-top:28px; }
+.workspace-page-content .search-workspace-page .dashboard-panel { margin-bottom:18px; padding:22px; border:1px solid var(--cf-line); border-radius:17px; background:#fff; }
+.workspace-page-content .guide-workspace-page { min-height:unset; background:transparent; }
+.workspace-page-content .guide-workspace-page .welcome-section { min-height:245px; padding-top:20px; }
+.workspace-page-content .guide-workspace-page .dashboard-panel { margin-bottom:18px; padding:22px; border:1px solid var(--cf-line); border-radius:17px; background:#fff; }
+.workspace-page-content .guide-workspace-page .guide-card { border-color:var(--cf-line); border-radius:14px; background:#fff; }
+.workspace-page-content .guide-workspace-page .guide-grid { margin-top:18px; }
+@media(max-width:760px) { .workspace-page-content .search-workspace-page .welcome-section,.workspace-page-content .guide-workspace-page .welcome-section { min-height:unset; padding:20px 0 25px; } }
