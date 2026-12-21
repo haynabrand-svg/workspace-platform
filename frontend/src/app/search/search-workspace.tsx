@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import WorkspaceShell from "../workspace-shell";
 
 type SearchType = "all" | "box" | "note" | "file" | "folder";
@@ -30,18 +30,13 @@ const labels: Record<SearchResult["type"], string> = {
   folder: "DOSSIER",
 };
 
-export default function SearchWorkspace() {
-  const [query, setQuery] = useState("");
+export default function SearchWorkspace({ initialQuery = "" }: { initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [type, setType] = useState<SearchType>("all");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const initialQuery = new URLSearchParams(window.location.search).get("q");
-    if (initialQuery) setQuery(initialQuery);
-  }, []);
 
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
