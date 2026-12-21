@@ -18,8 +18,8 @@ export default function BoxesWorkspace() {
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [color, setColor] = useState("sage");
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [color, setCouleur] = useState("sage");
+  const [editingId, setModifieringId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -28,10 +28,10 @@ export default function BoxesWorkspace() {
     setError("");
     try {
       const response = await fetch("/api/boxes", { cache: "no-store" });
-      if (!response.ok) throw new Error("Could not load your Boxes.");
+      if (!response.ok) throw new Error("Impossible de charger tes Boxes.");
       setBoxes(await response.json());
     } catch {
-      setError("We couldn't connect to the Boxes service. Please try again.");
+      setError("Impossible de charger tes Boxes. Réessaie.");
     } finally {
       setLoading(false);
     }
@@ -42,11 +42,11 @@ export default function BoxesWorkspace() {
     async function loadInitialBoxes() {
       try {
         const response = await fetch("/api/boxes", { cache: "no-store" });
-        if (!response.ok) throw new Error("Could not load your Boxes.");
+        if (!response.ok) throw new Error("Impossible de charger tes Boxes.");
         const data: BoxItem[] = await response.json();
         if (active) setBoxes(data);
       } catch {
-        if (active) setError("We couldn't connect to the Boxes service. Please try again.");
+        if (active) setError("Impossible de charger tes Boxes. Réessaie.");
       } finally {
         if (active) setLoading(false);
       }
@@ -58,15 +58,15 @@ export default function BoxesWorkspace() {
   function resetForm() {
     setName("");
     setDescription("");
-    setColor("sage");
-    setEditingId(null);
+    setCouleur("sage");
+    setModifieringId(null);
   }
 
-  function startEditing(box: BoxItem) {
-    setEditingId(box.id);
+  function startModifiering(box: BoxItem) {
+    setModifieringId(box.id);
     setName(box.name);
     setDescription(box.description);
-    setColor(box.color || "sage");
+    setCouleur(box.color || "sage");
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -87,25 +87,25 @@ export default function BoxesWorkspace() {
           color,
         }),
       });
-      if (!response.ok) throw new Error("Could not save this Box.");
+      if (!response.ok) throw new Error("Impossible d’enregistrer cette Box.");
       resetForm();
       await loadBoxes();
     } catch {
-      setError("Your Box couldn't be saved. Please try again.");
+      setError("Ta Box n’a pas pu être enregistrée. Réessaie.");
     } finally {
       setSaving(false);
     }
   }
 
   async function deleteBox(id: number) {
-    if (!window.confirm("Delete this Box? This action cannot be undone.")) return;
+    if (!window.confirm("Supprimer this Box? This action cannot be undone.")) return;
     try {
       const response = await fetch(`/api/boxes/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error("Could not delete this Box.");
       setBoxes((current) => current.filter((box) => box.id !== id));
       if (editingId === id) resetForm();
     } catch {
-      setError("This Box couldn't be deleted. Please try again.");
+      setError("Cette Box n’a pas pu être supprimée. Réessaie.");
     }
   }
 
@@ -113,63 +113,63 @@ export default function BoxesWorkspace() {
     <WorkspaceShell activeSection="boxes" pageTitle="Boxes">
       <main className="boxes-page">
       <div className="boxes-content" id="boxes-layout-container">
-        <WorkspaceLayoutCustomizer storageKey="workspace-boxes-layout" pageLabel="BOXES PAGE" containerId="boxes-layout-container" sections={[{ id: "create-box", label: "Create a Box" }, { id: "box-library", label: "Your Boxes" }]} />
-        <p className="eyebrow">YOUR PERSONAL SPACE</p>
+        <WorkspaceLayoutCustomizer storageKey="workspace-boxes-layout" pageLabel="BOXES PAGE" containerId="boxes-layout-container" sections={[{ id: "create-box", label: "Créer une Box" }, { id: "box-library", label: "Your Boxes" }]} />
+        <p className="eyebrow">TON ESPACE PERSONNEL</p>
         <div className="boxes-heading">
           <div>
-            <h1>Your Boxes<span>.</span></h1>
-            <p className="boxes-intro">Create a space for each part of your life, work or ideas.</p>
+            <h1>Mes Boxes<span>.</span></h1>
+            <p className="boxes-intro">Crée un espace pour organiser tes cours, tes idées ou tes projets.</p>
           </div>
           <span className="boxes-count">{boxes.length} {boxes.length === 1 ? "BOX" : "BOXES"}</span>
         </div>
         <section className="create-box-panel" data-workspace-layout-section="create-box">
           <div className="create-box-heading">
             <div>
-              <p className="eyebrow">{editingId === null ? "START WITH A SPACE" : "UPDATE YOUR SPACE"}</p>
-              <h2>{editingId === null ? "Create a new Box" : "Edit your Box"}</h2>
+              <p className="eyebrow">{editingId === null ? "COMMENCER PAR UN ESPACE" : "MODIFIER TON ESPACE"}</p>
+              <h2>{editingId === null ? "Créer une nouvelle Box" : "Modifier ta Box"}</h2>
             </div>
             <span className="create-box-icon">{editingId === null ? "＋" : "✎"}</span>
           </div>
           <form className="create-box-form" onSubmit={saveBox}>
             <label>
-              <span>Box name</span>
-              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. University, Personal projects..." maxLength={100} required />
+              <span>Nom de la Box</span>
+              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="ex. Études, projets personnels…" maxLength={100} required />
             </label>
             <label>
-              <span>Color</span>
-              <select value={color} onChange={(event) => setColor(event.target.value)}>
-                <option value="sage">Sage</option>
-                <option value="blue">Blue</option>
-                <option value="lavender">Lavender</option>
-                <option value="peach">Peach</option>
-                <option value="sand">Sand</option>
+              <span>Couleur</span>
+              <select value={color} onChange={(event) => setCouleur(event.target.value)}>
+                <option value="sage">Vert sauge</option>
+                <option value="blue">Bleu</option>
+                <option value="lavender">Lavande</option>
+                <option value="peach">Pêche</option>
+                <option value="sand">Sable</option>
               </select>
             </label>
             <label>
-              <span>Description <small>Optional</small></span>
-              <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What would you like to keep here?" maxLength={500} />
+              <span>Description <small>Facultatif</small></span>
+              <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Que souhaites-tu conserver ici ?" maxLength={500} />
             </label>
             <div className="box-form-actions">
-              <button type="submit" disabled={saving || !name.trim()}>{saving ? "Saving..." : editingId === null ? "Create Box" : "Save changes"} <span>→</span></button>
-              {editingId !== null && <button className="box-cancel-button" type="button" onClick={resetForm}>Cancel</button>}
+              <button type="submit" disabled={saving || !name.trim()}>{saving ? "Enregistrement…" : editingId === null ? "Create Box" : "Enregistrer les modifications"} <span>→</span></button>
+              {editingId !== null && <button className="box-cancel-button" type="button" onClick={resetForm}>Annuler</button>}
             </div>
           </form>
         </section>
         <section className="your-boxes-section" data-workspace-layout-section="box-library">
           <div className="boxes-section-title">
             <div>
-              <p className="eyebrow">ALL YOUR SPACES</p>
-              <h2>Recently updated</h2>
+              <p className="eyebrow">TOUS TES ESPACES</p>
+              <h2>Récemment modifiées</h2>
             </div>
           </div>
           {error && <p className="boxes-error" role="alert">{error}</p>}
           {loading ? (
-            <p className="boxes-empty">Loading your Boxes...</p>
+            <p className="boxes-empty">Chargement de tes Boxes…</p>
           ) : boxes.length === 0 ? (
             <div className="boxes-empty">
               <span className="empty-box-symbol">▦</span>
-              <h3>Your first Box starts here.</h3>
-              <p>Create a space above to give your ideas and projects a home.</p>
+              <h3>Ta première Box commence ici.</h3>
+              <p>Crée un espace ci-dessus pour donner une place à tes idées.</p>
             </div>
           ) : (
             <div className="boxes-list">
@@ -178,13 +178,13 @@ export default function BoxesWorkspace() {
                   <span className={`box-item-icon box-color-${box.color || "sage"}`}>▦</span>
                   <div className="box-item-copy">
                     <h3><Link className="box-title-link" href={`/boxes/${box.id}`}>{box.name}</Link></h3>
-                    <p>{box.description || "A space ready for your content."}</p>
-                    <small>Updated {new Date(box.updated_at).toLocaleDateString()}</small>
+                    <p>{box.description || "Un espace prêt à accueillir tes contenus."}</p>
+                    <small>Modifiée le {new Date(box.updated_at).toLocaleDateString()}</small>
                   </div>
                   <div className="box-item-actions">
-                    <Link className="box-open-button" href={`/boxes/${box.id}`}>Open</Link>
-                    <button className="box-edit-button" type="button" onClick={() => startEditing(box)}>Edit</button>
-                    <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Delete ${box.name}`}>Delete</button>
+                    <Link className="box-open-button" href={`/boxes/${box.id}`}>Ouvrir</Link>
+                    <button className="box-edit-button" type="button" onClick={() => startModifiering(box)}>Modifier</button>
+                    <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Supprimer ${box.name}`}>Supprimer</button>
                   </div>
                 </article>
               ))}
