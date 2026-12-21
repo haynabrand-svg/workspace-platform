@@ -19,7 +19,7 @@ export default function BoxesWorkspace() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [color, setCouleur] = useState("sage");
-  const [editingId, setModifieringId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -59,11 +59,11 @@ export default function BoxesWorkspace() {
     setName("");
     setDescription("");
     setCouleur("sage");
-    setModifieringId(null);
+    setEditingId(null);
   }
 
-  function startModifiering(box: BoxItem) {
-    setModifieringId(box.id);
+  function startEditing(box: BoxItem) {
+    setEditingId(box.id);
     setName(box.name);
     setDescription(box.description);
     setCouleur(box.color || "sage");
@@ -183,7 +183,7 @@ export default function BoxesWorkspace() {
                   </div>
                   <div className="box-item-actions">
                     <Link className="box-open-button" href={`/boxes/${box.id}`}>Ouvrir</Link>
-                    <button className="box-edit-button" type="button" onClick={() => startModifiering(box)}>Modifier</button>
+                    <button className="box-edit-button" type="button" onClick={() => startEditing(box)}>Modifier</button>
                     <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Supprimer ${box.name}`}>Supprimer</button>
                   </div>
                 </article>
