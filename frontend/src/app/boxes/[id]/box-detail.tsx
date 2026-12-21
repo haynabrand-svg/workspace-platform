@@ -28,8 +28,8 @@ export default function BoxDetail({ id }: { id: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [noteError, setNoteError] = useState("");
-  const [title, setTitre] = useState("");
-  const [content, setContenu] = useState("");
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
 
   const loadNotes = useCallback(async () => {
@@ -107,8 +107,8 @@ export default function BoxDetail({ id }: { id: string }) {
 
   function editNote(note: NoteItem) {
     setEditingNoteId(note.id);
-    setTitre(note.title);
-    setContenu(note.content);
+    setTitle(note.title);
+    setContent(note.content);
     setNoteError("");
     document.getElementById("note-editor")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -202,11 +202,11 @@ export default function BoxDetail({ id }: { id: string }) {
                 </div>
                 <label>
                   <span>Titre</span>
-                  <input value={title} onChange={(event) => setTitre(event.target.value)} placeholder="Donne un titre à ta note" maxLength={160} required />
+                  <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Donne un titre à ta note" maxLength={160} required />
                 </label>
                 <div className="note-editor-field">
                   <span>Contenu</span>
-                  <RichTextEditor key={editingNoteId ?? "new-note"} value={content} onChange={setContenu} placeholder="Commence à écrire…" />
+                  <RichTextEditor key={editingNoteId ?? "new-note"} value={content} onChange={setContent} placeholder="Commence à écrire…" />
                 </div>
                 <button className="note-save-button" type="submit" disabled={saving || !title.trim()}>{saving ? "Enregistrement…" : editingNoteId === null ? "Ajouter la note" : "Enregistrer les modifications"} <span>→</span></button>
               </form>
