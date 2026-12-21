@@ -99,8 +99,8 @@ export default function BoxDetail({ id }: { id: string }) {
   }, [id]);
 
   function resetNoteForm() {
-    setTitre("");
-    setContenu("");
+    setTitle("");
+    setContent("");
     setEditingNoteId(null);
     setNoteError("");
   }
@@ -152,7 +152,7 @@ export default function BoxDetail({ id }: { id: string }) {
   }
 
   return (
-    <WorkspaceShell activeSection="boxes" pageTitre={box?.name ?? "Détail d’une Box"} backHref="/boxes">
+    <WorkspaceShell activeSection="boxes" pageTitle={box?.name ?? "Détail d’une Box"} backHref="/boxes">
       <main className="boxes-page">
       <div className="boxes-content box-detail-content">
         {loading ? (
@@ -186,6 +186,7 @@ export default function BoxDetail({ id }: { id: string }) {
                 </article>)}</div>
               ) : <div className="box-content-empty"><span className="empty-box-symbol">↥</span><h3>Aucun fichier dans cette Box.</h3><p>Ajoute un document depuis ta bibliothèque de fichiers et associe-le à cette Box.</p><Link className="box-detail-back" href="/files">Ajouter un fichier →</Link></div>}
             </section>
+            <section className="box-content-panel">
               <div className="boxes-section-title">
                 <div>
                   <p className="eyebrow">DANS CETTE BOX</p>
@@ -224,7 +225,7 @@ export default function BoxDetail({ id }: { id: string }) {
                   <div className="box-content-empty">
                     <span className="empty-box-symbol">＋</span>
                     <h3>Ta première note commence ici.</h3>
-                    <p>Créer une note above to collect ideas, course notes, plans or anything you want to keep in this Box.</p>
+                    <p>Écris une note ci-dessus pour conserver tes idées, tes cours ou tes projets dans cette Box.</p>
                   </div>
                 ) : (
                   <div className="notes-list">
@@ -232,8 +233,8 @@ export default function BoxDetail({ id }: { id: string }) {
                       <article className="note-card" key={note.id}>
                         <div className="note-card-copy">
                           <h3>{note.title}</h3>
-                          <p>{note.content ? note.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "No content yet."}</p>
-                          <small>Updated {new Date(note.updated_at).toLocaleDateString()}</small>
+                          <p>{note.content ? note.content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() : "Pas encore de contenu."}</p>
+                          <small>Modifiée le {new Date(note.updated_at).toLocaleDateString()}</small>
                         </div>
                         <div className="note-card-actions">
                           <Link className="box-open-button" href={`/notes?item=${note.id}`}>Ouvrir dans Notes →</Link><button className="box-edit-button" type="button" onClick={() => editNote(note)}>Modifier ici</button>
@@ -245,7 +246,7 @@ export default function BoxDetail({ id }: { id: string }) {
                 )}
               </div>
             </section>
-            <p className="box-detail-meta">Created {new Date(box.created_at).toLocaleDateString()} · Updated {new Date(box.updated_at).toLocaleDateString()}</p>
+            <p className="box-detail-meta">Créée le {new Date(box.created_at).toLocaleDateString()} · modifiée le {new Date(box.updated_at).toLocaleDateString()}</p>
           </>
         ) : null}
       </div>
