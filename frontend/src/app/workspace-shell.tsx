@@ -26,6 +26,7 @@ export default function WorkspaceShell({
   children,
 }: WorkspaceShellProps) {
   const pathname = usePathname();
+  const effectiveBackHref = backHref ?? (activeSection === "home" ? undefined : "/");
 
   return (
     <div className="workspace-shell">
@@ -78,7 +79,7 @@ export default function WorkspaceShell({
             <kbd>↵</kbd>
           </form>
           <div className="workspace-topbar-actions">
-            {backHref ? <Link className="workspace-back-link" href={backHref}>← Retour</Link> : null}
+            {effectiveBackHref ? <Link className="workspace-back-link" href={effectiveBackHref}>← Retour</Link> : null}
             <LogoutButton />
           </div>
         </header>
