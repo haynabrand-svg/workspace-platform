@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import LogoutButton from "./logout-button";
+import WorkspaceShell from "./workspace-shell";
 import { backendFetch } from "@/lib/backend";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
@@ -45,32 +45,8 @@ export default async function HomePage() {
   const recentActivity = data.activity.slice(0, 6);
 
   return (
-    <div className="workspace-app hub-app">
-      <aside className="sidebar hub-sidebar" aria-label="Navigation principale">
-        <Link className="brand" href="/">CampusFlow<span>.</span></Link>
-        <div className="sidebar-label">ESPACE PERSONNEL</div>
-        <nav className="side-nav" aria-label="Navigation">
-          <Link className="nav-link active" href="/"><span className="nav-icon">⌂</span>Vue d’ensemble</Link>
-          <div className="sidebar-label nav-group-label">MON ESPACE</div>
-          <Link className="nav-link" href="/boxes"><span className="nav-icon">▦</span>Boxes</Link>
-          <Link className="nav-link" href="/notes"><span className="nav-icon">▤</span>Notes</Link>
-          <Link className="nav-link" href="/files"><span className="nav-icon">↥</span>Fichiers</Link>
-          {data.is_staff ? <><div className="sidebar-label nav-group-label">ADMINISTRATION</div><Link className="nav-link" href="/admin"><span className="nav-icon">⚙</span>Administration</Link><Link className="nav-link" href="/feedback-admin"><span className="nav-icon">✉</span>Retours</Link></> : null}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-label">ÉTAT DU SERVICE</div>
-          <div className="sidebar-status"><span className={data.connected ? "status-dot online" : "status-dot"} /><span>{data.connected ? "Espace synchronisé" : "Connexion indisponible"}</span></div>
-          <p className="sidebar-caption">Un espace calme pour retrouver l’essentiel.</p>
-        </div>
-      </aside>
-
-      <main className="main-content hub-main">
-        <header className="topbar hub-topbar">
-          <div><p className="topbar-kicker">TON ESPACE PERSONNEL</p><p className="topbar-title">Vue d’ensemble</p></div>
-          <div className="topbar-actions"><span className={data.connected ? "connection-pill connected" : "connection-pill"}><span className={data.connected ? "status-dot online" : "status-dot"} />{data.connected ? "Synchronisé" : "Hors connexion"}</span><LogoutButton /></div>
-        </header>
-
-        <div className="dashboard-content hub-content">
+    <WorkspaceShell activeSection="home" pageTitle="Tableau de bord" isStaff={data.is_staff}>
+      <div className="dashboard-content hub-content">
           <section className="hub-welcome">
             <div><p className="eyebrow">BIENVENUE DANS TON ESPACE</p><h1>Bonjour,<br/><span>prête à avancer ?</span></h1><p>Tout ce que tu organises ici reste à portée de main. Choisis simplement par où commencer.</p></div>
             <div className="hub-welcome-art" aria-hidden="true"><span>c.</span><small>YOUR SPACE<br/>YOUR PACE</small></div>
@@ -111,8 +87,7 @@ export default async function HomePage() {
             })}</div> : <div className="dashboard-empty"><p>Ton activité apparaîtra ici.</p><small>Les changements récents seront regroupés dans cette section.</small></div>}
           </section>
           <footer className="dashboard-footer"><span>CAMPUSFLOW</span><span>Un espace clair, à ton rythme.</span></footer>
-        </div>
-      </main>
-    </div>
+      </div>
+    </WorkspaceShell>
   );
 }
