@@ -2233,3 +2233,8 @@ body {
  .hub-stats article>strong { font-size:26px; }
  .hub-quick-card { min-height:75px; }
 }
+
+
+/* Password reset feedback states */
+.auth-success { padding:12px 14px; border:1px solid #dce8d6; border-radius:8px; background:#f2f7ef; color:#45643d; font-size:12px; line-height:1.6; }
+.auth-error { padding:12px 14px; border:1px solid #efd8d4; border-radius:8px; background:#fff7f5; color:#9a493e; font-size:12px; line-height:1.6; }
