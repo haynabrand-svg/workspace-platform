@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import LogoutButton from "../logout-button";
+import WorkspaceShell from "../workspace-shell";
 
 type Folder = { id: number; name: string; parent: number | null };
 type Box = { id: number; name: string };
@@ -150,8 +150,8 @@ export default function FilesWorkspace() {
   const formatSize = (size: number) => size < 1024 ? `${size} B` : size < 1024 * 1024 ? `${(size / 1024).toFixed(1)} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
   const childFolders = folders.filter(folder => folder.parent === currentFolder);
 
-  return <main className="boxes-page">
-    <header className="boxes-topbar"><Link className="brand" href="/">workspace<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Overview</Link><LogoutButton /></div></header>
+  return <WorkspaceShell activeSection="files" pageTitle="Fichiers">
+    <main className="boxes-page">
     <div className="boxes-content">
       <p className="eyebrow">YOUR RESOURCE LIBRARY</p>
       <div className="boxes-heading"><div><h1>Files<span>.</span></h1><p className="boxes-intro">Keep your documents together and organize them into folders, Boxes and Projects.</p></div><span className="boxes-count">{assets.length} FILES HERE</span></div>
