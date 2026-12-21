@@ -2364,3 +2364,19 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
 .workspace-page-content .guide-workspace-page .guide-card { border-color:var(--cf-line); border-radius:14px; background:#fff; }
 .workspace-page-content .guide-workspace-page .guide-grid { margin-top:18px; }
 @media(max-width:760px) { .workspace-page-content .search-workspace-page .welcome-section,.workspace-page-content .guide-workspace-page .welcome-section { min-height:unset; padding:20px 0 25px; } }
+
+/* Shared visual language for public account and legal screens */
+.auth-page { min-height:100vh; padding:28px 18px; background:var(--cf-paper); }
+.auth-card { border:1px solid var(--cf-line); border-radius:22px; background:#fff; box-shadow:0 18px 55px rgba(31,48,34,.07); }
+.auth-card .brand { color:var(--cf-ink); font-weight:800; }
+.auth-card .brand span { color:var(--cf-green); }
+.auth-card h1 { color:var(--cf-ink); letter-spacing:-1.3px; }
+.auth-card .eyebrow { color:#718174; }
+.auth-form input,.auth-form select,.auth-form textarea { border-color:var(--cf-line); border-radius:10px; background:#FCFBF8; }
+.auth-form input:focus,.auth-form select:focus,.auth-form textarea:focus { border-color:#9BAF9B; box-shadow:0 0 0 3px var(--cf-green-soft); outline:0; }
+.auth-form button { border-radius:10px; background:var(--cf-green); }
+.auth-form button:hover { background:#163B2A; }
+.auth-switch a,.auth-footnote a { color:var(--cf-green); }
+.legal-page { min-height:100vh; background:var(--cf-paper); color:var(--cf-ink); }
+.legal-page h1,.legal-page h2 { color:var(--cf-ink); }
+.legal-page a { color:var(--cf-green); }
