@@ -38,7 +38,7 @@ export default function BoxDetail({ id }: { id: string }) {
       if (!response.ok) throw new Error("Could not load notes.");
       setNotes(await response.json());
     } catch {
-      setNoteError("We couldn't load the notes in this Box. Please try again.");
+      setNoteError("Impossible de charger les notes de cette Box. Réessaie.");
     } finally {
       setNotesLoading(false);
     }
@@ -71,7 +71,7 @@ export default function BoxDetail({ id }: { id: string }) {
         const data: BoxItem = await response.json();
         if (active) setBox(data);
       } catch {
-        if (active) setError("We couldn't find this Box. It may have been deleted or is temporarily unavailable.");
+        if (active) setError("Impossible de trouver cette Box. Elle a peut-être été supprimée ou est temporairement indisponible.");
       } finally {
         if (active) setLoading(false);
       }
@@ -89,7 +89,7 @@ export default function BoxDetail({ id }: { id: string }) {
         const data: NoteItem[] = await response.json();
         if (active) setNotes(data);
       } catch {
-        if (active) setNoteError("We couldn't load the notes in this Box. Please try again.");
+        if (active) setNoteError("Impossible de charger les notes de cette Box. Réessaie.");
       } finally {
         if (active) setNotesLoading(false);
       }
