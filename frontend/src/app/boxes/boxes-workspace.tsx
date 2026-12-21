@@ -113,7 +113,7 @@ export default function BoxesWorkspace() {
     <WorkspaceShell activeSection="boxes" pageTitle="Boxes">
       <main className="boxes-page">
       <div className="boxes-content" id="boxes-layout-container">
-        <WorkspaceLayoutCustomizer storageKey="workspace-boxes-layout" pageLabel="BOXES PAGE" containerId="boxes-layout-container" sections={[{ id: "create-box", label: "Créer une Box" }, { id: "box-library", label: "Your Boxes" }]} />
+        <WorkspaceLayoutCustomizer storageKey="workspace-boxes-layout" pageLabel="PAGE BOXES" containerId="boxes-layout-container" sections={[{ id: "create-box", label: "Créer une Box" }, { id: "box-library", label: "Tes Boxes" }]} />
         <p className="eyebrow">TON ESPACE PERSONNEL</p>
         <div className="boxes-heading">
           <div>
@@ -150,7 +150,7 @@ export default function BoxesWorkspace() {
               <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Que souhaites-tu conserver ici ?" maxLength={500} />
             </label>
             <div className="box-form-actions">
-              <button type="submit" disabled={saving || !name.trim()}>{saving ? "Enregistrement…" : editingId === null ? "Create Box" : "Enregistrer les modifications"} <span>→</span></button>
+              <button type="submit" disabled={saving || !name.trim()}>{saving ? "Enregistrement…" : editingId === null ? "Créer la Box" : "Enregistrer les modifications"} <span>→</span></button>
               {editingId !== null && <button className="box-cancel-button" type="button" onClick={resetForm}>Annuler</button>}
             </div>
           </form>
