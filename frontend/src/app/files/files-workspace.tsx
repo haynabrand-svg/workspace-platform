@@ -161,7 +161,7 @@ export default function FilesWorkspace() {
         <form className="note-editor" onSubmit={createFolder}>
           <div className="note-editor-heading"><h3>Créer un dossier {currentFolder !== null ? `inside ${folders.find(item => item.id === currentFolder)?.name ?? "this folder"}` : "dans ta bibliothèque"}</h3></div>
           <label><span>Nom du dossier</span><input value={folderName} onChange={event => setFolderName(event.target.value)} placeholder="ex. Documents de recherche" maxLength={120} required /></label>
-          <button className="note-save-button" disabled={saving || !folderName.trim()}>Create folder <span>→</span></button>
+          <button className="note-save-button" disabled={saving || !folderName.trim()}>Créer le dossier <span>→</span></button>
         </form>
       </div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
