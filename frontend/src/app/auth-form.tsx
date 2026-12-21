@@ -56,8 +56,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
         <h1 id="auth-title">{isRegister ? "Crée un espace pour tes projets." : "Retrouve ton espace."}</h1>
         <p className="auth-intro">{isRegister ? "Organise tes études, tes idées, tes notes et tes prochaines opportunités au même endroit." : "Connecte-toi pour retrouver tes notes, tes espaces et ton parcours étudiant."}</p>
         <form className="auth-form" onSubmit={submit}>
-          {isRegister && <label><span>Nom d'utilisateur</span><input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={150} required /></label>}
-          {!isRegister && <label><span>Nom d'utilisateur</span><input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={150} required /></label>}
+          {isRegister && <label><span>Nom d&apos;utilisateur</span><input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={150} required /></label>}
+          {!isRegister && <label><span>Nom d&apos;utilisateur</span><input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={150} required /></label>}
           {isRegister && <label><span>Adresse e-mail</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></label>}
           <label>
             <span>Mot de passe</span>
