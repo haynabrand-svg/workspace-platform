@@ -6,6 +6,9 @@ User = get_user_model()
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
+    # Disable field-level uniqueness messages so username and email collisions
+    # receive the same generic response from the registration endpoint.
+    username = serializers.CharField(max_length=150, validators=[])
     email = serializers.EmailField(required=True)
     password = serializers.CharField(write_only=True, trim_whitespace=False)
 
@@ -14,11 +17,21 @@ class RegistrationSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "email", "password"]
         read_only_fields = ["id"]
 
-    def validate_email(self, value):
-        normalized = value.strip().lower()
-        if User.objects.filter(email__iexact=normalized).exists():
-            raise serializers.ValidationError("An account with this email already exists.")
-        return normalized
+    def validate(self, attrs):
+        username = attrs["username"].strip()
+        email = attrs["email"].strip().lower()
+
+        username_exists = User.objects.filter(username__iexact=username).exists()
+        email_exists = User.objects.filter(email__iexact=email).exists()
+        if username_exists or email_exists:
+            raise serializers.ValidationError(
+                "Impossible de créer ce compte avec ces informations. "
+                "Vérifie les champs ou essaie de te connecter."
+            )
+
+        attrs["username"] = username
+        attrs["email"] = email
+        return attrs
 
     def validate_password(self, value):
         validate_password(value)
