@@ -18,7 +18,7 @@ export default function BoxesWorkspace() {
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [color, setCouleur] = useState("sage");
+  const [color, setColor] = useState("sage");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -58,7 +58,7 @@ export default function BoxesWorkspace() {
   function resetForm() {
     setName("");
     setDescription("");
-    setCouleur("sage");
+    setColor("sage");
     setEditingId(null);
   }
 
@@ -66,7 +66,7 @@ export default function BoxesWorkspace() {
     setEditingId(box.id);
     setName(box.name);
     setDescription(box.description);
-    setCouleur(box.color || "sage");
+    setColor(box.color || "sage");
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -137,7 +137,7 @@ export default function BoxesWorkspace() {
             </label>
             <label>
               <span>Couleur</span>
-              <select value={color} onChange={(event) => setCouleur(event.target.value)}>
+              <select value={color} onChange={(event) => setColor(event.target.value)}>
                 <option value="sage">Vert sauge</option>
                 <option value="blue">Bleu</option>
                 <option value="lavender">Lavande</option>
