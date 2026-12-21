@@ -8,16 +8,19 @@ User = get_user_model()
 
 
 class RegistrationApiTests(APITestCase):
-    def test_register_creates_user_with_hashed_password(self):
-        response = self.client.post(
+    def register(self, username, email):
+        return self.client.post(
             "/api/v1/auth/register/",
             {
-                "username": "khadija",
-                "email": "khadija@example.com",
+                "username": username,
+                "email": email,
                 "password": "A-strong-password-2026!",
             },
             format="json",
         )
+
+    def test_register_creates_user_with_hashed_password(self):
+        response = self.register("khadija", "khadija@example.com")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         user = User.objects.get(username="khadija")
         self.assertTrue(user.check_password("A-strong-password-2026!"))
@@ -38,22 +41,37 @@ class RegistrationApiTests(APITestCase):
         self.assertIn("access", response.data)
         self.assertIn("refresh", response.data)
 
-    def test_register_rejects_duplicate_email(self):
+    def test_duplicate_email_uses_generic_registration_error(self):
         User.objects.create_user(
             username="first",
             email="same@example.com",
             password="A-strong-password-2026!",
         )
-        response = self.client.post(
-            "/api/v1/auth/register/",
-            {
-                "username": "second",
-                "email": "SAME@example.com",
-                "password": "A-strong-password-2026!",
-            },
-            format="json",
-        )
+        response = self.register("second", "SAME@example.com")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.data,
+            {"non_field_errors": [
+                "Impossible de créer ce compte avec ces informations. "
+                "Vérifie les champs ou essaie de te connecter."
+            ]},
+        )
+
+    def test_duplicate_username_uses_same_generic_registration_error(self):
+        User.objects.create_user(
+            username="taken",
+            email="first@example.com",
+            password="A-strong-password-2026!",
+        )
+        response = self.register("taken", "second@example.com")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.data,
+            {"non_field_errors": [
+                "Impossible de créer ce compte avec ces informations. "
+                "Vérifie les champs ou essaie de te connecter."
+            ]},
+        )
 
 
 class AuthenticationThrottleTests(APITestCase):
