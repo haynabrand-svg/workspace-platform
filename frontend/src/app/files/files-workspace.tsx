@@ -214,5 +214,5 @@ export default function FilesWorkspace() {
         <footer><span>{preview.content_type} · {formatSize(preview.size)}</span><a className="box-open-button" href={`/api/files/${preview.id}/download`}>Download file</a></footer>
       </section>
     </div>}
-  </main>;
+  </main></WorkspaceShell>;
 }
