@@ -7,19 +7,16 @@ import WorkspaceShell from "../workspace-shell";
 
 type Folder = { id: number; name: string; parent: number | null };
 type Box = { id: number; name: string };
-type Project = { id: number; name: string };
 type Asset = { id: number; folder: number | null; box: number | null; project: number | null; original_name: string; content_type: string; size: number; created_at: string; download_url: string };
 
 export default function FilesWorkspace() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [boxes, setBoxes] = useState<Box[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
   const [currentFolder, setCurrentFolder] = useState<number | null>(null);
   const [folderName, setFolderName] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedBox, setSelectedBox] = useState("");
-  const [selectedProject, setSelectedProject] = useState("");
   const [preview, setPreview] = useState<Asset | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -31,18 +28,16 @@ export default function FilesWorkspace() {
       const folderQuery = currentFolder === null ? "root" : String(currentFolder);
       const requestedFile = new URLSearchParams(window.location.search).get("file");
       const fileLibraryUrl = requestedFile ? "/api/files" : `/api/files?folder=${encodeURIComponent(folderQuery)}`;
-      const [f, a, b, p] = await Promise.all([
+      const [f, a, b] = await Promise.all([
         fetch("/api/files/folders", { cache: "no-store" }),
         fetch(fileLibraryUrl, { cache: "no-store" }),
         fetch("/api/boxes", { cache: "no-store" }),
-        fetch("/api/projects", { cache: "no-store" }),
       ]);
       if (!f.ok || !a.ok || !b.ok || !p.ok) throw new Error();
-      const [fd, ad, bd, pd] = await Promise.all([f.json(), a.json(), b.json(), p.json()]);
+      const [fd, ad, bd] = await Promise.all([f.json(), a.json(), b.json()]);
       setFolders(fd.results ?? fd);
       setAssets(ad.results ?? ad);
       setBoxes(bd.results ?? bd);
-      setProjects(pd.results ?? pd);
       setError("");
     } catch {
       setError("Files couldn't be loaded. Refresh the page and try again.");
@@ -110,15 +105,13 @@ export default function FilesWorkspace() {
       form.append("upload", selectedFile);
       if (currentFolder !== null) form.append("folder", String(currentFolder));
       if (selectedBox) form.append("box", selectedBox);
-      if (selectedProject) form.append("project", selectedProject);
       const response = await fetch("/api/files", { method: "POST", body: form });
       if (!response.ok) {
         const detail = await response.json().catch(() => null);
-        throw new Error(detail?.upload?.[0] || detail?.box?.[0] || detail?.project?.[0] || detail?.detail || "The file couldn't be uploaded.");
+        throw new Error(detail?.upload?.[0] || detail?.box?.[0] || detail?.detail || "The file couldn't be uploaded.");
       }
       setSelectedFile(null);
       setSelectedBox("");
-      setSelectedProject("");
       const input = document.getElementById("workspace-file-input") as HTMLInputElement | null;
       if (input) input.value = "";
       await load();
@@ -128,7 +121,7 @@ export default function FilesWorkspace() {
   }
 
   async function deleteFile(id: number) {
-    if (!window.confirm("Delete this file permanently?")) return;
+    if (!window.confirm("Supprimer this file permanently?")) return;
     try {
       const response = await fetch(`/api/files/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
@@ -138,7 +131,7 @@ export default function FilesWorkspace() {
   }
 
   async function deleteFolder(id: number) {
-    if (!window.confirm("Delete this folder and any subfolders? Files inside will be kept in the main library.")) return;
+    if (!window.confirm("Supprimer this folder and any subfolders? Files inside will be kept in the main library.")) return;
     try {
       const response = await fetch(`/api/files/folders/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
@@ -153,40 +146,37 @@ export default function FilesWorkspace() {
   return <WorkspaceShell activeSection="files" pageTitle="Fichiers">
     <main className="boxes-page">
     <div className="boxes-content">
-      <p className="eyebrow">YOUR RESOURCE LIBRARY</p>
-      <div className="boxes-heading"><div><h1>Files<span>.</span></h1><p className="boxes-intro">Keep your documents together and organize them into folders, Boxes and Projects.</p></div><span className="boxes-count">{assets.length} FILES HERE</span></div>
+      <p className="eyebrow">BIBLIOTHÈQUE DE FICHIERS</p>
+      <div className="boxes-heading"><div><h1>Fichiers<span>.</span></h1><p className="boxes-intro">Rassemble tes documents et organise-les dans des dossiers ou des Boxes.</p></div><span className="boxes-count">{assets.length} FICHIERS ICI</span></div>
       <div className="box-content-panel" data-workspace-layout-section="file-upload">
         <form className="note-editor" onSubmit={uploadFile}>
-          <div className="note-editor-heading"><h3>Upload a file</h3></div>
-          <p className="files-limit-note">Storage without extra services: 5 MB per file, 25 MB total per account. Uploads go directly into the folder currently open.</p>
-          <label><span>Choose a file</span><input id="workspace-file-input" type="file" onChange={event => setSelectedFile(event.target.files?.[0] ?? null)} required /></label>
-          <div className="projects-fields">
-            <label><span>Connect to a Box (optional)</span><select value={selectedBox} onChange={event => setSelectedBox(event.target.value)}><option value="">No Box</option>{boxes.map(box => <option key={box.id} value={box.id}>{box.name}</option>)}</select></label>
-            <label><span>Connect to a Project (optional)</span><select value={selectedProject} onChange={event => setSelectedProject(event.target.value)}><option value="">No Project</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
-          </div>
-          <button className="note-save-button" disabled={saving || !selectedFile}>{saving ? "Uploading..." : "Upload file"} <span>→</span></button>
+          <div className="note-editor-heading"><h3>Ajouter un fichier</h3></div>
+          <p className="files-limit-note">Limite de stockage : 5 Mo par fichier et 25 Mo au total par compte. Le fichier sera ajouté au dossier actuellement ouvert.</p>
+          <label><span>Choisir un fichier</span><input id="workspace-file-input" type="file" onChange={event => setSelectedFile(event.target.files?.[0] ?? null)} required /></label>
+          <label><span>Associer à une Box (facultatif)</span><select value={selectedBox} onChange={event => setSelectedBox(event.target.value)}><option value="">Aucune Box</option>{boxes.map(box => <option key={box.id} value={box.id}>{box.name}</option>)}</select></label>
+          <button className="note-save-button" disabled={saving || !selectedFile}>{saving ? "Envoi en cours…" : "Ajouter le fichier"} <span>→</span></button>
         </form>
       </div>
       <div className="box-content-panel" data-workspace-layout-section="folder-create">
         <form className="note-editor" onSubmit={createFolder}>
-          <div className="note-editor-heading"><h3>Create a folder {currentFolder !== null ? `inside ${folders.find(item => item.id === currentFolder)?.name ?? "this folder"}` : "in your library"}</h3></div>
-          <label><span>Folder name</span><input value={folderName} onChange={event => setFolderName(event.target.value)} placeholder="e.g. Research documents" maxLength={120} required /></label>
+          <div className="note-editor-heading"><h3>Créer un dossier {currentFolder !== null ? `inside ${folders.find(item => item.id === currentFolder)?.name ?? "this folder"}` : "dans ta bibliothèque"}</h3></div>
+          <label><span>Nom du dossier</span><input value={folderName} onChange={event => setFolderName(event.target.value)} placeholder="ex. Documents de recherche" maxLength={120} required /></label>
           <button className="note-save-button" disabled={saving || !folderName.trim()}>Create folder <span>→</span></button>
         </form>
       </div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
       <section className="notes-list-section" data-workspace-layout-section="file-library">
-        <div className="boxes-section-title"><div><p className="eyebrow">LIBRARY</p><h2>Your files and folders</h2></div></div>
+        <div className="boxes-section-title"><div><p className="eyebrow">LIBRARY</p><h2>Mes fichiers et dossiers</h2></div></div>
         <nav className="files-breadcrumbs" aria-label="Folder path">
-          <button type="button" onClick={() => setCurrentFolder(null)}>My files</button>
+          <button type="button" onClick={() => setCurrentFolder(null)}>Mes fichiers</button>
           {breadcrumbs.map(folder => <span key={folder.id}><span aria-hidden="true">/</span><button type="button" onClick={() => setCurrentFolder(folder.id)}>{folder.name}</button></span>)}
         </nav>
-        {loading ? <p className="boxes-empty">Loading files...</p> : <div className="notes-list">
+        {loading ? <p className="boxes-empty">Chargement des fichiers…</p> : <div className="notes-list">
           {childFolders.map(folder => <article className="note-card files-folder-card" key={folder.id}>
-            <button className="files-folder-open" type="button" onClick={() => setCurrentFolder(folder.id)} aria-label={`Open folder ${folder.name}`}>
-              <span className="files-folder-icon">▰</span><span className="note-card-copy"><span className="library-note-meta">FOLDER</span><strong>{folder.name}</strong><small>Open folder →</small></span>
+            <button className="files-folder-open" type="button" onClick={() => setCurrentFolder(folder.id)} aria-label={`Ouvrir folder ${folder.name}`}>
+              <span className="files-folder-icon">▰</span><span className="note-card-copy"><span className="library-note-meta">FOLDER</span><strong>{folder.name}</strong><small>Ouvrir folder →</small></span>
             </button>
-            <div className="note-card-actions"><button className="box-delete-button" type="button" onClick={() => void deleteFolder(folder.id)}>Delete</button></div>
+            <div className="note-card-actions"><button className="box-delete-button" type="button" onClick={() => void deleteFolder(folder.id)}>Supprimer</button></div>
           </article>)}
           {assets.map(asset => {
             const boxName = boxes.find(box => box.id === asset.box)?.name;
@@ -196,22 +186,22 @@ export default function FilesWorkspace() {
                 <div className="library-note-meta"><span>{asset.content_type}</span><small>{formatSize(asset.size)} · {new Date(asset.created_at).toLocaleDateString()}</small></div>
                 <h3>▤ {asset.original_name}</h3>
                 {(asset.box || asset.project) && <div className="library-note-meta">
-                  {asset.box && <Link href={`/boxes/${asset.box}`}>Box: {boxName ?? "Open Box"}</Link>}
+                  {asset.box && <Link href={`/boxes/${asset.box}`}>Box: {boxName ?? "Ouvrir Box"}</Link>}
                   {asset.project && <Link href={`/projects?project=${asset.project}`}>Project: {projectName ?? "View Project"}</Link>}
                 </div>}
               </div>
-              <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Open</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Download</a><button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Delete</button></div>
+              <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Ouvrir</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Télécharger</a><button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Supprimer</button></div>
             </article>;
           })}
-          {childFolders.length === 0 && assets.length === 0 && <div className="boxes-empty"><h3>{currentFolder === null ? "Your Files library is empty." : "This folder is empty."}</h3><p>Upload a document or create a folder here to get started.</p></div>}
+          {childFolders.length === 0 && assets.length === 0 && <div className="boxes-empty"><h3>{currentFolder === null ? "Ta bibliothèque est vide." : "Ce dossier est vide."}</h3><p>Ajoute un document ou crée un dossier pour commencer.</p></div>}
         </div>}
       </section>
     </div>
     {preview && <div className="files-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPreview(null); }}>
       <section className="files-preview-dialog" role="dialog" aria-modal="true" aria-label={`Preview ${preview.original_name}`}>
-        <header><div><p className="eyebrow">FILE PREVIEW</p><h2>{preview.original_name}</h2></div><button type="button" className="box-delete-button" onClick={() => setPreview(null)}>Close</button></header>
+        <header><div><p className="eyebrow">APERÇU DU FICHIER</p><h2>{preview.original_name}</h2></div><button type="button" className="box-delete-button" onClick={() => setPreview(null)}>Fermer</button></header>
         <iframe key={preview.id} title={`Preview of ${preview.original_name}`} src={`/api/files/${preview.id}/preview`} sandbox="allow-scripts" referrerPolicy="no-referrer" />
-        <footer><span>{preview.content_type} · {formatSize(preview.size)}</span><a className="box-open-button" href={`/api/files/${preview.id}/download`}>Download file</a></footer>
+        <footer><span>{preview.content_type} · {formatSize(preview.size)}</span><a className="box-open-button" href={`/api/files/${preview.id}/download`}>Télécharger file</a></footer>
       </section>
     </div>}
   </main></WorkspaceShell>;
