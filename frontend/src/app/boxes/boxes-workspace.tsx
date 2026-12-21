@@ -98,10 +98,10 @@ export default function BoxesWorkspace() {
   }
 
   async function deleteBox(id: number) {
-    if (!window.confirm("Supprimer this Box? This action cannot be undone.")) return;
+    if (!window.confirm("Supprimer cette Box ? Cette action est irréversible.")) return;
     try {
       const response = await fetch(`/api/boxes/${id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error("Could not delete this Box.");
+      if (!response.ok) throw new Error("Impossible de supprimer cette Box.");
       setBoxes((current) => current.filter((box) => box.id !== id));
       if (editingId === id) resetForm();
     } catch {
