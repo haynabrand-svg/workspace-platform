@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import LogoutButton from "../logout-button";
+import WorkspaceShell from "../workspace-shell";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
@@ -110,11 +110,8 @@ export default function BoxesWorkspace() {
   }
 
   return (
-    <main className="boxes-page">
-      <header className="boxes-topbar">
-        <Link className="brand" href="/">workspace<span>.</span></Link>
-        <div className="topbar-actions"><Link className="back-link" href="/">← Back to overview</Link><LogoutButton /></div>
-      </header>
+    <WorkspaceShell activeSection="boxes" pageTitle="Boxes">
+      <main className="boxes-page">
       <div className="boxes-content" id="boxes-layout-container">
         <WorkspaceLayoutCustomizer storageKey="workspace-boxes-layout" pageLabel="BOXES PAGE" containerId="boxes-layout-container" sections={[{ id: "create-box", label: "Create a Box" }, { id: "box-library", label: "Your Boxes" }]} />
         <p className="eyebrow">YOUR PERSONAL SPACE</p>
@@ -195,6 +192,7 @@ export default function BoxesWorkspace() {
           )}
         </section>
       </div>
-    </main>
+      </main>
+    </WorkspaceShell>
   );
 }
