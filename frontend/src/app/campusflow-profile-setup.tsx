@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type ProfileAnswers = { study_level: string; starting_priority: string };
+type ProfileAnswers = { study_level: string; starting_priority: string; priority_detail: string };
 const levels = [
   { value: "secondary", label: "Lycée / secondaire" },
   { value: "undergraduate", label: "Études supérieures" },
@@ -14,6 +14,7 @@ const priorities = [
   { value: "opportunities", label: "Trouver des opportunités" },
   { value: "applications", label: "Préparer mes candidatures" },
   { value: "organization", label: "Classer mes notes et mes fichiers" },
+  { value: "other", label: "Autre" },
 ];
 
 export default function CampusFlowProfileSetup() {
@@ -21,7 +22,7 @@ export default function CampusFlowProfileSetup() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [answers, setAnswers] = useState<ProfileAnswers>({ study_level: "", starting_priority: "" });
+  const [answers, setAnswers] = useState<ProfileAnswers>({ study_level: "", starting_priority: "", priority_detail: "" });
 
   useEffect(() => {
     let active = true;
@@ -34,7 +35,7 @@ export default function CampusFlowProfileSetup() {
         if (!active) return;
         const value = data.value as Partial<ProfileAnswers> | null;
         if (value?.study_level && value?.starting_priority) {
-          setAnswers({ study_level: value.study_level, starting_priority: value.starting_priority });
+          setAnswers({ study_level: value.study_level, starting_priority: value.starting_priority, priority_detail: value.priority_detail ?? "" });
         } else {
           setVisible(true);
         }
@@ -95,8 +96,21 @@ export default function CampusFlowProfileSetup() {
             </label>)}
           </div>
         </fieldset>
+        {answers.starting_priority === "other" && (
+          <div className="cf-profile-other">
+            <label htmlFor="cf-profile-priority-detail">Dis-nous ce que tu souhaites faire sur CampusFlow.</label>
+            <textarea
+              id="cf-profile-priority-detail"
+              value={answers.priority_detail}
+              onChange={event => setAnswers(current => ({ ...current, priority_detail: event.target.value }))}
+              placeholder="Je suis venu(e) pour…"
+              rows={3}
+              maxLength={500}
+            />
+          </div>
+        )}
         {error && <p className="auth-error" role="alert">{error}</p>}
-        <button className="cf-profile-submit" type="button" disabled={saving || !answers.study_level || !answers.starting_priority} onClick={saveProfile}>{saving ? "Enregistrement…" : "Enregistrer et continuer →"}</button>
+        <button className="cf-profile-submit" type="button" disabled={saving || !answers.study_level || !answers.starting_priority || (answers.starting_priority === "other" && !answers.priority_detail.trim())} onClick={saveProfile}>{saving ? "Enregistrement…" : "Enregistrer et continuer →"}</button>
       </section>
     </div>
   );
