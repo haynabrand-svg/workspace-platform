@@ -14,10 +14,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const checks = [
-    { label: "Au moins 10 caractères", valid: password.length >= 10 },
-    { label: "Ne pas utiliser un mot de passe trop courant", valid: password.length >= 10 && !["password123", "1234567890", "qwerty1234"].includes(password.toLowerCase()) },
-  ];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,8 +50,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
       <section className="auth-card" aria-labelledby="auth-title">
         <Link className="brand" href="/">CampusFlow<span>.</span></Link>
         <p className="eyebrow">{isRegister ? "BIENVENUE DANS TON ESPACE" : "HEUREUX DE TE REVOIR"}</p>
-        <h1 id="auth-title">{isRegister ? "Crée un espace pour tes projets." : "Retrouve ton espace."}</h1>
-        <p className="auth-intro">{isRegister ? "Organise tes études, tes idées, tes notes et tes prochaines opportunités au même endroit." : "Connecte-toi pour retrouver tes notes, tes espaces et ton parcours étudiant."}</p>
+        <h1 id="auth-title">{isRegister ? "Crée ton espace étudiant." : "Retrouve ton espace."}</h1>
+        <p className="auth-intro">{isRegister ? "Organise tes Boxes, tes notes et tes documents au même endroit." : "Connecte-toi pour retrouver tes notes, tes espaces et ton parcours étudiant."}</p>
         <form className="auth-form" onSubmit={submit}>
           {isRegister && <label><span>Nom d&apos;utilisateur</span><input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={150} required /></label>}
           {!isRegister && <label><span>Nom d&apos;utilisateur</span><input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={150} required /></label>}
@@ -65,7 +61,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
             <span className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} minLength={isRegister ? 10 : 1} required /><button className="password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>{showPassword ? "Masquer" : "Afficher"}</button></span>
           </label>
           {isRegister && <label className="auth-consent"><input type="checkbox" checked={termsAccepted} onChange={event => setTermsAccepted(event.target.checked)} required /><span>J’accepte les <Link href="/terms" target="_blank">conditions d’utilisation</Link> et j’ai pris connaissance de la <Link href="/privacy" target="_blank">politique de confidentialité</Link>.</span></label>}
-          {isRegister && <ul className="password-rules" aria-live="polite">{checks.map(check => <li key={check.label} className={check.valid ? "valid" : ""}>{check.valid ? "✓" : "○"} {check.label}</li>)}</ul>}
+          {isRegister && <p className="password-rules" aria-live="polite">{password.length >= 10 ? "✓" : "○"} Au moins 10 caractères. Évite les mots de passe faciles à deviner.</p>}
           {!isRegister && <p className="forgot-password"><Link href="/forgot-password">Mot de passe oublié ?</Link></p>}
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button type="submit" disabled={loading || (isRegister && (password.length < 10 || !termsAccepted))}>{loading ? "Un instant…" : isRegister ? "Créer mon compte" : "Se connecter"} <span>→</span></button>
