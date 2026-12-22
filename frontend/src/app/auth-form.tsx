@@ -11,6 +11,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const checks = [
@@ -26,7 +27,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       const response = await fetch(isRegister ? "/api/auth/register" : "/api/auth/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ username, email, password }),
+        body: JSON.stringify({ username, email, password, ...(isRegister ? { terms_accepted: termsAccepted } : {}) }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -63,10 +64,11 @@ export default function AuthForm({ mode }: AuthFormProps) {
             <span>Mot de passe</span>
             <span className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} minLength={isRegister ? 10 : 1} required /><button className="password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>{showPassword ? "Masquer" : "Afficher"}</button></span>
           </label>
+          {isRegister && <label className="auth-consent"><input type="checkbox" checked={termsAccepted} onChange={event => setTermsAccepted(event.target.checked)} required /><span>J’accepte les <Link href="/terms" target="_blank">conditions d’utilisation</Link> et j’ai pris connaissance de la <Link href="/privacy" target="_blank">politique de confidentialité</Link>.</span></label>}
           {isRegister && <ul className="password-rules" aria-live="polite">{checks.map(check => <li key={check.label} className={check.valid ? "valid" : ""}>{check.valid ? "✓" : "○"} {check.label}</li>)}</ul>}
           {!isRegister && <p className="forgot-password"><Link href="/forgot-password">Mot de passe oublié ?</Link></p>}
           {error && <p className="auth-error" role="alert">{error}</p>}
-          <button type="submit" disabled={loading || (isRegister && password.length < 10)}>{loading ? "Un instant…" : isRegister ? "Créer mon compte" : "Se connecter"} <span>→</span></button>
+          <button type="submit" disabled={loading || (isRegister && (password.length < 10 || !termsAccepted))}>{loading ? "Un instant…" : isRegister ? "Créer mon compte" : "Se connecter"} <span>→</span></button>
         </form>
         <p className="auth-switch">{isRegister ? "Tu as déjà un compte&nbsp;?" : "Tu découvres CampusFlow&nbsp;?"}{" "}<Link href={isRegister ? "/login" : "/register"}>{isRegister ? "Se connecter" : "Créer un compte"}</Link></p>
         <p className="auth-footnote">Tes données personnelles sont protégées. Consulte nos <Link href="/privacy">informations sur la confidentialité</Link>.</p>
