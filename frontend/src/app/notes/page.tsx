@@ -86,7 +86,7 @@ export default function NotesPage() {
         upload.append("upload", new File([recording], `voice-note-${Date.now()}.${extension}`, { type: recording.type.split(";")[0] || "audio/webm" }));
         const uploadResponse = await fetch("/api/files", { method: "POST", body: upload });
         const uploaded = await uploadResponse.json().catch(() => ({}));
-        if (!uploadResponse.ok || !uploaded.id) throw new Error(uploaded.upload?.[0] || "The voice recording could not be uploaded.");
+        if (!uploadResponse.ok || !uploaded.id) throw new Error(uploaded.upload?.[0] || "L’enregistrement vocal n’a pas pu être téléversé.");
         uploadedAudioId = Number(uploaded.id);
       }
       const transcriptHtml = transcription.trim()
