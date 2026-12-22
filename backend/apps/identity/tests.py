@@ -16,6 +16,7 @@ class RegistrationApiTests(APITestCase):
                 "username": username,
                 "email": email,
                 "password": "A-strong-password-2026!",
+                "terms_accepted": True,
             },
             format="json",
         )
@@ -26,6 +27,20 @@ class RegistrationApiTests(APITestCase):
         user = User.objects.get(username="khadija")
         self.assertTrue(user.check_password("A-strong-password-2026!"))
         self.assertNotEqual(user.password, "A-strong-password-2026!")
+        from apps.core.models import UserPreference
+        consent = UserPreference.objects.get(owner=user, key="legal-consent")
+        self.assertEqual(consent.value["source"], "registration")
+        self.assertTrue(consent.value["accepted_at"])
+        self.assertEqual(consent.value["terms_version"], "2026-12-22")
+
+    def test_registration_requires_explicit_terms_and_privacy_consent(self):
+        response = self.client.post(
+            "/api/v1/auth/register/",
+            {"username": "no-consent", "email": "no-consent@example.com", "password": "A-strong-password-2026!"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(username="no-consent").exists())
 
     def test_login_returns_short_lived_tokens(self):
         User.objects.create_user(username="member", email="member@example.com", password="A-strong-password-2026!")
