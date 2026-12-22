@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import WorkspaceShell from "./workspace-shell";
+import CampusFlowOnboarding from "./campusflow-onboarding";
 import { backendFetch } from "@/lib/backend";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
@@ -46,6 +47,7 @@ export default async function HomePage() {
 
   return (
     <WorkspaceShell activeSection="home" pageTitle="Tableau de bord" isStaff={data.is_staff}>
+      <CampusFlowOnboarding />
       <div className="dashboard-content hub-content">
           <section className="hub-welcome">
             <div><p className="eyebrow">BIENVENUE DANS TON ESPACE</p><h1>Bonjour,<br/><span>prête à avancer ?</span></h1><p>Tout ce que tu organises ici reste à portée de main. Choisis simplement par où commencer.</p></div>
