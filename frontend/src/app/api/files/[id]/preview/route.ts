@@ -9,10 +9,10 @@ export async function GET(_request: Request, context: Context) {
     headers.set("content-type", response.headers.get("content-type") || "application/octet-stream");
     headers.set("content-disposition", response.headers.get("content-disposition") || "inline");
     headers.set("x-content-type-options", "nosniff");
-    headers.set("content-security-policy", "sandbox allow-scripts; default-src 'self' data: blob: https:; script-src 'unsafe-inline' https: blob:; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; connect-src https:; media-src data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'");
+    headers.set("content-security-policy", "sandbox; default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'");
     headers.set("cache-control", "private, no-store");
     return new Response(await response.arrayBuffer(), { status: response.status, headers });
   } catch {
-    return Response.json({ detail: "The Files service is currently unavailable." }, { status: 503 });
+    return Response.json({ detail: "Le service de fichiers est momentanément indisponible." }, { status: 503 });
   }
 }
