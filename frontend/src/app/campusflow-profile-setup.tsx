@@ -40,7 +40,10 @@ export default function CampusFlowProfileSetup() {
         }
       })
       .catch(() => {
-        if (active) setError("Ton profil n’a pas pu être chargé. Actualise la page pour réessayer.");
+        if (active) {
+          setError("Ton profil n’a pas pu être chargé. Tu peux compléter ces réponses puis réessayer.");
+          setVisible(true);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
