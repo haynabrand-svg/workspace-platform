@@ -9,7 +9,7 @@ const steps = [
     description: "CampusFlow rassemble tes espaces, tes notes et tes fichiers dans un même endroit. Tu peux commencer simplement, sans tout organiser dès le premier jour.",
     label: "Ton espace personnel",
     icon: "c.",
-    bullets: ["Retrouver tes contenus au même endroit", "Organiser tes cours, tes idées et tes projets", "Avancer à ton rythme"],
+    bullets: ["Retrouver tes contenus au même endroit", "Organiser tes notes et tes documents", "Avancer à ton rythme"],
   },
   {
     eyebrow: "01 · TON ACCUEIL",
@@ -25,7 +25,7 @@ const steps = [
     description: "Les Boxes t’aident à classer tes contenus. Les Notes gardent tes idées à portée de main et les Fichiers regroupent tes documents.",
     label: "Boxes · Notes · Fichiers",
     icon: "▦",
-    bullets: ["Créer une Box par cours ou projet", "Écrire et retrouver tes notes", "Centraliser tes documents"],
+    bullets: ["Créer une Box pour chaque matière ou besoin", "Écrire et retrouver tes notes", "Centraliser tes documents"],
   },
 ];
 
