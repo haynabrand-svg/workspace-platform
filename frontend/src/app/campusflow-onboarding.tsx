@@ -34,13 +34,15 @@ const STORAGE_KEY = "campusflow-intro-completed-v2";
 export default function CampusFlowOnboarding() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
-  const [ready, setReady] = useState(false);
+
 
   useEffect(() => {
-    const replay = new URLSearchParams(window.location.search).get("tour") === "1";
-    const completed = window.localStorage.getItem(STORAGE_KEY) === "yes";
-    if (replay || !completed) setOpen(true);
-    setReady(true);
+    const frame = window.requestAnimationFrame(() => {
+      const replay = new URLSearchParams(window.location.search).get("tour") === "1";
+      const completed = window.localStorage.getItem(STORAGE_KEY) === "yes";
+      if (replay || !completed) setOpen(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   function closeTour() {
@@ -53,7 +55,6 @@ export default function CampusFlowOnboarding() {
     }
   }
 
-  if (!ready) return null;
   const current = steps[step];
 
   return <>
