@@ -114,6 +114,8 @@ class FilesAPITests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("inline", response["Content-Disposition"])
         self.assertIn("sandbox", response["Content-Security-Policy"])
+        self.assertNotIn("allow-scripts", response["Content-Security-Policy"])
+        self.assertIn("default-src 'none'", response["Content-Security-Policy"])
         self.assertEqual(b"".join(response.streaming_content), b"<html><body>Hello</body></html>")
 
     def test_nested_folder_can_be_created(self):
