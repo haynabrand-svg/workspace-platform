@@ -35,7 +35,7 @@ export default function BoxDetail({ id }: { id: string }) {
   const loadNotes = useCallback(async () => {
     try {
       const response = await fetch(`/api/notes?box=${id}`, { cache: "no-store" });
-      if (!response.ok) throw new Error("Could not load notes.");
+      if (!response.ok) throw new Error("Impossible de charger les notes.");
       setNotes(await response.json());
     } catch {
       setNoteError("Impossible de charger les notes de cette Box. Réessaie.");
@@ -67,7 +67,7 @@ export default function BoxDetail({ id }: { id: string }) {
     async function loadBox() {
       try {
         const response = await fetch(`/api/boxes/${id}`, { cache: "no-store" });
-        if (!response.ok) throw new Error("Box not found");
+        if (!response.ok) throw new Error("Box introuvable");
         const data: BoxItem = await response.json();
         if (active) setBox(data);
       } catch {
@@ -129,7 +129,7 @@ export default function BoxDetail({ id }: { id: string }) {
           content,
         }),
       });
-      if (!response.ok) throw new Error("Could not save note.");
+      if (!response.ok) throw new Error("Impossible d’enregistrer la note.");
       resetNoteForm();
       await loadNotes();
     } catch {
@@ -140,10 +140,10 @@ export default function BoxDetail({ id }: { id: string }) {
   }
 
   async function deleteNote(noteId: number) {
-    if (!window.confirm("Supprimer this note? This action cannot be undone.")) return;
+    if (!window.confirm("Supprimer cette note ? Cette action est irréversible.")) return;
     try {
       const response = await fetch(`/api/notes/${noteId}`, { method: "DELETE" });
-      if (!response.ok) throw new Error("Could not delete note.");
+      if (!response.ok) throw new Error("Impossible de supprimer la note.");
       setNotes((current) => current.filter((note) => note.id !== noteId));
       if (editingNoteId === noteId) resetNoteForm();
     } catch {
