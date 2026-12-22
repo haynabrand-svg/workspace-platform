@@ -32,7 +32,7 @@ export default function NotesPage() {
         fetch("/api/boxes", { cache: "no-store" }),
         fetch("/api/notes", { cache: "no-store" }),
       ]);
-      if (!boxResponse.ok || !noteResponse.ok) throw new Error("Could not load your notes.");
+      if (!boxResponse.ok || !noteResponse.ok) throw new Error("Impossible de charger tes notes.");
       const [boxData, noteData] = await Promise.all([boxResponse.json(), noteResponse.json()]);
       setBoxes(boxData);
       setNotes(noteData);
@@ -99,7 +99,7 @@ export default function NotesPage() {
       });
       if (!response.ok) {
         if (recording && uploadedAudioId) await fetch(`/api/files/${uploadedAudioId}`, { method: "DELETE" }).catch(() => undefined);
-        throw new Error("Save failed");
+        throw new Error("La sauvegarde de la note a échoué.");
       }
       reset();
       await load();
@@ -111,10 +111,10 @@ export default function NotesPage() {
   }
 
   async function remove(id: number) {
-    if (!window.confirm("Supprimer this Note? This action cannot be undone.")) return;
+    if (!window.confirm("Supprimer cette note ? Cette action est irréversible.")) return;
     try {
       const response = await fetch(`/api/notes/${id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error("Supprimer failed");
+      if (!response.ok) throw new Error("La suppression de la note a échoué.");
       setNotes((current) => current.filter((note) => note.id !== id));
       if (editing === id) reset();
     } catch {
