@@ -124,6 +124,18 @@ class FilesAPITests(APITestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data["parent"], parent.id)
 
+    def test_folder_cannot_be_moved_inside_its_descendant(self):
+        parent = FileFolder.objects.create(owner=self.user, name="Projects")
+        child = FileFolder.objects.create(owner=self.user, name="Website", parent=parent)
+        response = self.client.patch(
+            f"/api/v1/files/folders/{parent.id}/",
+            {"parent": child.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        parent.refresh_from_db()
+        self.assertIsNone(parent.parent_id)
+
     def test_upload_size_is_limited(self):
         upload = SimpleUploadedFile("large.bin", b"x" * (FileAsset.MAX_FILE_SIZE + 1))
         response = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
