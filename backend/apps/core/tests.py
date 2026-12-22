@@ -149,6 +149,18 @@ class GlobalSearchEndpointTests(APITestCase):
         short_response = self.client.get("/api/v1/search/?q=s")
         self.assertEqual(short_response.json()["results"], [])
 
+    def test_profile_onboarding_preference_is_saved_and_private(self):
+        response = self.client.put(
+            "/api/v1/preferences/profile-onboarding/",
+            {"value": {"study_level": "undergraduate", "starting_priority": "studies"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["value"]["study_level"], "undergraduate")
+        self.client.force_authenticate(self.other_user)
+        other_response = self.client.get("/api/v1/preferences/profile-onboarding/")
+        self.assertIsNone(other_response.data["value"])
+
     def test_search_requires_authentication(self):
         response = APIClient().get("/api/v1/search/?q=solar")
         self.assertEqual(response.status_code, 401)
