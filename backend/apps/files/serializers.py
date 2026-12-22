@@ -17,6 +17,19 @@ class FileFolderSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if parent and request and parent.owner_id != request.user.id:
             raise serializers.ValidationError("You do not have access to this folder.")
+
+        # A folder cannot be nested inside itself or one of its descendants.
+        # Otherwise the breadcrumb traversal can loop forever.
+        if parent and self.instance:
+            visited = set()
+            ancestor = parent
+            while ancestor:
+                if ancestor.pk == self.instance.pk:
+                    raise serializers.ValidationError("A folder cannot be moved inside itself or one of its subfolders.")
+                if ancestor.pk in visited:
+                    raise serializers.ValidationError("This folder hierarchy is invalid.")
+                visited.add(ancestor.pk)
+                ancestor = ancestor.parent
         return parent
 
 
