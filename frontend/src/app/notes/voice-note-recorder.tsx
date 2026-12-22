@@ -63,7 +63,7 @@ export default function VoiceNoteRecorder({
   async function startRecording() {
     setMessage("");
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      setMessage("Audio recording is not supported in this browser. Try a recent version of Chrome or Edge.");
+      setMessage("L’enregistrement audio n’est pas pris en charge par ce navigateur. Essaie une version récente de Chrome ou Edge.");
       return;
     }
     try {
@@ -80,7 +80,7 @@ export default function VoiceNoteRecorder({
         stream.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
         if (blob.size > MAX_RECORDING_BYTES) {
-          setMessage("This recording is larger than the 5 MB per-file limit. Please make a shorter recording.");
+          setMessage("Cet enregistrement dépasse la limite de 5 Mo par fichier. Fais un enregistrement plus court.");
           onRecordingReady(null);
           return;
         }
@@ -90,7 +90,7 @@ export default function VoiceNoteRecorder({
           recordingUrlRef.current = url;
           setRecordingUrl(url);
           onRecordingReady(blob);
-          setMessage("Recording ready. Review it and save your note.");
+          setMessage("Enregistrement prêt. Écoute-le puis enregistre ta note.");
         }
       };
       recorderRef.current = recorder;
@@ -121,8 +121,8 @@ export default function VoiceNoteRecorder({
         };
         recognition.onerror = (event) => {
           setMessage(event.error === "not-allowed"
-            ? "Microphone access for transcription was denied. The audio is still being recorded; you can type the note yourself."
-            : "Live transcription stopped. Your audio recording can still be saved.");
+            ? "L’accès au microphone pour la transcription a été refusé. L’audio est tout de même enregistré ; tu peux saisir le texte toi-même."
+            : "La transcription en direct s’est arrêtée. Tu peux tout de même enregistrer ton audio.");
           setTranscribing(false);
         };
         recognition.onend = () => setTranscribing(false);
@@ -131,13 +131,13 @@ export default function VoiceNoteRecorder({
           recognition.start();
           setTranscribing(true);
         } catch {
-          setMessage("Live transcription could not start. The audio recording is still active.");
+          setMessage("La transcription en direct n’a pas pu démarrer. L’enregistrement audio continue.");
         }
       } else {
-        setMessage("This browser does not support live speech recognition. You can still record audio and type the note.");
+        setMessage("Ce navigateur ne prend pas en charge la reconnaissance vocale en direct. Tu peux tout de même enregistrer l’audio et saisir ta note.");
       }
     } catch {
-      setMessage("Microphone permission was not granted. Allow microphone access and try again.");
+      setMessage("L’autorisation d’utiliser le microphone n’a pas été accordée. Autorise l’accès au microphone puis réessaie.");
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
@@ -163,29 +163,29 @@ export default function VoiceNoteRecorder({
   }
 
   return (
-    <section className="voice-note-panel" aria-label="Voice note recorder">
+    <section className="voice-note-panel" aria-label="Enregistreur de note vocale">
       <div className="voice-note-heading">
-        <div><strong>Voice note</strong><p>Record your voice and turn speech into editable text.</p></div>
-        <label className="voice-note-language">Transcription language
+        <div><strong>Note vocale</strong><p>Enregistre ta voix et transforme tes paroles en texte modifiable.</p></div>
+        <label className="voice-note-language">Langue de transcription
           <select value={language} onChange={(event) => setLanguage(event.target.value)} disabled={recording}>
-            <option value="fr-FR">French</option>
-            <option value="en-US">English (US)</option>
-            <option value="en-GB">English (UK)</option>
+            <option value="fr-FR">Français</option>
+            <option value="en-US">Anglais (États-Unis)</option>
+            <option value="en-GB">Anglais (Royaume-Uni)</option>
             <option value="ar-SA">Arabic</option>
-            <option value="zh-CN">Chinese</option>
+            <option value="zh-CN">Chinois</option>
           </select>
         </label>
       </div>
       <div className="voice-note-controls">
-        {!recording ? <button type="button" className="voice-note-start" onClick={() => void startRecording()}>● Start recording</button> : <button type="button" className="voice-note-stop" onClick={stopRecording}>■ Stop recording</button>}
-        {recordingUrl && <button type="button" className="voice-note-clear" onClick={clearRecording}>Discard recording</button>}
-        {recording && <span className="voice-note-live" role="status">● Recording{transcribing ? " · transcribing" : ""}</span>}
+        {!recording ? <button type="button" className="voice-note-start" onClick={() => void startRecording()}>● Commencer l’enregistrement</button> : <button type="button" className="voice-note-stop" onClick={stopRecording}>■ Arrêter l’enregistrement</button>}
+        {recordingUrl && <button type="button" className="voice-note-clear" onClick={clearRecording}>Supprimer l’enregistrement</button>}
+        {recording && <span className="voice-note-live" role="status">● Enregistrement en cours{transcribing ? " · transcription en cours" : ""}</span>}
       </div>
-      {recordingUrl && <audio className="voice-note-audio" controls src={recordingUrl}>Audio preview is not supported by this browser.</audio>}
-      <label className="voice-note-transcript">Transcription (you can edit this after recording)
-        <textarea value={transcript} onChange={(event) => updateTranscript(event.target.value)} rows={3} placeholder="Your recognized words will appear here. You can also type them yourself." />
+      {recordingUrl && <audio className="voice-note-audio" controls src={recordingUrl}>L’aperçu audio n’est pas pris en charge par ce navigateur.</audio>}
+      <label className="voice-note-transcript">Transcription (tu peux la modifier après l’enregistrement)
+        <textarea value={transcript} onChange={(event) => updateTranscript(event.target.value)} rows={3} placeholder="Le texte reconnu apparaîtra ici. Tu peux aussi le saisir toi-même." />
       </label>
-      <p className="voice-note-help">Live transcription uses your browser&apos;s speech recognition when available. Browser and language support varies. Audio stays attached to your private note; each recording is limited to 5 MB.</p>
+      <p className="voice-note-help">La transcription en direct utilise la reconnaissance vocale du navigateur lorsqu’elle est disponible. La prise en charge varie selon le navigateur et la langue. Le traitement de la voix peut dépendre du fournisseur du navigateur. L’enregistrement joint à ta note est limité à 5 Mo.</p>
       {message && <p className="voice-note-message" role="status">{message}</p>}
     </section>
   );
