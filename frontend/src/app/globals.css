@@ -2380,3 +2380,33 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
 .legal-page { min-height:100vh; background:var(--cf-paper); color:var(--cf-ink); }
 .legal-page h1,.legal-page h2 { color:var(--cf-ink); }
 .legal-page a { color:var(--cf-green); }
+
+
+/* Five-section navigation: deferred destinations are visible but intentionally inert. */
+.workspace-nav-link.is-disabled {
+  cursor:not-allowed;
+  opacity:.56;
+  transform:none!important;
+  background:transparent!important;
+  color:#899287;
+}
+.workspace-nav-link.is-disabled small {
+  margin-left:auto;
+  padding:3px 6px;
+  border-radius:20px;
+  background:#F4F1E8;
+  color:#8A8A78;
+  font-size:8px;
+  font-weight:750;
+  letter-spacing:.2px;
+}
+.workspace-nav-link.is-disabled .workspace-nav-icon { color:#A1A99D; }
+@media(max-width:760px) {
+  .workspace-sidebar { padding-bottom:12px; }
+  .workspace-nav { align-items:stretch; gap:10px; }
+  .workspace-nav-group { gap:3px; }
+  .workspace-nav-link { min-height:35px; }
+  .workspace-nav-deferred { display:none; }
+  .workspace-nav-group:not(.workspace-nav-deferred) .workspace-nav-heading { display:none; }
+  .workspace-nav-group:not(.workspace-nav-deferred) { gap:3px; }
+}
