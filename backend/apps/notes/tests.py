@@ -158,3 +158,46 @@ class NoteApiTests(APITestCase):
         response = self.client.delete(f"/api/v1/notes/{note.id}/")
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(FileAsset.objects.filter(pk=audio.pk).exists())
+
+
+    def test_deleting_one_note_preserves_audio_used_by_another_note(self):
+        from apps.files.models import FileAsset
+
+        audio = FileAsset.objects.create(
+            owner=self.user,
+            original_name="shared-recording.webm",
+            content_type="audio/webm",
+            size=4,
+            data=b"audio",
+        )
+        first = Note.objects.create(owner=self.user, title="First note", audio_file=audio)
+        second = Note.objects.create(owner=self.user, title="Second note", audio_file=audio)
+
+        response = self.client.delete(f"/api/v1/notes/{first.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertTrue(FileAsset.objects.filter(pk=audio.pk).exists())
+        second.refresh_from_db()
+        self.assertEqual(second.audio_file_id, audio.id)
+
+
+    def test_replacing_one_note_audio_preserves_audio_used_by_another_note(self):
+        from apps.files.models import FileAsset
+
+        original = FileAsset.objects.create(
+            owner=self.user, original_name="original.webm", content_type="audio/webm",
+            size=4, data=b"orig",
+        )
+        replacement = FileAsset.objects.create(
+            owner=self.user, original_name="replacement.webm", content_type="audio/webm",
+            size=4, data=b"new!",
+        )
+        first = Note.objects.create(owner=self.user, title="First note", audio_file=original)
+        second = Note.objects.create(owner=self.user, title="Second note", audio_file=original)
+
+        response = self.client.patch(
+            f"/api/v1/notes/{first.id}/", {"audio_file": replacement.id}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(FileAsset.objects.filter(pk=original.pk).exists())
+        second.refresh_from_db()
+        self.assertEqual(second.audio_file_id, original.id)
