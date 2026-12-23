@@ -31,7 +31,7 @@ const steps = [
 
 const STORAGE_KEY = "campusflow-intro-completed-v2";
 
-export default function Campus FlowOnboarding() {
+export default function CampusFlowOnboarding() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 
