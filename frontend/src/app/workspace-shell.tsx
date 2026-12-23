@@ -51,6 +51,9 @@ export default function WorkspaceShell({
             <Link className={pathname === "/journey" && journeyTab === "matches" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/journey?tab=matches">
               <span className="workspace-nav-icon">✧</span><span>Opportunités</span>
             </Link>
+            <Link className={pathname === "/journey" && journeyTab === "profile" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/journey?tab=profile">
+              <span className="workspace-nav-icon">◉</span><span>Mon profil étudiant</span>
+            </Link>
           </div>
           <div className="workspace-nav-group">
             <p className="workspace-nav-heading">03 · ORGANISATION</p>
@@ -65,7 +68,7 @@ export default function WorkspaceShell({
           </div>
           <div className="workspace-nav-group">
             <p className="workspace-nav-heading">04 · COMPTE</p>
-            <Link className={profileActive ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/guide"><span className="workspace-nav-icon">◉</span><span>Mon profil &amp; aide</span></Link>
+            <Link className={pathname.startsWith("/guide") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/guide"><span className="workspace-nav-icon">◉</span><span>Guide &amp; assistance</span></Link>
             <Link className={pathname === "/privacy" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/privacy"><span className="workspace-nav-icon">◇</span><span>Confidentialité</span></Link>
             <Link className={pathname === "/terms" || pathname === "/legal" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/terms"><span className="workspace-nav-icon">§</span><span>Conditions &amp; mentions</span></Link>
             <Link className={pathname.startsWith("/feedback") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/feedback"><span className="workspace-nav-icon">↗</span><span>Donner un avis</span></Link>
