@@ -6,7 +6,7 @@ const steps = [
   {
     eyebrow: "BIENVENUE SUR CAMPUSFLOW",
     title: "Un espace clair pour avancer.",
-    description: "CampusFlow rassemble tes espaces, tes notes et tes fichiers dans un même endroit. Tu peux commencer simplement, sans tout organiser dès le premier jour.",
+    description: "Campus Flow rassemble tes espaces, tes notes et tes fichiers dans un même endroit. Tu peux commencer simplement, sans tout organiser dès le premier jour.",
     label: "Ton espace personnel",
     icon: "c.",
     bullets: ["Retrouver tes contenus au même endroit", "Organiser tes notes et tes documents", "Avancer à ton rythme"],
@@ -31,7 +31,7 @@ const steps = [
 
 const STORAGE_KEY = "campusflow-intro-completed-v2";
 
-export default function CampusFlowOnboarding() {
+export default function Campus FlowOnboarding() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -59,12 +59,12 @@ export default function CampusFlowOnboarding() {
 
   return <>
     <button className="cf-guide-launcher" type="button" onClick={() => { setStep(0); setOpen(true); }}>
-      <span aria-hidden="true">?</span> Guide CampusFlow
+      <span aria-hidden="true">?</span> Guide Campus Flow
     </button>
     {open ? <div className="cf-tour-backdrop" role="presentation">
       <section className="cf-tour-dialog" role="dialog" aria-modal="true" aria-labelledby="cf-tour-title">
         <div className="cf-tour-top">
-          <span className="cf-tour-brand">CampusFlow<span>.</span></span>
+          <span className="cf-tour-brand">Campus Flow<span>.</span></span>
           <button type="button" className="cf-tour-skip" onClick={closeTour}>Passer la présentation <span aria-hidden="true">↗</span></button>
         </div>
         <div className="cf-tour-progress" aria-label={`Étape ${step + 1} sur ${steps.length}`}>
@@ -99,7 +99,7 @@ export default function CampusFlowOnboarding() {
             <button type="button" className="cf-tour-back" onClick={() => setStep(value => Math.max(0, value - 1))} disabled={step === 0}>Précédent</button>
             {step < steps.length - 1
               ? <button type="button" className="cf-tour-next" onClick={() => setStep(value => Math.min(steps.length - 1, value + 1))}>Suivant <span>→</span></button>
-              : <button type="button" className="cf-tour-next" onClick={closeTour}>Entrer dans CampusFlow <span>→</span></button>}
+              : <button type="button" className="cf-tour-next" onClick={closeTour}>Entrer dans Campus Flow <span>→</span></button>}
           </div>
         </div>
       </section>
