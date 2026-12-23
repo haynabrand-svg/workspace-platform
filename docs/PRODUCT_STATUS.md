@@ -1,7 +1,8 @@
 # Campus Flow — product status
 
 Last reviewed: 23 December 2026
-Code baseline: `prototype/foundation` at `e3bbee4e65056ac257963adf0a67db143a2a0410`
+Production baseline: `prototype/foundation` at `e3bbee4e65056ac257963adf0a67db143a2a0410`
+Audit branch under review: `audit/campus-flow-readiness` (not deployed)
 
 ## Product scope
 
@@ -49,6 +50,14 @@ These checks validate the recorded commit and deployment health. They are not a 
 - Account email verification and MFA are not implemented. Password recovery depends on correctly configured production email delivery.
 - Shared whiteboards use periodic refresh, not true real-time co-editing.
 - The current file implementation stores file bytes in PostgreSQL. Storage capacity, backup/restore, quota enforcement and migration to object storage need a separate operational review before scaling.
+
+## Current audit changes — not yet released
+
+The isolated audit branch includes two focused corrections awaiting CI:
+- The Files API now builds its download URL from the named, versioned backend route, with a regression assertion.
+- Shared Studio Boards now require current workspace membership when the board belongs to a workspace. A creator who is removed from that workspace no longer retains access merely because they originally created the board; remaining members retain access and the board is not deleted. A regression test covers list, detail and update denial after removal.
+
+A dedicated audit-branch CI workflow has been added, but GitHub has not returned a workflow run for the audit commits yet. The changes therefore remain unverified, unmerged and undeployed.
 
 ## Required before broad public launch
 
