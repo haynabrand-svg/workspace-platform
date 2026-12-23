@@ -46,7 +46,7 @@ function ResetPasswordForm() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="reset-password-title">
-        <Link className="brand" href="/">CampusFlow<span>.</span></Link>
+        <Link className="brand" href="/">Campus Flow<span>.</span></Link>
         <p className="eyebrow">SÉCURITÉ DU COMPTE</p>
         <h1 id="reset-password-title">Choisis un nouveau mot de passe.</h1>
         <p className="auth-intro">Ton nouveau mot de passe doit contenir au moins 10 caractères et respecter les règles de sécurité.</p>
