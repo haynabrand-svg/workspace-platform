@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const steps = [
   {
-    eyebrow: "BIENVENUE SUR CAMPUSFLOW",
+    eyebrow: "BIENVENUE SUR CAMPUS FLOW",
     title: "Un espace clair pour avancer.",
     description: "Campus Flow rassemble tes espaces, tes notes et tes fichiers dans un même endroit. Tu peux commencer simplement, sans tout organiser dès le premier jour.",
     label: "Ton espace personnel",
@@ -73,7 +73,7 @@ export default function CampusFlowOnboarding() {
         <div className="cf-tour-content">
           <div className="cf-tour-visual">
             <div className="cf-tour-visual-window">
-              <div className="cf-tour-window-bar"><i /><i /><i /><span>TON CAMPUSFLOW</span></div>
+              <div className="cf-tour-window-bar"><i /><i /><i /><span>TON CAMPUS FLOW</span></div>
               <div className="cf-tour-preview">
                 <div className="cf-tour-preview-sidebar"><b>c.</b><span className="selected" /><span /><span /><span /><span /></div>
                 <div className="cf-tour-preview-main">
