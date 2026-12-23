@@ -23,14 +23,17 @@ class NoteViewSet(ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
+    def _delete_audio_if_unreferenced(self, audio_id):
+        if audio_id and not Note.objects.filter(audio_file_id=audio_id).exists():
+            FileAsset.objects.filter(pk=audio_id, owner=self.request.user).delete()
+
     def perform_update(self, serializer):
         previous_audio_id = serializer.instance.audio_file_id
         updated = serializer.save()
         if previous_audio_id and previous_audio_id != updated.audio_file_id:
-            FileAsset.objects.filter(pk=previous_audio_id, owner=self.request.user).delete()
+            self._delete_audio_if_unreferenced(previous_audio_id)
 
     def perform_destroy(self, instance):
         audio_id = instance.audio_file_id
         instance.delete()
-        if audio_id:
-            FileAsset.objects.filter(pk=audio_id, owner=self.request.user).delete()
+        self._delete_audio_if_unreferenced(audio_id)
