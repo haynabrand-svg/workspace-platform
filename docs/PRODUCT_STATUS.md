@@ -1,36 +1,67 @@
-# CampusFlow prototype status
+# Campus Flow — product status
 
-Last updated: 19 December 2026
+Last reviewed: 23 December 2026
+Code baseline: `prototype/foundation` at `e3bbee4e65056ac257963adf0a67db143a2a0410`
 
-## Available in the prototype
+## Product scope
 
-- **School Life:** course manager, academic planner, assignments, exams, reading and study sessions with due dates, priorities, status tracking, a seven-day summary and a monthly calendar view.
+Campus Flow is intended to become a personal student workspace. The current codebase contains a broader prototype than the first MVP. The presence of a module in the repository does not, by itself, mean that the module has passed end-to-end acceptance testing or is ready for a broad public launch.
 
-- **Student Journey:** private student profiles, opportunity search, explainable profile matching, saved opportunities, application tracking, editable CV and statement drafts, and PDF/DOCX exports.
-- **Opportunity detail pages:** each listing opens a page with eligibility, location, dates, duration, funding/pay details, official links and a verification label.
-- **Opportunity discovery filters:** category, keyword, country, city, subject, programme year, duration, funding, scholarship basis, delivery format and compensation/expense arrangement. Country and city fields accept free text and suggest locations already present in the catalogue.
-- **Curated catalogue:** 39 records across university programmes, scholarships, internships, summer programmes, competitions and volunteering. Records are based on official public sources. The catalogue is growing, not exhaustive, and is not automatically crawled from every country or institution.
-- **Staff curation:** staff-only create/edit/archive controls. Published records need an official source and verification. Material edits automatically unpublish a record until staff explicitly re-check the source.
-- **Team projects:** shared projects, access roles, task owners, status/progress, due dates, and dashboard reminders for overdue or next-seven-day deadlines. Reminders are in-app; there is no email/push reminder service yet.
-- **Design Studio:** selectable templates and formats with a live preview, editable designs, direct image upload and images from Files.
-- **AI Provider Centre:** OpenAI, Anthropic, Gemini, Mistral, Groq, OpenRouter, DeepSeek and custom OpenAI-compatible HTTPS endpoints. Keys are encrypted at rest. Users must select a model ID, test the connection and explicitly consent before each prompt is sent. Usage counts and character totals are displayed without storing prompt/response text.
+The deliberately narrow first MVP remains:
+- Account and session management.
+- Personal Boxes.
+- Notes.
+- Private Files.
 
-## Important boundaries
+Other modules below are prototype capabilities and must pass their own functional, security, accessibility and mobile acceptance checks before being described as production-ready.
 
-- A public-source verification label means CampusFlow checked an official public page. It is not university approval, endorsement or a partnership.
+## Implemented prototype areas
+
+- **Personal workspace:** dashboard, Boxes, Notes, Files, Pages, quick capture and personal project/task APIs.
+- **Projects:** personal projects and shared workspace projects, task statuses, priorities, due dates and workspace-based assignment/roles. Personal project data is scoped to its owner; shared project data is scoped to workspace membership.
+- **School Life:** course and study-planning workflows, assignments, exams and calendar views.
+- **Student Journey:** private student profiles, opportunity search, profile matching, saved opportunities, application tracking, student documents and CV/statement drafts with PDF/DOCX export.
+- **Opportunity details and curation:** category and eligibility details, official links, verification labels and staff-only curation. The curated catalogue currently contains 22 records according to the release notes for this code baseline. It is not exhaustive and is not automatically crawled worldwide.
+- **Design Studio / Student Studio:** templates, formats, previews, editable designs and image selection/upload features.
+- **AI Provider Centre:** OpenAI, Anthropic, Gemini, Mistral, Groq, OpenRouter, DeepSeek and custom OpenAI-compatible HTTPS endpoints. Provider keys are encrypted at rest. Users must configure a model, test the connection and explicitly consent before each prompt is sent.
+
+## Verified release evidence
+
+For commit `e3bbee4e65056ac257963adf0a67db143a2a0410`:
+- Frontend ESLint, TypeScript and production build passed.
+- Backend Django checks and migration consistency passed.
+- 229 backend tests passed.
+- Railway production frontend and backend deployments reported success; frontend, backend and PostgreSQL were online at the last recorded environment check.
+- Railway verifiers confirmed the public landing page and backend health endpoint.
+
+These checks validate the recorded commit and deployment health. They are not a substitute for full end-to-end testing of every private user workflow with representative student and staff accounts.
+
+## Important boundaries and known gaps
+
+- A public-source verification label means a staff member checked an official public page. It is not university approval, endorsement or a partnership.
 - Institution-confirmed and partnership-confirmed labels require direct evidence recorded internally. No university partnership is claimed by the current prototype.
 - A match score measures profile relevance against published criteria. It is not an admission probability, scholarship probability or guarantee.
-- Students provide their own personal answers, verify facts, make decisions and submit through the institution's official portal. CampusFlow does not submit applications or impersonate students.
+- Students provide their own personal answers, verify facts, make decisions and submit through the institution's official portal. Campus Flow does not submit applications or impersonate students.
 - AI prompts are sent only after the student initiates a request and confirms consent. Only the text entered in the prompt is sent; profiles, files and project records are not attached automatically.
-- AI usage figures are not dollar estimates. API billing is controlled by the provider; CampusFlow does not currently enforce a dollar spending cap.
-- Custom AI endpoints must be public HTTPS on port 443 and are checked against private-network addresses; redirects are blocked.
-- Team reminders are in-app only. Shared whiteboards use periodic refresh, not true real-time co-editing.
+- AI usage figures are not dollar estimates. API billing is controlled by the provider; Campus Flow does not currently enforce a dollar spending cap.
+- Custom AI endpoints must be public HTTPS on port 443 and are checked against private-network addresses; redirects are blocked. This is a baseline SSRF mitigation, not a substitute for egress controls and a full security review.
+- Team reminders are in-app only. Email and push notifications are not implemented.
+- Account email verification and MFA are not implemented. Password recovery depends on correctly configured production email delivery.
+- Shared whiteboards use periodic refresh, not true real-time co-editing.
+- The current file implementation stores file bytes in PostgreSQL. Storage capacity, backup/restore, quota enforcement and migration to object storage need a separate operational review before scaling.
 
-## Still needed before a broad public launch
+## Required before broad public launch
 
-- Grow and continuously maintain the catalogue through official feeds, documented partnerships and a staff verification workflow; do not promise complete worldwide coverage.
-- Establish formal university/provider partnerships where direct confirmation, data exchange or co-branded services are desired.
-- Complete privacy/legal review for student data, international data transfers, AI provider terms, retention and minors.
-- Add dollar-level AI usage budgets and stronger operational monitoring before enabling broad AI usage.
-- Add email/push notifications, more export formats and richer portfolio features.
-- Complete end-to-end testing with representative student and staff accounts and review accessibility, mobile layouts and security.
+1. Complete end-to-end testing of registration, login, recovery, logout, private data access and all core CRUD flows.
+2. Test personal/shared ownership boundaries for Boxes, projects, tasks, notes, files, documents and workspace roles, including denied cross-user requests.
+3. Complete mobile, keyboard, screen-reader, loading, empty, error and slow-network reviews.
+4. Review file upload/download controls, storage quotas, backup restoration and operational capacity.
+5. Review custom AI endpoint network isolation, key lifecycle, provider terms, cost controls and abuse limits.
+6. Complete privacy/legal review for student data, international data transfers, AI provider terms, retention and minors, including Senegalese data-protection requirements where applicable.
+7. Decide and implement account email verification, MFA policy, notification consent and reliable email delivery before enabling account announcements or broad notifications.
+8. Grow and maintain the opportunity catalogue through official sources and staff verification. Do not promise complete worldwide coverage.
+9. Add email/push notifications, richer portfolio features and other future capabilities only after their acceptance criteria are defined and tested.
+
+## Release governance
+
+The active development branch is `prototype/foundation`. The pull request to `main` remains open as a draft and has not been merged. The December 2026 production deployment was made from the prototype branch after the recorded checks passed. Do not merge to `main` or deploy unverified changes without an explicit release decision.
