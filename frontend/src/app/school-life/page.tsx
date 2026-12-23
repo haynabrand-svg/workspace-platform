@@ -22,7 +22,7 @@ function typeLabel(value:string) {
 }
 
 export default function SchoolLifePage() {
-  const [courses,setCours] = useState<Course[]>([]);
+  const [courses,setCourses] = useState<Course[]>([]);
   const [items,setItems] = useState<StudyItem[]>([]);
   const [summary,setSummary] = useState<Summary>({course_count:0,open_items:0,completed_items:0,overdue_items:0,due_this_week:0,upcoming:[]});
   const [courseForm,setCourseForm] = useState(emptyCourse);
@@ -77,14 +77,14 @@ export default function SchoolLifePage() {
   }
 
   async function deleteCourse(course:Course) {
-    if(!window.confirm("Supprimer "+course.name+" ? Les éléments scolaires resteront dans ton agenda sans cours associé.")) return;
+    if(!window.confirm("Supprimer "+course.name+"? Its study items will remain in your planner without a course.")) return;
     const response=await fetch("/api/study/courses/"+course.id,{method:"DELETE"});
     if(!response.ok){setError("Le cours n’a pas pu être supprimé.");return;}
     setNotice("Cours supprimé.");await load();
   }
 
   async function deleteItem(item:StudyItem) {
-    if(!window.confirm("Supprimer this study item?")) return;
+    if(!window.confirm("Supprimer cet élément scolaire ?")) return;
     const response=await fetch("/api/study/items/"+item.id,{method:"DELETE"});
     if(!response.ok){setError("L’élément scolaire n’a pas pu être supprimé.");return;}
     setNotice("Élément scolaire supprimé.");await load();
@@ -105,27 +105,27 @@ export default function SchoolLifePage() {
   const calendarDays=Array.from({length:42},(_,index)=>new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1-calendarStartOffset+index));
   const weekStart=new Date(calendarMonth);
   weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
-  const weekDays=Array.from({length:7},(_,index)=>new Date(weekStart.getFullYear(),weekStart.getMois(),weekStart.getDate()+index));
+  const weekDays=Array.from({length:7},(_,index)=>new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+index));
   const visibleCalendarDays=calendarMode==="week"?weekDays:calendarDays;
   const todayKey=calendarKey(new Date());
-  const monthLabel=calendarMois.toLocaleDateString(undefined,{month:"long",year:"numeric"});
-  const weekLabel=weekStart.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" – "+new Date(weekStart.getFullYear(),weekStart.getMois(),weekStart.getDate()+6).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+  const monthLabel=calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const weekLabel=weekStart.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" – "+new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+6).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
   const calendarLabel=calendarMode==="week"?weekLabel:monthLabel;
   return <main className="app-shell">
     <aside className="sidebar">
-      <Link className="brand" href="/">Campus Flow<span>.</span></Link>
+      <Link className="brand" href="/">CampusFlow<span>.</span></Link>
       <p className="sidebar-caption">YOUR STUDENT SPACE</p>
       <nav className="sidebar-nav">
-        <Link className="nav-link" href="/">⌂ Accueil</Link>
-        <Link className="nav-link" href="/journey">✦ Parcours étudiant</Link>
-        <Link className="nav-link active" href="/school-life">▤ Vie scolaire</Link>
-        <Link className="nav-link" href="/ai">✧ Assistant IA pour les études</Link>
+        <Link className="nav-link" href="/">⌂ Overview</Link>
+        <Link className="nav-link" href="/journey">✦ Student Journey</Link>
+        <Link className="nav-link active" href="/school-life">▤ School Life</Link>
+        <Link className="nav-link" href="/ai">✧ AI study assistant</Link>
         <Link className="nav-link" href="/guide">? User guide</Link>
       </nav>
       <div className="sidebar-bottom"><LogoutButton /></div>
     </aside>
     <section className="main-area">
-      <header className="topbar"><div><p className="eyebrow">APPRENDS · ORGANISE-TOI · PROGRESSE</p><h1>Vie scolaire</h1><p className="page-subtitle">Retrouve tes cours, devoirs, examens et sessions d’étude au même endroit.</p></div><div className="topbar-actions"><Link className="button-secondary" href="/ai">Open Assistant IA pour les études</Link><Link className="button-secondary" href="/guide">Ouvrir le guide utilisateur</Link></div></header>
+      <header className="topbar"><div><p className="eyebrow">LEARN · PLAN · MAKE PROGRESS</p><h1>Vie scolaire</h1><p className="page-subtitle">Keep courses, assignments, exams and study sessions in one calm place.</p></div><div className="topbar-actions"><Link className="button-secondary" href="/ai">Open AI study assistant</Link><Link className="button-secondary" href="/guide">Open user guide</Link></div></header>
       <div className="page-content school-life-page">
         {error?<div className="form-error" role="alert">{error}</div>:null}
         {notice?<div className="form-success" role="status">{notice}</div>:null}
@@ -139,32 +139,32 @@ export default function SchoolLifePage() {
         <div className="school-life-grid">
           <section className="studio-panel">
             <div className="panel-heading"><div><p className="eyebrow">YOUR SUBJECTS</p><h2>My courses</h2></div><span className="module-status">{courses.length} saved</span></div>
-            {courses.length?<div className="school-course-list">{courses.map(course=><article className="school-course-card" key={course.id}><span className="school-course-dot" style={{background:course.color}}/><div><strong>{course.name}</strong><small>{[course.subject,course.term,course.instructor].filter(Boolean).join(" · ")||"Détails du cours non renseignés"}</small></div><button type="button" className="school-delete-button" onClick={()=>void deleteCourse(course)} aria-label={"Supprimer "+course.name}>×</button></article>)}</div>:<p className="studio-muted">Ajoute ton premier cours pour organiser tes devoirs et examens par matière.</p>}
+            {courses.length?<div className="school-course-list">{courses.map(course=><article className="school-course-card" key={course.id}><span className="school-course-dot" style={{background:course.color}}/><div><strong>{course.name}</strong><small>{[course.subject,course.term,course.instructor].filter(Boolean).join(" · ")||"Détails du cours non renseignés"}</small></div><button type="button" className="school-delete-button" onClick={()=>void deleteCourse(course)} aria-label={"Supprimer "+course.name}>×</button></article>)}</div>:<p className="studio-muted">Add your first course to organise assignments and exams by subject.</p>}
             <form className="school-form" onSubmit={createCourse}>
-              <label>Nom du cours<input required maxLength={120} value={courseForm.name} onChange={e=>setCourseForm({...courseForm,name:e.target.value})} placeholder="e.g. Mathematics"/></label>
-              <label>Matière<input value={courseForm.subject} onChange={e=>setCourseForm({...courseForm,subject:e.target.value})} placeholder="e.g. Economics"/></label>
-              <label>Trimestre / semestre<input value={courseForm.term} onChange={e=>setCourseForm({...courseForm,term:e.target.value})} placeholder="e.g. Spring 2027"/></label>
-              <label>Enseignant(e) (facultatif)<input value={courseForm.instructor} onChange={e=>setCourseForm({...courseForm,instructor:e.target.value})} placeholder="Professeur ou enseignant"/></label>
+              <label>Course name<input required maxLength={120} value={courseForm.name} onChange={e=>setCourseForm({...courseForm,name:e.target.value})} placeholder="e.g. Mathematics"/></label>
+              <label>Subject<input value={courseForm.subject} onChange={e=>setCourseForm({...courseForm,subject:e.target.value})} placeholder="e.g. Economics"/></label>
+              <label>Term / semester<input value={courseForm.term} onChange={e=>setCourseForm({...courseForm,term:e.target.value})} placeholder="e.g. Spring 2027"/></label>
+              <label>Instructor (optional)<input value={courseForm.instructor} onChange={e=>setCourseForm({...courseForm,instructor:e.target.value})} placeholder="Professeur ou enseignant"/></label>
               <button className="primary-button" type="submit" disabled={saving}>{saving?"Enregistrement…":"Ajouter le cours"}</button>
             </form>
           </section>
           <section className="studio-panel">
-            <div className="panel-heading"><div><p className="eyebrow">PLANIFIE TA SEMAINE</p><h2>Ajouter à ton agenda</h2></div></div>
+            <div className="panel-heading"><div><p className="eyebrow">PLAN YOUR WEEK</p><h2>Ajouter à ton agenda</h2></div></div>
             <form className="school-form" onSubmit={createItem}>
               <label>Title<input required maxLength={180} value={itemForm.title} onChange={e=>setItemForm({...itemForm,title:e.target.value})} placeholder="e.g. Prepare economics presentation"/></label>
-              <label>Type<select value={itemForm.item_type} onChange={e=>setItemForm({...itemForm,item_type:e.target.value,...(e.target.value==="class"?{}:{recurrence:"none",repeat_until:""})})}><option value="assignment">Devoir</option><option value="exam">Examen</option><option value="study_session">Session d’étude</option><option value="class">Cours</option><option value="reading">Lecture</option><option value="deadline">Date limite</option><option value="other">Autre</option></select></label>
-              <label>Course<select value={itemForm.course} onChange={e=>setItemForm({...itemForm,course:e.target.value})}><option value="">Aucun cours sélectionné</option>{courses.map(course=><option value={course.id} key={course.id}>{course.name}</option>)}</select></label>
-              <label>Date limite<input type="date" value={itemForm.due_date} onChange={e=>setItemForm({...itemForm,due_date:e.target.value})}/></label>
+              <label>Type<select value={itemForm.item_type} onChange={e=>setItemForm({...itemForm,item_type:e.target.value,...(e.target.value==="class"?{}:{recurrence:"none",repeat_until:""})})}><option value="assignment">Assignment</option><option value="exam">Exam</option><option value="study_session">Study session</option><option value="class">Class</option><option value="reading">Reading</option><option value="deadline">Deadline</option><option value="other">Other</option></select></label>
+              <label>Course<select value={itemForm.course} onChange={e=>setItemForm({...itemForm,course:e.target.value})}><option value="">No course selected</option>{courses.map(course=><option value={course.id} key={course.id}>{course.name}</option>)}</select></label>
+              <label>Due date<input type="date" value={itemForm.due_date} onChange={e=>setItemForm({...itemForm,due_date:e.target.value})}/></label>
               <label>Scheduled time (optional)<input type="datetime-local" value={itemForm.scheduled_at} onChange={e=>setItemForm({...itemForm,scheduled_at:e.target.value})}/></label>{itemForm.item_type==="class"?<><label>Repeat<select value={itemForm.recurrence} onChange={e=>setItemForm({...itemForm,recurrence:e.target.value})}><option value="none">Does not repeat</option><option value="weekly">Every week</option><option value="biweekly">Every two weeks</option></select></label>{itemForm.recurrence!=="none"?<label>Repeat until<input type="date" min={itemForm.scheduled_at?itemForm.scheduled_at.slice(0,10):undefined} value={itemForm.repeat_until} onChange={e=>setItemForm({...itemForm,repeat_until:e.target.value})} required/></label>:null}</>:null}
               <label>Estimated study time (minutes)<input type="number" min="5" max="600" step="5" value={itemForm.estimated_minutes} onChange={e=>setItemForm({...itemForm,estimated_minutes:e.target.value})} placeholder="e.g. 45"/></label>
-              <label>Priorité<select value={itemForm.priority} onChange={e=>setItemForm({...itemForm,priority:e.target.value})}><option value="low">Basse</option><option value="normal">Normale</option><option value="high">Haute</option></select></label>
+              <label>Priority<select value={itemForm.priority} onChange={e=>setItemForm({...itemForm,priority:e.target.value})}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
               <label className="school-form-wide">Notes<textarea rows={2} value={itemForm.description} onChange={e=>setItemForm({...itemForm,description:e.target.value})} placeholder="Que dois-tu préparer ?"/></label>
               <button className="primary-button" type="submit" disabled={saving}>{saving?"Enregistrement…":"Ajouter à l’agenda"}</button>
             </form>
           </section>
         </div>
         <section className="studio-panel school-calendar-panel">
-          <div className="panel-heading"><div><p className="eyebrow">{calendarMode==="week"?"APERÇU DE LA SEMAINE":"APERÇU DU MOIS"}</p><h2>Calendrier scolaire</h2><p>Visualise ensemble tes cours, sessions d’étude et échéances.</p></div><div className="school-calendar-controls"><div className="school-calendar-view-toggle"><button type="button" className={calendarMode==="month"?"active":""} onClick={()=>setCalendarMode("month")}>Mois</button><button type="button" className={calendarMode==="week"?"active":""} onClick={()=>setCalendarMode("week")}>Semaine</button></div><button type="button" onClick={()=>setCalendarMonth(current=>calendarMode==="week"?new Date(current.getFullYear(),current.getMonth(),current.getDate()-7):new Date(current.getFullYear(),current.getMonth()-1,1))} aria-label={calendarMode==="week"?"Previous week":"Previous month"}>←</button><strong>{calendarLabel}</strong><button type="button" onClick={()=>setCalendarMonth(current=>calendarMode==="week"?new Date(current.getFullYear(),current.getMonth(),current.getDate()+7):new Date(current.getFullYear(),current.getMonth()+1,1))} aria-label={calendarMode==="week"?"Next week":"Next month"}>→</button><button type="button" onClick={()=>setCalendarMonth(new Date())}>Aujourd’hui</button></div></div>
+          <div className="panel-heading"><div><p className="eyebrow">{calendarMode==="week"?"APERÇU DE LA SEMAINE":"APERÇU DU MOIS"}</p><h2>Calendrier scolaire</h2><p>See classes, study sessions and deadlines together.</p></div><div className="school-calendar-controls"><div className="school-calendar-view-toggle"><button type="button" className={calendarMode==="month"?"active":""} onClick={()=>setCalendarMode("month")}>Month</button><button type="button" className={calendarMode==="week"?"active":""} onClick={()=>setCalendarMode("week")}>Week</button></div><button type="button" onClick={()=>setCalendarMonth(current=>calendarMode==="week"?new Date(current.getFullYear(),current.getMonth(),current.getDate()-7):new Date(current.getFullYear(),current.getMonth()-1,1))} aria-label={calendarMode==="week"?"Previous week":"Previous month"}>←</button><strong>{calendarLabel}</strong><button type="button" onClick={()=>setCalendarMonth(current=>calendarMode==="week"?new Date(current.getFullYear(),current.getMonth(),current.getDate()+7):new Date(current.getFullYear(),current.getMonth()+1,1))} aria-label={calendarMode==="week"?"Next week":"Next month"}>→</button><button type="button" onClick={()=>setCalendarMonth(new Date())}>Today</button></div></div>
           <div className="school-calendar-grid" role="grid" aria-label={calendarLabel}>
             {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=><div className="school-calendar-weekday" role="columnheader" key={day}>{day}</div>)}
             {visibleCalendarDays.map(day=>{
@@ -179,10 +179,10 @@ export default function SchoolLifePage() {
           <p className="school-calendar-note">Events use the scheduled date when one is set; otherwise, the due date. Select a study item below to update its status.</p>
         </section>
         <section className="studio-panel school-planner-panel">
-          <div className="panel-heading"><div><p className="eyebrow">TON PROGRAMME SCOLAIRE</p><h2>Éléments scolaires</h2></div><select aria-label="Filtrer les éléments scolaires" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">Tous les éléments</option><option value="todo">À faire</option><option value="in_progress">En cours</option><option value="done">Terminés</option></select></div>
-          {loading?<p className="studio-muted">Chargement de ton agenda…</p>:visibleItems.length?<div className="school-item-list">{visibleItems.map(item=><article className={"school-item-card "+(item.status==="done"?"is-done":"")} key={item.id}><div className="school-item-main"><div className="school-item-tags"><span>{typeLabel(item.item_type)}</span><span className={"school-priority priority-"+item.priority}>{item.priority}</span></div><strong>{item.title}</strong><small>{item.course_name||"Travail personnel"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"Aucune date définie"}{item.estimated_minutes?" · "+item.estimated_minutes+" min":""}</small>{item.description?<p>{item.description}</p>:null}</div><div className="school-item-actions">{item.status!=="done"?<><button type="button" onClick={()=>void updateStatus(item,"in_progress")} disabled={item.status==="in_progress"}>Start</button><button type="button" className="primary-button" onClick={()=>void updateStatus(item,"done")}>Complete</button></>:<button type="button" onClick={()=>void updateStatus(item,"todo")}>Reopen</button>}<button type="button" className="school-delete-button" onClick={()=>void deleteItem(item)}>Supprimer</button></div></article>)}</div>:<p className="studio-muted">No study items match this filter yet. Ajouter an assignment, exam or study session above.</p>}
+          <div className="panel-heading"><div><p className="eyebrow">YOUR ACADEMIC PLAN</p><h2>Éléments scolaires</h2></div><select aria-label="Filtrer les éléments scolaires" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All items</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select></div>
+          {loading?<p className="studio-muted">Loading your planner…</p>:visibleItems.length?<div className="school-item-list">{visibleItems.map(item=><article className={"school-item-card "+(item.status==="done"?"is-done":"")} key={item.id}><div className="school-item-main"><div className="school-item-tags"><span>{typeLabel(item.item_type)}</span><span className={"school-priority priority-"+item.priority}>{item.priority}</span></div><strong>{item.title}</strong><small>{item.course_name||"Travail personnel"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"Aucune date définie"}{item.estimated_minutes?" · "+item.estimated_minutes+" min":""}</small>{item.description?<p>{item.description}</p>:null}</div><div className="school-item-actions">{item.status!=="done"?<><button type="button" onClick={()=>void updateStatus(item,"in_progress")} disabled={item.status==="in_progress"}>Start</button><button type="button" className="primary-button" onClick={()=>void updateStatus(item,"done")}>Complete</button></>:<button type="button" onClick={()=>void updateStatus(item,"todo")}>Reopen</button>}<button type="button" className="school-delete-button" onClick={()=>void deleteItem(item)}>Delete</button></div></article>)}</div>:<p className="studio-muted">No study items match this filter yet. Add an assignment, exam or study session above.</p>}
         </section>
-        <section className="school-life-upcoming"><div><p className="eyebrow">NEXT SEVEN DAYS</p><h2>Coming up</h2></div>{summary.upcoming.length?<ul>{summary.upcoming.map(item=><li key={item.id}><span>{typeLabel(item.item_type)}</span><strong>{item.title}</strong><small>{item.course_name||"Travail personnel"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"Scheduled soon"}</small></li>)}</ul>:<p className="studio-muted">Nothing due in the next seven days. Ajouter a study item whenever you need to plan ahead.</p>}</section>
+        <section className="school-life-upcoming"><div><p className="eyebrow">NEXT SEVEN DAYS</p><h2>Coming up</h2></div>{summary.upcoming.length?<ul>{summary.upcoming.map(item=><li key={item.id}><span>{typeLabel(item.item_type)}</span><strong>{item.title}</strong><small>{item.course_name||"Travail personnel"} · {item.due_date?formatDate(item.due_date):item.scheduled_at?new Date(item.scheduled_at).toLocaleString():"Scheduled soon"}</small></li>)}</ul>:<p className="studio-muted">Nothing due in the next seven days. Add a study item whenever you need to plan ahead.</p>}</section>
       </div>
     </section>
   </main>;
