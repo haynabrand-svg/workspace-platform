@@ -48,7 +48,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
-        <Link className="brand" href="/">CampusFlow<span>.</span></Link>
+        <Link className="brand" href="/">Campus Flow<span>.</span></Link>
         <p className="eyebrow">{isRegister ? "BIENVENUE DANS TON ESPACE" : "HEUREUX DE TE REVOIR"}</p>
         <h1 id="auth-title">{isRegister ? "Crée ton espace étudiant." : "Retrouve ton espace."}</h1>
         <p className="auth-intro">{isRegister ? "Organise tes Boxes, tes notes et tes documents au même endroit." : "Connecte-toi pour retrouver tes notes, tes espaces et ton parcours étudiant."}</p>
@@ -66,7 +66,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button type="submit" disabled={loading || (isRegister && (password.length < 10 || !termsAccepted))}>{loading ? "Un instant…" : isRegister ? "Créer mon compte" : "Se connecter"} <span>→</span></button>
         </form>
-        <p className="auth-switch">{isRegister ? "Tu as déjà un compte&nbsp;?" : "Tu découvres CampusFlow&nbsp;?"}{" "}<Link href={isRegister ? "/login" : "/register"}>{isRegister ? "Se connecter" : "Créer un compte"}</Link></p>
+        <p className="auth-switch">{isRegister ? "Tu as déjà un compte&nbsp;?" : "Tu découvres Campus Flow&nbsp;?"}{" "}<Link href={isRegister ? "/login" : "/register"}>{isRegister ? "Se connecter" : "Créer un compte"}</Link></p>
         <p className="auth-footnote">Tes données personnelles sont protégées. Consulte nos <Link href="/privacy">informations sur la confidentialité</Link>.</p>
         <nav className="auth-legal" aria-label="Informations légales"><Link href="/terms">Conditions d’utilisation</Link><Link href="/privacy">Confidentialité</Link><Link href="/legal">Mentions légales</Link></nav>
       </section>
