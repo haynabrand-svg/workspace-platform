@@ -52,7 +52,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
       const node = nodes.get(id);
       if (node) node.hidden = (saved.hidden || []).includes(id);
     });
-  }, [raw, containerId, ids]);
+  }, [saved, containerId, ids]);
 
   function apply(next: Preferences) {
     savePreference(next);
