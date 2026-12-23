@@ -180,6 +180,44 @@ class StudioBoardApiTests(APITestCase):
         board.refresh_from_db()
         self.assertEqual(board.content["items"][0]["text"], "Team idea")
 
+
+    def test_removed_member_loses_access_to_their_shared_board(self):
+        membership = WorkspaceMembership.objects.create(workspace=self.workspace, user=self.member)
+        board = StudioBoard.objects.create(
+            owner=self.member,
+            workspace=self.workspace,
+            title="Member's shared board",
+        )
+
+        removed = self.client.delete(
+            f"/api/v1/workspaces/{self.workspace.id}/members/{membership.id}/"
+        )
+        self.assertEqual(removed.status_code, 204)
+
+        self.client.force_authenticate(self.member)
+        listed = self.client.get("/api/v1/workspaces/studio/boards/")
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.data, [])
+        self.assertEqual(
+            self.client.get(f"/api/v1/workspaces/studio/boards/{board.id}/").status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.patch(
+                f"/api/v1/workspaces/studio/boards/{board.id}/",
+                {"title": "Still mine?"},
+                format="json",
+            ).status_code,
+            404,
+        )
+
+        # Removing the creator must not delete the shared work for current members.
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(
+            self.client.get(f"/api/v1/workspaces/studio/boards/{board.id}/").status_code,
+            200,
+        )
+
     def test_outsider_cannot_read_shared_board(self):
         board = StudioBoard.objects.create(owner=self.owner, workspace=self.workspace, title="Private team board")
         self.client.force_authenticate(self.outsider)
