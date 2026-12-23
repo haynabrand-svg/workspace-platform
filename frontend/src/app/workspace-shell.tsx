@@ -62,12 +62,22 @@ export default function WorkspaceShell({
                 <span className="workspace-nav-icon">{item.icon}</span><span>{item.label}</span>
               </Link>
             ))}
+            <Link className={pathname === "/pages" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/pages">
+              <span className="workspace-nav-icon">▤</span><span>Pages</span>
+            </Link>
             <Link className={pathname.startsWith("/projects") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/projects">
               <span className="workspace-nav-icon">◇</span><span>Mes projets</span>
             </Link>
           </div>
           <div className="workspace-nav-group">
-            <p className="workspace-nav-heading">04 · COMPTE</p>
+            <p className="workspace-nav-heading">04 · ÉTUDES ET CRÉATION</p>
+            <Link className={pathname === "/school-life" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/school-life"><span className="workspace-nav-icon">▣</span><span>Vie scolaire</span></Link>
+            <Link className={pathname === "/studio" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/studio"><span className="workspace-nav-icon">✎</span><span>Studio étudiant</span></Link>
+            <Link className={pathname === "/design" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/design"><span className="workspace-nav-icon">▧</span><span>Studio de création</span></Link>
+            <Link className={pathname === "/ai" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/ai"><span className="workspace-nav-icon">✧</span><span>Assistant IA</span></Link>
+          </div>
+          <div className="workspace-nav-group">
+            <p className="workspace-nav-heading">05 · COMPTE</p>
             <Link className={pathname.startsWith("/guide") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/guide"><span className="workspace-nav-icon">◉</span><span>Guide &amp; assistance</span></Link>
             <Link className={pathname === "/privacy" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/privacy"><span className="workspace-nav-icon">◇</span><span>Confidentialité</span></Link>
             <Link className={pathname === "/terms" || pathname === "/legal" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/terms"><span className="workspace-nav-icon">§</span><span>Conditions &amp; mentions</span></Link>
