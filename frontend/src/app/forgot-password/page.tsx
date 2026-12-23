@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="reset-request-title">
-        <Link className="brand" href="/">CampusFlow<span>.</span></Link>
+        <Link className="brand" href="/">Campus Flow<span>.</span></Link>
         <p className="eyebrow">AIDE À LA CONNEXION</p>
         <h1 id="reset-request-title">Mot de passe oublié ?</h1>
         <p className="auth-intro">Indique l’adresse e-mail associée à ton compte. Si elle correspond à un compte actif, tu recevras un lien pour choisir un nouveau mot de passe.</p>
