@@ -77,7 +77,7 @@ export default function PagesWorkspace() {
   }
 
   async function remove(id: number) {
-    if (!window.confirm("Supprimer this Page? This action cannot be undone.")) return;
+    if (!window.confirm("Supprimer cette page ? Cette action est irréversible.")) return;
     try {
       const response = await fetch(`/api/pages/${id}`, { method: "DELETE" });
       if (!response.ok) throw new Error("La suppression a échoué");
@@ -101,22 +101,22 @@ export default function PagesWorkspace() {
     <main className="boxes-page">
       <header className="boxes-topbar"><Link className="brand" href="/">Campus Flow<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Accueil</Link><LogoutButton /></div></header>
       <div className="boxes-content" id="pages-layout-container">
-        <div style={editing !== null ? {display:"none"} : undefined}><WorkspaceLayoutCustomizer storageKey="workspace-pages-layout" pageLabel="PAGES PAGE" containerId="pages-layout-container" sections={[{ id: "page-editor", label: "Page editor" }, { id: "page-filters", label: "Search and filters" }, { id: "pages-library", label: "Pages library" }]} /></div>
+        <div style={editing !== null ? {display:"none"} : undefined}><WorkspaceLayoutCustomizer storageKey="workspace-pages-layout" pageLabel="PAGE PAGES" containerId="pages-layout-container" sections={[{ id: "page-editor", label: "Éditeur de page" }, { id: "page-filters", label: "Recherche et filtres" }, { id: "pages-library", label: "Bibliothèque de pages" }]} /></div>
         <p className="eyebrow" style={editing !== null ? {display:"none"} : undefined}>TA BIBLIOTHÈQUE DE DOCUMENTS</p>
-        <div className="boxes-heading" style={editing !== null ? {display:"none"} : undefined}><div><h1>Pages<span>.</span></h1><p className="boxes-intro">Long-form documents for writing, planning and developing ideas.</p></div><span className="boxes-count">{pages.length} {pages.length === 1 ? "PAGE" : "PAGES"}</span></div>
+        <div className="boxes-heading" style={editing !== null ? {display:"none"} : undefined}><div><h1>Pages<span>.</span></h1><p className="boxes-intro">Des documents structurés pour rédiger, planifier et développer tes idées.</p></div><span className="boxes-count">{pages.length} {pages.length === 1 ? "PAGE" : "PAGES"}</span></div>
         <section className="box-content-panel pages-editor-panel" data-workspace-layout-section="page-editor">
           <form className="note-editor" onSubmit={save}>
-            <div className="note-editor-heading"><h3>{editing ? "Modifier Page" : "Create a Page"}</h3>{editing && <button className="note-text-button" type="button" onClick={reset}>Cancel</button>}</div>
+            <div className="note-editor-heading"><h3>{editing ? "Modifier la page" : "Créer une page"}</h3>{editing && <button className="note-text-button" type="button" onClick={reset}>Annuler</button>}</div>
             <label><span>Titre du document</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Donne un titre à ta page" maxLength={200} required /></label>
-            <label><span>Keep in a Box (optional)</span><select value={box} onChange={(event) => setBox(event.target.value)}><option value="">Standalone Page</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
+            <label><span>Associer à une Box (facultatif)</span><select value={box} onChange={(event) => setBox(event.target.value)}><option value="">Page indépendante</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
             <div className="note-editor-field"><span>Document</span><RichTextEditor key={editing ?? "new-page"} value={content} onChange={setContent} placeholder="Commence à rédiger ton document…" /></div>
             <button className="note-save-button" type="submit" disabled={saving || !title.trim()}>{saving ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Créer la page"} <span>→</span></button>
           </form>
         </section>
         {error && <p className="boxes-error" role="alert">{error}</p>}
-        <section className="library-toolbar" aria-label="Filter Pages" data-workspace-layout-section="page-filters" style={editing !== null ? {display:"none"} : undefined}>
+        <section className="library-toolbar" aria-label="Filtrer les pages" data-workspace-layout-section="page-filters" style={editing !== null ? {display:"none"} : undefined}>
           <label className="library-search"><span>Rechercher des pages</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher dans les titres ou le contenu…" /></label>
-          <label className="library-filter"><span>Box</span><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All Pages</option><option value="standalone">Standalone Pages</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
+          <label className="library-filter"><span>Box</span><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">Toutes les pages</option><option value="standalone">Pages indépendantes</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
         </section>
         <section className="notes-list-section pages-list-section" data-workspace-layout-section="pages-library" style={editing !== null ? {display:"none"} : undefined}>
           <div className="boxes-section-title"><div><p className="eyebrow">TES DOCUMENTS</p><h2>{visiblePages.length} {visiblePages.length === 1 ? "Page" : "Pages"}</h2></div></div>
