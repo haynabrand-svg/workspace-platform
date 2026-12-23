@@ -18,6 +18,7 @@ class FilesAPITests(APITestCase):
         upload = SimpleUploadedFile("brief.txt", b"hello workspace", content_type="text/plain")
         created = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
         self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.data["download_url"], f"http://testserver/api/v1/files/{created.data['id']}/download/")
         asset = FileAsset.objects.get(id=created.data["id"])
         self.assertEqual(asset.owner, self.user)
         downloaded = self.client.get(f"/api/v1/files/{asset.id}/download/")
