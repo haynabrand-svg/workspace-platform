@@ -163,7 +163,7 @@ export default function StudentStudio() {
 
   return <div className="workspace-app">
     <aside className="sidebar" aria-label="Workspace sidebar">
-      <Link className="brand" href="/">workspace<span>.</span></Link>
+      <Link className="brand" href="/">Campus Flow<span>.</span></Link>
       <div className="sidebar-label">YOUR SPACE</div>
       <nav className="side-nav">
         <Link className="nav-link" href="/">⌂ Overview</Link>
