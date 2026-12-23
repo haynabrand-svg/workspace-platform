@@ -53,12 +53,14 @@ These checks validate the recorded commit and deployment health. They are not a 
 
 ## Current audit changes — not yet released
 
-The isolated audit branch includes two focused corrections awaiting CI:
-- The Files API now builds its download URL from the named, versioned backend route, with a regression assertion.
+The isolated audit branch includes the following corrections:
+- The Files API builds its download URL from the named, versioned backend route, with a regression assertion.
 - Shared Studio Boards require current workspace membership. A creator removed from the workspace loses access, while remaining members retain access and the board is not deleted; regression coverage checks list, detail and update access.
-- Shared Boxes and Projects can now be managed only by workspace owners/admins, even when the current member originally created the resource. Personal Boxes and Projects remain manageable by their owners. Regression tests cover member denial, owner/admin access and the project `can_manage` indicator.
+- Shared Boxes and Projects can be managed only by workspace owners/admins, even when the current member originally created the resource. Personal Boxes and Projects remain manageable by their owners. Regression tests cover member denial, owner/admin access and the project `can_manage` indicator.
+- Shared Files follow the same owner/admin management boundary. A member who created a file in a shared Box or Project cannot independently edit/delete it unless they are a workspace owner/admin; personal files remain manageable by their owner.
+- Deleting or replacing an audio attachment from one note no longer deletes the underlying file while another note still references it. Regression tests cover both operations.
 
-A dedicated audit-branch CI workflow has been added, but GitHub has not returned a workflow run for the audit commits yet. The changes therefore remain unverified, unmerged and undeployed.
+A dedicated audit-branch CI workflow is running against the latest changes. Earlier audit CI completed successfully for both frontend and backend; the latest run, including the new Files/Notes regression tests, is pending. These changes remain unmerged and undeployed until that run passes.
 
 ## Required before broad public launch
 
