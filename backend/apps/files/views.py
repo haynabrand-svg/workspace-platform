@@ -27,16 +27,20 @@ class FileAssetViewSet(ModelViewSet):
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def _ensure_can_manage(self, asset):
-        if asset.owner_id == self.request.user.id:
-            return
-        workspace_id = asset.box.workspace_id if asset.box_id and asset.box.workspace_id else (
-            asset.project.workspace_id if asset.project_id else None
+        workspace_id = (
+            asset.box.workspace_id if asset.box_id and asset.box.workspace_id else
+            asset.project.workspace_id if asset.project_id and asset.project.workspace_id else None
         )
-        role = WorkspaceMembership.objects.filter(
-            workspace_id=workspace_id, user=self.request.user
-        ).values_list("role", flat=True).first() if workspace_id else None
-        if role not in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
-            raise PermissionDenied("Only the file owner or a workspace owner/admin can change or delete this file.")
+        if workspace_id is None:
+            if asset.owner_id == self.request.user.id:
+                return
+        else:
+            role = WorkspaceMembership.objects.filter(
+                workspace_id=workspace_id, user=self.request.user
+            ).values_list("role", flat=True).first()
+            if role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
+                return
+        raise PermissionDenied("Only the owner of a personal file or a workspace owner/admin can change or delete this file.")
 
     def perform_update(self, serializer):
         self._ensure_can_manage(self.get_object())
