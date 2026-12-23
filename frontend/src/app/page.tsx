@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import WorkspaceShell from "./workspace-shell";
-import Campus FlowOnboarding from "./campusflow-onboarding";
+import CampusFlowOnboarding from "./campusflow-onboarding";
 import Campus FlowProfileSetup from "./campusflow-profile-setup";
 import { backendFetch } from "@/lib/backend";
 
@@ -48,7 +48,7 @@ export default async function HomePage() {
 
   return (
     <WorkspaceShell activeSection="home" pageTitle="Tableau de bord" isStaff={data.is_staff}>
-      <Campus FlowOnboarding />
+      <CampusFlowOnboarding />
       <Campus FlowProfileSetup />
       <div className="dashboard-content hub-content">
           <section className="hub-welcome">
