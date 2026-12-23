@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
 
-type Workspace = { id: number; name: string; description: string; role: "owner" | "admin" | "membre"; member_count: number; created_at: string };
+type Workspace = { id: number; name: string; description: string; role: "owner" | "admin" | "member"; member_count: number; created_at: string };
 type Member = { id: number; user_id: number; username: string; role: string; joined_at: string };
 type Invitation = { id: number; token: string; join_path: string; expires_at: string; detail: string };
 type SharedBox = { id: number; name: string; description: string; workspace: number | null; color: string };
@@ -15,10 +15,10 @@ type Idea = { id: number; title: string; description: string; status: string; au
 export default function WorkspacesWorkspace() {
   const [items, setItems] = useState<Workspace[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [membres, setMembres] = useState<Member[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
   const [sharedBoxes, setSharedBoxes] = useState<SharedBox[]>([]);
-  const [ideas, setIdées] = useState<Idea[]>([]);
-  const [workspaceProjets, setWorkspaceProjets] = useState<WorkspaceProject[]>([]);
+  const [ideas, setIdeas] = useState<Idea[]>([]);
+  const [workspaceProjects, setWorkspaceProjects] = useState<WorkspaceProject[]>([]);
   const [ideaTitle, setIdeaTitle] = useState("");
   const [ideaDescription, setIdeaDescription] = useState("");
   const [ideaCommentDrafts, setIdeaCommentDrafts] = useState<Record<number, string>>({});
@@ -80,28 +80,28 @@ export default function WorkspacesWorkspace() {
           setWorkspaceProjects(projectData.filter(project => project.workspace === selected));
         }
       })
-      .catch(() => { if (active) setError("The membre, shared Box or Idées list couldn't be loaded."); });
+      .catch(() => { if (active) setError("Impossible de charger la liste des membres, des Boxes partagées ou des idées."); });
     return () => { active = false; };
   }, [selected]);
 
-  async function updateMemberRole(member: Member, role: "admin" | "membre") {
+  async function updateMemberRole(member: Member, role: "admin" | "member") {
     if (!selected) return;
     setSaving(true); setError(""); setNotice("");
     try {
       const response = await fetch(`/api/workspaces/${selected}/members/${member.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ role }) });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.detail || "Le rôle du membre n’a pas pu être actualisé.");
-      setMembers(current => current.map(item => item.id === membre.id ? { ...item, role } : item));
-      setNotice(`Updated ${membre.username}'s role to ${role}.`);
+      setMembers(current => current.map(item => item.id === member.id ? { ...item, role } : item));
+      setNotice(`Updated ${member.username}'s role to ${role}.`);
     } catch (err) { setError(err instanceof Error ? err.message : "Le rôle du membre n’a pas pu être actualisé."); }
     finally { setSaving(false); }
   }
 
-  async function refreshIdées() {
+  async function refreshIdeas() {
     if (!selected) return;
     const response = await fetch(`/api/workspaces/${selected}/ideas`, { cache: "no-store" });
     if (!response.ok) throw new Error("Impossible d’actualiser les idées.");
-    setIdées(await response.json());
+    setIdeas(await response.json());
   }
 
   async function createIdea(event: FormEvent<HTMLFormElement>) {
@@ -156,7 +156,7 @@ export default function WorkspacesWorkspace() {
         const data = await response.json().catch(() => null);
         throw new Error(data?.detail || "Seules les idées acceptées peuvent être converties.");
       }
-      await refreshIdées();
+      await refreshIdeas();
       setNotice("Accepted idea converted into a task.");
     } catch (err) { setError(err instanceof Error ? err.message : "L’idée n’a pas pu être convertie."); }
   }
@@ -198,23 +198,23 @@ export default function WorkspacesWorkspace() {
     } finally { setSaving(false); }
   }
 
-  async function createInviter() {
+  async function createInvite() {
     if (!selected) return;
-    setSaving(true); setError(""); setNotice(""); setInviterUrl("");
+    setSaving(true); setError(""); setNotice(""); setInviteUrl("");
     try {
       const response = await fetch(`/api/workspaces/${selected}/invitations`, {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expires_in_days: 7 }),
       });
       const data: Invitation & { detail?: string } = await response.json();
       if (!response.ok) throw new Error(data.detail || "L’invitation n’a pas pu être créée.");
-      setInviterUrl(window.location.origin + data.join_path);
-      setNotice("Invitation created. Copier the link and share it with the intended membre. It expires in 7 days and can be used once.");
+      setInviteUrl(window.location.origin + data.join_path);
+      setNotice("Invitation created. Copier the link and share it with the intended member. It expires in 7 days and can be used once.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "L’invitation n’a pas pu être créée.");
     } finally { setSaving(false); }
   }
 
-  async function copyInviter() {
+  async function copyInvite() {
     try {
       await navigator.clipboard.writeText(inviteUrl);
       setNotice("Invitation link copied.");
@@ -227,28 +227,28 @@ export default function WorkspacesWorkspace() {
     <header className="boxes-topbar"><Link className="brand" href="/">Campus Flow<span>.</span></Link><div className="topbar-actions"><Link className="back-link" href="/">← Accueil</Link><LogoutButton /></div></header>
     <div className="boxes-content">
       <p className="eyebrow">COLLABORE AVEC D’AUTRES PERSONNES</p>
-      <div className="boxes-heading"><div><h1>Espaces partagés<span>.</span></h1><p className="boxes-intro">Crée un espace pour ton groupe d’étude, ton club ou ton projet communautaire.</p></div><span className="boxes-count">{items.length} ESPACES</span></div>
+      <div className="boxes-heading"><div><h1>Espaces partagés<span>.</span></h1><p className="boxes-intro">Crée un espace pour ton groupe d’étude, ton club ou ton projet communautaire.</p></div><span className="boxes-count">{items.length} SPACES</span></div>
 
       <section className="box-content-panel">
         <form className="note-editor" onSubmit={createWorkspace}>
           <div className="note-editor-heading"><h3>Créer un espace partagé</h3></div>
           <label><span>Nom de l’espace</span><input value={name} onChange={event => setName(event.target.value)} placeholder="ex. Club d’action climatique" maxLength={120} required /></label>
-          <label><span>Description <small>Facultatif</small></span><textarea value={description} onChange={event => setDescription(event.target.value)} placeholder="Sur quoi ce groupe va-t-il travailler ?" maxLength={1000} rows={3} /></label>
+          <label><span>Description <small>Optional</small></span><textarea value={description} onChange={event => setDescription(event.target.value)} placeholder="Sur quoi ce groupe va-t-il travailler ?" maxLength={1000} rows={3} /></label>
           <button className="note-save-button" disabled={saving || !name.trim()}>{saving ? "Création…" : "Créer l’espace"} <span>→</span></button>
         </form>
       </section>
 
       {error && <p className="boxes-error" role="alert">{error}</p>}
       {notice && <p className="files-limit-note" role="status">{notice}</p>}
-      {inviteUrl && <section className="box-content-panel"><div className="note-editor"><label><span>Lien d’invitation à usage unique</span><input readOnly value={inviteUrl} onFocus={event => event.currentTarget.select()} /></label><button className="note-save-button" type="button" onClick={() => void copyInvite()}>Copier le lien d’invitation</button><small>Toute personne disposant de ce lien peut rejoindre l’espace tant qu’il est valide. Partage-le de manière privée.</small></div></section>}
+      {inviteUrl && <section className="box-content-panel"><div className="note-editor"><label><span>One-time invitation link</span><input readOnly value={inviteUrl} onFocus={event => event.currentTarget.select()} /></label><button className="note-save-button" type="button" onClick={() => void copyInvite()}>Copy invitation link</button><small>Anyone with this link can join while it is valid. Share it privately.</small></div></section>}
 
       <section className="notes-list-section">
         <div className="boxes-section-title"><div><p className="eyebrow">TES GROUPES</p><h2>Espaces auxquels tu appartiens</h2></div></div>
         {loading ? <p className="boxes-empty">Chargement des espaces…</p> : items.length === 0 ? <div className="boxes-empty"><h3>Ta communauté commence ici.</h3><p>Créer un espace partagé, then invite the people you want to work with.</p></div> :
           <div className="boxes-list">{items.map(item => <article className="box-item" key={item.id}>
             <span className="box-item-icon box-color-blue">◎</span>
-            <div className="box-item-copy"><h3>{item.name}</h3><p>{item.description || "Un espace partagé pour ton groupe."}</p><small>{item.membre_count} {item.membre_count === 1 ? "membre" : "membres"} · {item.role}</small></div>
-            <div className="box-item-actions"><button className="box-open-button" type="button" onClick={() => { setSelected(item.id); setMembers([]); setSharedBoxes([]); setIdeas([]); setWorkspaceProjects([]); setInviteUrl(""); setError(""); setNotice(""); }}>Gérer</button></div>
+            <div className="box-item-copy"><h3>{item.name}</h3><p>{item.description || "Un espace partagé pour ton groupe."}</p><small>{item.member_count} {item.member_count === 1 ? "member" : "membres"} · {item.role}</small></div>
+            <div className="box-item-actions"><button className="box-open-button" type="button" onClick={() => { setSelected(item.id); setMembers([]); setSharedBoxes([]); setIdeas([]); setWorkspaceProjects([]); setInviteUrl(""); setError(""); setNotice(""); }}>Manage</button></div>
           </article>)}</div>}
       </section>
 
@@ -257,25 +257,25 @@ export default function WorkspacesWorkspace() {
         if (!current) return null;
         return <section className="box-content-panel">
           <div className="boxes-section-title"><div><p className="eyebrow">MEMBRES ET ACCÈS</p><h2>{current.name}</h2></div><button className="box-cancel-button" type="button" onClick={() => setSelected(null)}>Close</button></div>
-          <p className="files-limit-note">Your role: <strong>{current.role}</strong>. Only owners and admins can create invitations. Membres can view the group membre list.</p>
-          {current.role !== "membre" && <button className="note-save-button" type="button" disabled={saving} onClick={() => void createInvite()}>＋ Create 7-day invitation link</button>}
+          <p className="files-limit-note">Your role: <strong>{current.role}</strong>. Only owners and admins can create invitations. Members can view the group member list.</p>
+          {current.role !== "member" && <button className="note-save-button" type="button" disabled={saving} onClick={() => void createInvite()}>＋ Create 7-day invitation link</button>}
           <div className="boxes-section-title"><div><p className="eyebrow">SHARED RESOURCES</p><h3>Boxes ({sharedBoxes.length})</h3></div></div>
           <form className="note-editor" onSubmit={createSharedBox}>
             <label><span>New shared Box</span><input value={boxName} onChange={event => setBoxName(event.target.value)} placeholder="e.g. Research and resources" maxLength={100} required /></label>
-            <label><span>Description <small>Facultatif</small></span><input value={boxDescription} onChange={event => setBoxDescription(event.target.value)} placeholder="What belongs in this Box?" maxLength={500} /></label>
-            <button className="note-save-button" disabled={saving || !boxName.trim()}>Créer une Box partagée →</button>
+            <label><span>Description <small>Optional</small></span><input value={boxDescription} onChange={event => setBoxDescription(event.target.value)} placeholder="What belongs in this Box?" maxLength={500} /></label>
+            <button className="note-save-button" disabled={saving || !boxName.trim()}>Create shared Box →</button>
           </form>
           {sharedBoxes.length > 0 && <div className="boxes-list">{sharedBoxes.map(box => <article className="box-item" key={box.id}>
             <span className="box-item-icon box-color-sage">▦</span><div className="box-item-copy"><h3>{box.name}</h3><p>{box.description || "Shared resources and notes."}</p></div>
             <div className="box-item-actions"><Link className="box-open-button" href={"/boxes/" + box.id}>Open</Link></div>
           </article>)}</div>}
-          <div className="boxes-section-title"><div><p className="eyebrow">IDEAS & DECISIONS</p><h3>Idées from the group ({ideas.length})</h3></div></div>
+          <div className="boxes-section-title"><div><p className="eyebrow">IDEAS & DECISIONS</p><h3>Ideas from the group ({ideas.length})</h3></div></div>
           <form className="note-editor" onSubmit={createIdea}>
             <label><span>Idea title</span><input value={ideaTitle} onChange={event => setIdeaTitle(event.target.value)} placeholder="What should this group try?" maxLength={160} required /></label>
-            <label><span>Explain the idea <small>Facultatif</small></span><textarea value={ideaDescription} onChange={event => setIdeaDescription(event.target.value)} placeholder="Why is it useful? What would it involve?" maxLength={5000} rows={3} /></label>
-            <button className="note-save-button" disabled={saving || !ideaTitle.trim()}>Envoyer l’idée →</button>
+            <label><span>Explain the idea <small>Optional</small></span><textarea value={ideaDescription} onChange={event => setIdeaDescription(event.target.value)} placeholder="Why is it useful? What would it involve?" maxLength={5000} rows={3} /></label>
+            <button className="note-save-button" disabled={saving || !ideaTitle.trim()}>Submit idea →</button>
           </form>
-          {ideas.length === 0 ? <p className="files-limit-note">Aucune idée pour le moment. Share the first suggestion and invite the group to discuss it.</p> : <div className="notes-list">{ideas.map(idea => <article className="note-card" key={idea.id}>
+          {ideas.length === 0 ? <p className="files-limit-note">No ideas yet. Share the first suggestion and invite the group to discuss it.</p> : <div className="notes-list">{ideas.map(idea => <article className="note-card" key={idea.id}>
             <div className="note-card-copy"><div className="library-note-meta"><span>{idea.status.replaceAll("_", " ")}</span><small>Proposed by {idea.author_username} · {idea.comment_count} comments</small></div><h3>{idea.title}</h3><p>{idea.description || "No additional details."}</p>
               {idea.decision_note && <p className="files-limit-note">Decision note: {idea.decision_note}</p>}
               {idea.linked_task && <p className="files-limit-note">Converted to task #{idea.linked_task}</p>}
@@ -284,7 +284,7 @@ export default function WorkspacesWorkspace() {
                 <button className="box-open-button" type="button" disabled={!(ideaCommentDrafts[idea.id] || "").trim()} onClick={() => void addIdeaComment(idea.id)}>Comment</button>
               </div>
             </div>
-            {current.role !== "membre" && idea.status !== "converted" && <div className="note-card-actions">
+            {current.role !== "member" && idea.status !== "converted" && <div className="note-card-actions">
               <button className="box-open-button" type="button" onClick={() => void decideIdea(idea.id, "discussing")}>Discussing</button>
               <button className="box-open-button" type="button" onClick={() => void decideIdea(idea.id, "accepted")}>Accept</button>
               <button className="box-open-button" type="button" onClick={() => void decideIdea(idea.id, "changes_requested")}>Request changes</button>
@@ -292,8 +292,8 @@ export default function WorkspacesWorkspace() {
             </div>}
             {idea.status === "accepted" && <div className="note-card-actions"><label><span>Project for task</span><select value={convertProject[idea.id] || ""} onChange={event => setConvertProject(current => ({ ...current, [idea.id]: event.target.value }))}><option value="">Choose a shared Project</option>{workspaceProjects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="note-save-button" type="button" disabled={!convertProject[idea.id]} onClick={() => void convertIdea(idea.id)}>Convert to task →</button></div>}
           </article>)}</div>}
-          <div className="boxes-section-title"><div><p className="eyebrow">PEOPLE</p><h3>Membres ({membres.length})</h3></div></div>
-          <div className="dashboard-list">{members.map(member => <div className="dashboard-list-item" key={member.id}><span className="box-item-icon box-color-sage">◎</span><span className="dashboard-list-copy"><strong>{membre.username}</strong><small>{membre.role} · Joined {new Date(membre.joined_at).toLocaleDateString()}</small></span>{current.role === "owner" && membre.role !== "owner" ? <label className="membre-role-control"><span className="sr-only">Rôle for {membre.username}</span><select value={member.role} disabled={saving} onChange={event => void updateMemberRole(member,event.target.value as "admin"|"membre")}><option value="membre">Membre</option><option value="admin">Administrateur</option></select></label> : null}</div>)}</div>
+          <div className="boxes-section-title"><div><p className="eyebrow">PEOPLE</p><h3>Members ({members.length})</h3></div></div>
+          <div className="dashboard-list">{members.map(member => <div className="dashboard-list-item" key={member.id}><span className="box-item-icon box-color-sage">◎</span><span className="dashboard-list-copy"><strong>{member.username}</strong><small>{member.role} · Joined {new Date(member.joined_at).toLocaleDateString()}</small></span>{current.role === "owner" && member.role !== "owner" ? <label className="member-role-control"><span className="sr-only">Role for {member.username}</span><select value={member.role} disabled={saving} onChange={event => void updateMemberRole(member,event.target.value as "admin"|"member")}><option value="member">Member</option><option value="admin">Admin</option></select></label> : null}</div>)}</div>
         </section>;
       })()}
     </div>
