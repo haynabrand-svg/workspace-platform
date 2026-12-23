@@ -81,22 +81,8 @@ export default function BoxDetail({ id }: { id: string }) {
   }, [id]);
 
   useEffect(() => {
-    let active = true;
-    async function fetchNotes() {
-      try {
-        const response = await fetch(`/api/notes?box=${id}`, { cache: "no-store" });
-        if (!response.ok) throw new Error("Could not load notes.");
-        const data: NoteItem[] = await response.json();
-        if (active) setNotes(data);
-      } catch {
-        if (active) setNoteError("Impossible de charger les notes de cette Box. Réessaie.");
-      } finally {
-        if (active) setNotesLoading(false);
-      }
-    }
-    void fetchNotes();
-    return () => { active = false; };
-  }, [id]);
+    void loadNotes();
+  }, [loadNotes]);
 
   function resetNoteForm() {
     setTitle("");
