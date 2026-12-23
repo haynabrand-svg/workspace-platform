@@ -206,7 +206,7 @@ class StudioBoardListCreateView(APIView):
         from .models import StudioBoard
         from django.db.models import Q
         boards = StudioBoard.objects.filter(
-            Q(owner=request.user) | Q(workspace__memberships__user=request.user)
+            Q(owner=request.user, workspace__isnull=True) | Q(workspace__memberships__user=request.user)
         ).select_related("owner", "workspace").distinct()
         return Response([self.serialize(board) for board in boards])
 
@@ -238,7 +238,7 @@ class StudioBoardDetailView(APIView):
         from .models import StudioBoard
         from django.db.models import Q
         queryset = StudioBoard.objects.filter(
-            Q(owner=request.user) | Q(workspace__memberships__user=request.user)
+            Q(owner=request.user, workspace__isnull=True) | Q(workspace__memberships__user=request.user)
         ).distinct()
         if for_update:
             queryset = queryset.select_for_update()
@@ -256,7 +256,7 @@ class StudioBoardDetailView(APIView):
                 {"detail": "This board was updated by another member. Reload the latest version before saving.", "current_version": board.version},
                 status=status.HTTP_409_CONFLICT,
             )
-        # get_board() already restricts access to the owner or a workspace member.
+        # get_board() already restricts access to the personal-board owner or a current workspace member.
         # All members may contribute; only the owner may delete the board.
         data = request.data if isinstance(request.data, dict) else {}
         if "title" in data:
