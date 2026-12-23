@@ -70,9 +70,9 @@ class ProjectSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if not request or not request.user.is_authenticated:
             return False
-        if obj.owner_id == request.user.id:
-            return True
-        role = WorkspaceMembership.objects.filter(workspace_id=obj.workspace_id, user=request.user).values_list("role", flat=True).first() if obj.workspace_id else None
+        if obj.workspace_id is None:
+            return obj.owner_id == request.user.id
+        role = WorkspaceMembership.objects.filter(workspace_id=obj.workspace_id, user=request.user).values_list("role", flat=True).first()
         return role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}
 
     def validate(self, attrs):
