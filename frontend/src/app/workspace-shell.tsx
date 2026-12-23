@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import LogoutButton from "./logout-button";
 
 type WorkspaceShellProps = {
@@ -26,6 +26,8 @@ export default function WorkspaceShell({
   children,
 }: WorkspaceShellProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const journeyTab = searchParams.get("tab") || "dashboard";
   const effectiveBackHref = backHref ?? (activeSection === "home" ? undefined : "/");
   const profileActive = activeSection === "profile" || pathname.startsWith("/guide") || pathname === "/privacy" || pathname === "/terms" || pathname === "/legal" || pathname.startsWith("/feedback");
 
@@ -41,17 +43,14 @@ export default function WorkspaceShell({
               <span className="workspace-nav-icon">⌂</span><span>Accueil</span>
             </Link>
           </div>
-          <div className="workspace-nav-group workspace-nav-deferred" aria-label="Études — bientôt disponible">
-            <p className="workspace-nav-heading">02 · ÉTUDES</p>
-            <span className="workspace-nav-link is-disabled" aria-disabled="true" title="Cette section sera activée dans une prochaine version">
-              <span className="workspace-nav-icon">▤</span><span>Études</span><small>Bientôt</small>
-            </span>
-          </div>
-          <div className="workspace-nav-group workspace-nav-deferred" aria-label="Opportunités — bientôt disponible">
-            <p className="workspace-nav-heading">03 · OPPORTUNITÉS</p>
-            <span className="workspace-nav-link is-disabled" aria-disabled="true" title="Cette section sera activée dans une prochaine version">
-              <span className="workspace-nav-icon">✧</span><span>Opportunités</span><small>Bientôt</small>
-            </span>
+          <div className="workspace-nav-group" aria-label="Parcours étudiant">
+            <p className="workspace-nav-heading">02 · PARCOURS ÉTUDIANT</p>
+            <Link className={pathname === "/journey" && journeyTab !== "matches" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/journey?tab=dashboard">
+              <span className="workspace-nav-icon">▤</span><span>Mon parcours</span>
+            </Link>
+            <Link className={pathname === "/journey" && journeyTab === "matches" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/journey?tab=matches">
+              <span className="workspace-nav-icon">✧</span><span>Opportunités</span>
+            </Link>
           </div>
           <div className="workspace-nav-group">
             <p className="workspace-nav-heading">04 · BOXES</p>
