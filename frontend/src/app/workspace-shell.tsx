@@ -34,7 +34,7 @@ export default function WorkspaceShell({
   return (
     <div className="workspace-shell">
       <aside className="workspace-sidebar" aria-label="Navigation principale">
-        <Link className="workspace-brand" href="/">CampusFlow<span>.</span></Link>
+        <Link className="workspace-brand" href="/">Campus Flow<span>.</span></Link>
         <div className="workspace-sidebar-caption">TON ESPACE PERSONNEL</div>
         <nav className="workspace-nav" aria-label="Navigation principale">
           <div className="workspace-nav-group">
@@ -53,7 +53,7 @@ export default function WorkspaceShell({
             </Link>
           </div>
           <div className="workspace-nav-group">
-            <p className="workspace-nav-heading">04 · BOXES</p>
+            <p className="workspace-nav-heading">03 · ORGANISATION</p>
             {boxLinks.map((item) => (
               <Link key={item.key} className={activeSection === item.key ? "workspace-nav-link is-active" : "workspace-nav-link"} href={item.href}>
                 <span className="workspace-nav-icon">{item.icon}</span><span>{item.label}</span>
@@ -61,7 +61,7 @@ export default function WorkspaceShell({
             ))}
           </div>
           <div className="workspace-nav-group">
-            <p className="workspace-nav-heading">05 · PROFIL</p>
+            <p className="workspace-nav-heading">04 · COMPTE</p>
             <Link className={profileActive ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/guide"><span className="workspace-nav-icon">◉</span><span>Mon profil &amp; aide</span></Link>
             <Link className={pathname === "/privacy" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/privacy"><span className="workspace-nav-icon">◇</span><span>Confidentialité</span></Link>
             <Link className={pathname === "/terms" || pathname === "/legal" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/terms"><span className="workspace-nav-icon">§</span><span>Conditions &amp; mentions</span></Link>
