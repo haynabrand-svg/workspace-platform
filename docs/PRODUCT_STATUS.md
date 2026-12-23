@@ -55,7 +55,8 @@ These checks validate the recorded commit and deployment health. They are not a 
 
 The isolated audit branch includes two focused corrections awaiting CI:
 - The Files API now builds its download URL from the named, versioned backend route, with a regression assertion.
-- Shared Studio Boards now require current workspace membership when the board belongs to a workspace. A creator who is removed from that workspace no longer retains access merely because they originally created the board; remaining members retain access and the board is not deleted. A regression test covers list, detail and update denial after removal.
+- Shared Studio Boards require current workspace membership. A creator removed from the workspace loses access, while remaining members retain access and the board is not deleted; regression coverage checks list, detail and update access.
+- Shared Boxes and Projects can now be managed only by workspace owners/admins, even when the current member originally created the resource. Personal Boxes and Projects remain manageable by their owners. Regression tests cover member denial, owner/admin access and the project `can_manage` indicator.
 
 A dedicated audit-branch CI workflow has been added, but GitHub has not returned a workflow run for the audit commits yet. The changes therefore remain unverified, unmerged and undeployed.
 
