@@ -38,22 +38,8 @@ export default function BoxesWorkspace() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    async function loadInitialBoxes() {
-      try {
-        const response = await fetch("/api/boxes", { cache: "no-store" });
-        if (!response.ok) throw new Error("Impossible de charger tes Boxes.");
-        const data: BoxItem[] = await response.json();
-        if (active) setBoxes(data);
-      } catch {
-        if (active) setError("Impossible de charger tes Boxes. Réessaie.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void loadInitialBoxes();
-    return () => { active = false; };
-  }, []);
+    void loadBoxes();
+  }, [loadBoxes]);
 
   function resetForm() {
     setName("");
