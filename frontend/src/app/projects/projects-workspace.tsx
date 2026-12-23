@@ -12,6 +12,9 @@ type ProjectFile = { id: number; project: number | null; original_name: string; 
 type LinkedNote = { id: number; box: number | null; title: string; content: string; updated_at: string };
 type LinkedPage = { id: number; box: number | null; title: string; content: string; updated_at: string };
 
+const projectStatusLabel = (status: string) => ({ planning: "Planification", active: "En cours", on_hold: "En pause", completed: "Terminé" }[status] ?? status.replaceAll("_", " "));
+const priorityLabel = (priority: string) => ({ low: "Basse", medium: "Moyenne", high: "Haute" }[priority] ?? priority);
+
 export default function ProjectsWorkspace() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
@@ -190,31 +193,31 @@ export default function ProjectsWorkspace() {
         <div className="note-editor-heading"><h3>Ajouter une tâche</h3></div>
         <label><span>Tâche</span><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="Que faut-il accomplir ?" required/></label>
         <div className="projects-fields">
-          <label><span>Projet</span><select value={taskProject} onChange={e=>{setTaskProject(e.target.value);setTaskAssignee("");setTaskAssignees([]);}} required><option value="">Choose a project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-          <label><span>Assign to</span><select value={taskAssignee} onChange={e=>setTaskAssignee(e.target.value)} disabled={!taskProject}><option value="">Unassigned</option>{taskAssignees.map(person=><option key={person.id} value={person.id}>{person.username}</option>)}</select></label>
+          <label><span>Projet</span><select value={taskProject} onChange={e=>{setTaskProject(e.target.value);setTaskAssignee("");setTaskAssignees([]);}} required><option value="">Choisir un projet</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label><span>Attribuer à</span><select value={taskAssignee} onChange={e=>setTaskAssignee(e.target.value)} disabled={!taskProject}><option value="">Non attribué</option>{taskAssignees.map(person=><option key={person.id} value={person.id}>{person.username}</option>)}</select></label>
           <label><span>Priorité</span><select value={taskPriority} onChange={e=>setTaskPriority(e.target.value)}><option value="low">Basse</option><option value="medium">Moyenne</option><option value="high">Haute</option></select></label>
           <label><span>Date limite</span><input type="date" value={taskDueDate} onChange={e=>setTaskDueDate(e.target.value)}/></label>
         </div>
         <button className="note-save-button" disabled={saving || !taskTitle.trim() || !taskProject}>Ajouter la tâche <span>→</span></button>
       </form></div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
-      <section className="notes-list-section project-file-organizer" aria-label="Organize files into projects">
-        <div className="boxes-section-title"><div><p className="eyebrow">ORGANISER LES RESSOURCES</p><h2>Organiser les fichiers par projet</h2></div><span className="boxes-count">{files.length} FILES</span></div>
-        <p className="files-limit-note">Drag a file onto a Project below to link it. On touch devices, or if you prefer, use the Project selector beside each file. This changes the file’s Project link; it does not move or duplicate the file.</p>
+      <section className="notes-list-section project-file-organizer" aria-label="Organiser les fichiers par projet">
+        <div className="boxes-section-title"><div><p className="eyebrow">ORGANISER LES RESSOURCES</p><h2>Organiser les fichiers par projet</h2></div><span className="boxes-count">{files.length} FICHIERS</span></div>
+        <p className="files-limit-note">Fais glisser un fichier sur un projet ci-dessous pour l’y associer. Sur un écran tactile, ou si tu préfères, utilise le sélecteur de projet à côté du fichier. Cela modifie son association sans déplacer ni dupliquer le fichier.</p>
         {files.length ? <div className="project-file-drop-list">{files.map(file => (
           <article className={"project-file-drop-item" + (draggedFileId === file.id ? " is-file-dragging" : "")} key={file.id} draggable={linkingFileId !== file.id}
             onDragStart={event => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("application/x-workspace-file", String(file.id)); setDraggedFileId(file.id); }}
             onDragEnd={() => { setDraggedFileId(null); setDropTargetProjectId(null); }}>
-            <div className="project-file-drop-copy"><strong>▤ {file.original_name}</strong><small>{file.project ? "Associé à " + (projects.find(item => item.id === file.project)?.name ?? "un projet") : "Not linked to un projet"}</small></div>
-            <label><span className="sr-only">Project for {file.original_name}</span><select value={file.project ? String(file.project) : ""} disabled={linkingFileId === file.id} onChange={event => void linkFileToProject(file.id, event.target.value ? Number(event.target.value) : null)}>
-              <option value="">No Project</option>{projects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            <div className="project-file-drop-copy"><strong>▤ {file.original_name}</strong><small>{file.project ? "Associé à " + (projects.find(item => item.id === file.project)?.name ?? "un projet") : "Non associé à un projet"}</small></div>
+            <label><span className="sr-only">Projet associé à {file.original_name}</span><select value={file.project ? String(file.project) : ""} disabled={linkingFileId === file.id} onChange={event => void linkFileToProject(file.id, event.target.value ? Number(event.target.value) : null)}>
+              <option value="">Aucun projet</option>{projects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select></label>
-            {linkingFileId === file.id && <small role="status">Saving…</small>}
+            {linkingFileId === file.id && <small role="status">Enregistrement…</small>}
           </article>
-        ))}</div> : <p className="files-limit-note">No files yet. Upload files in the Files library, then return here to organize them.</p>}
+        ))}</div> : <p className="files-limit-note">Aucun fichier pour le moment. Ajoute des fichiers dans la bibliothèque Fichiers, puis reviens ici pour les organiser.</p>}
       </section>
       <section className="notes-list-section" data-workspace-layout-section="project-overview"><div className="boxes-section-title"><div><p className="eyebrow">TON ESPACE DE TRAVAIL</p><h2>Vue d’ensemble des projets</h2></div></div>
-        {loading ? <p className="boxes-empty">Loading projects...</p> : projects.length === 0 ? <div className="boxes-empty"><h3>No projects yet.</h3><p>Create your first project above, then add tasks to move it forward.</p></div> : <div className="notes-list project-overview-grid">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article
+        {loading ? <p className="boxes-empty">Chargement des projets…</p> : projects.length === 0 ? <div className="boxes-empty"><h3>Aucun projet pour le moment.</h3><p>Crée ton premier projet ci-dessus, puis ajoute des tâches pour le faire avancer.</p></div> : <div className="notes-list project-overview-grid">{projects.filter(project => targetProjectId === null || project.id === targetProjectId).map(project=><article
           className={"note-card project-drop-target" + (dropTargetProjectId === project.id ? " is-drop-active" : "")}
           id={"project-" + project.id}
           key={project.id}
@@ -222,18 +225,18 @@ export default function ProjectsWorkspace() {
           onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTargetProjectId(null); }}
           onDrop={event => handleProjectDrop(event, project.id)}
         >
-          <div className="note-card-copy"><div className="library-note-meta"><span>{project.status.replace("_"," ")}</span><small>{project.priority} priority{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "Aucune description pour le moment."}</p>{dropTargetProjectId === project.id && <p className="project-drop-hint" role="status">Relâche le fichier pour l’associer à {project.name}</p>}
-          <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tasks completed</span><div className="project-progress-track"><span style={{width:`${(project.task_count ?? project.tasks.length) ? ((project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length)/(project.task_count ?? project.tasks.length))*100 : 0}%`}}/></div></div>
-          {project.box && <p className="library-note-meta">Box: {boxes.find(item=>item.id===project.box)?.name ?? "Box associée"}</p>}
-          {project.box && <div className="project-linked-files"><div className="library-note-meta"><strong>Pages &amp; Notes from {boxes.find(item=>item.id===project.box)?.name ?? "linked Box"}</strong><span>{pages.filter(page=>page.box===project.box).length} Pages · {notes.filter(note=>note.box===project.box).length} Notes</span></div>
-            {pages.filter(page=>page.box===project.box).map(page=><div className="project-task" key={`page-${page.id}`}><span>▤ {page.title}</span><Link className="box-open-button" href={`/pages?item=${page.id}`}>Open Page</Link></div>)}
-            {notes.filter(note=>note.box===project.box).map(note=><div className="project-task" key={`note-${note.id}`}><span>✎ {note.title}</span><Link className="box-open-button" href={`/notes?item=${note.id}`}>Open Note</Link></div>)}
-            {pages.every(page=>page.box!==project.box) && notes.every(note=>note.box!==project.box) && <p className="files-limit-note">No Pages or Notes are connected to this Box yet.</p>}
+          <div className="note-card-copy"><div className="library-note-meta"><span>{projectStatusLabel(project.status)}</span><small>{priorityLabel(project.priority)} priorité{project.due_date ? ` · Due ${project.due_date}` : ""}</small></div><h3>{project.name}</h3><p>{project.description || "Aucune description pour le moment."}</p>{dropTargetProjectId === project.id && <p className="project-drop-hint" role="status">Relâche le fichier pour l’associer à {project.name}</p>}
+          <div className="project-progress"><span>{project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length} / {project.task_count ?? project.tasks.length} tâches terminées</span><div className="project-progress-track"><span style={{width:`${(project.task_count ?? project.tasks.length) ? ((project.completed_task_count ?? project.tasks.filter(t=>t.status==="done").length)/(project.task_count ?? project.tasks.length))*100 : 0}%`}}/></div></div>
+          {project.box && <p className="library-note-meta">Box : {boxes.find(item=>item.id===project.box)?.name ?? "Box associée"}</p>}
+          {project.box && <div className="project-linked-files"><div className="library-note-meta"><strong>Pages et notes de {boxes.find(item=>item.id===project.box)?.name ?? "Box associée"}</strong><span>{pages.filter(page=>page.box===project.box).length} pages · {notes.filter(note=>note.box===project.box).length} notes</span></div>
+            {pages.filter(page=>page.box===project.box).map(page=><div className="project-task" key={`page-${page.id}`}><span>▤ {page.title}</span><Link className="box-open-button" href={`/pages?item=${page.id}`}>Ouvrir la page</Link></div>)}
+            {notes.filter(note=>note.box===project.box).map(note=><div className="project-task" key={`note-${note.id}`}><span>✎ {note.title}</span><Link className="box-open-button" href={`/notes?item=${note.id}`}>Ouvrir la note</Link></div>)}
+            {pages.every(page=>page.box!==project.box) && notes.every(note=>note.box!==project.box) && <p className="files-limit-note">Aucune page ni note n’est encore associée à cette Box.</p>}
           </div>}
-          <div className="project-linked-files"><div className="library-note-meta"><strong>Fichiers du projet</strong><span>{files.filter(file=>file.project===project.id).length} attached</span></div>
-            {files.filter(file=>file.project===project.id).length > 0 ? files.filter(file=>file.project===project.id).map(file=><div className="project-task" key={file.id}><span>▤ {file.original_name}</span><small>{file.size < 1024 ? `${file.size} B` : `${(file.size/1024).toFixed(1)} KB`}</small><div className="note-card-actions"><Link className="box-open-button" href={`/files?file=${file.id}`}>Preview</Link><a className="box-open-button" href={`/api/files/${file.id}/download`}>Download</a></div></div>) : <p className="files-limit-note">Aucun fichier associé pour le moment. Ajoute un fichier dans Fichiers et sélectionne ce projet.</p>}
+          <div className="project-linked-files"><div className="library-note-meta"><strong>Fichiers du projet</strong><span>{files.filter(file=>file.project===project.id).length} associés</span></div>
+            {files.filter(file=>file.project===project.id).length > 0 ? files.filter(file=>file.project===project.id).map(file=><div className="project-task" key={file.id}><span>▤ {file.original_name}</span><small>{file.size < 1024 ? `${file.size} B` : `${(file.size/1024).toFixed(1)} KB`}</small><div className="note-card-actions"><Link className="box-open-button" href={`/files?file=${file.id}`}>Prévisualiser</Link><a className="box-open-button" href={`/api/files/${file.id}/download`}>Télécharger</a></div></div>) : <p className="files-limit-note">Aucun fichier associé pour le moment. Ajoute un fichier dans Fichiers et sélectionne ce projet.</p>}
           </div>
-          {project.tasks.map(task=><div className="project-task" id={`task-${task.id}`} key={task.id}><span>{task.title}</span><small>{task.assignee_username ? `Assigned to ${task.assignee_username}` : "Non attribuée"}</small><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select><small>{task.priority}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Delete ${task.title}`}>×</button></div>)}
+          {project.tasks.map(task=><div className="project-task" id={`task-${task.id}`} key={task.id}><span>{task.title}</span><small>{task.assignee_username ? `Attribuée à ${task.assignee_username}` : "Non attribuée"}</small><select aria-label={`Statut de ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">À faire</option><option value="in_progress">En cours</option><option value="done">Terminé</option></select><small>{priorityLabel(task.priority)}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Supprimer ${task.title}`}>×</button></div>)}
           </div><div className="note-card-actions"><Link className="box-open-button" href={"/projects/"+project.id}>Ouvrir l’espace du projet →</Link><button className="box-edit-button" type="button" onClick={()=>editProject(project)}>Modifier</button><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Supprimer</button></div>
         </article>)}</div>}
       </section>
