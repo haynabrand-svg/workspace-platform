@@ -98,7 +98,7 @@ export default function CampusFlowProfileSetup() {
         </fieldset>
         {answers.starting_priority === "other" && (
           <div className="cf-profile-other">
-            <label htmlFor="cf-profile-priority-detail">Dis-nous ce que tu souhaites faire sur CampusFlow.</label>
+            <label htmlFor="cf-profile-priority-detail">Dis-nous ce que tu souhaites faire sur Campus Flow.</label>
             <textarea
               id="cf-profile-priority-detail"
               value={answers.priority_detail}
