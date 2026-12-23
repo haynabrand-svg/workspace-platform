@@ -56,6 +56,31 @@ class BoxApiTests(APITestCase):
         response = unauthenticated_client.get("/api/v1/boxes/")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+
+    def test_shared_box_creator_cannot_manage_without_admin_role(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared study", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Team box")
+
+        self.client.force_authenticate(self.other_user)
+        self.assertEqual(
+            self.client.patch(f"/api/v1/boxes/{box.id}/", {"name": "Changed"}, format="json").status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+        self.assertEqual(self.client.delete(f"/api/v1/boxes/{box.id}/").status_code, status.HTTP_403_FORBIDDEN)
+        box.refresh_from_db()
+        self.assertEqual(box.name, "Team box")
+
+        self.client.force_authenticate(self.user)
+        self.assertEqual(
+            self.client.patch(f"/api/v1/boxes/{box.id}/", {"name": "Admin update"}, format="json").status_code,
+            status.HTTP_200_OK,
+        )
+
+
     def test_create_box_rejects_unsupported_color(self):
         response = self.client.post(
             "/api/v1/boxes/",
