@@ -29,7 +29,6 @@ export default function WorkspaceShell({
   const searchParams = useSearchParams();
   const journeyTab = searchParams.get("tab") || "dashboard";
   const effectiveBackHref = backHref ?? (activeSection === "home" ? undefined : "/");
-  const profileActive = activeSection === "profile" || pathname.startsWith("/guide") || pathname === "/privacy" || pathname === "/terms" || pathname === "/legal" || pathname.startsWith("/feedback");
 
   return (
     <div className="workspace-shell">
