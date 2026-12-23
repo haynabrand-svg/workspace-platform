@@ -4,7 +4,7 @@ import "./globals.css";
 import QuickCapture from "./quick-capture";
 import FocusMode from "./focus-mode";
 import PagePersonalization from "./page-personalization";
-import Campus FlowOnboarding from "./campusflow-onboarding";
+import CampusFlowOnboarding from "./campusflow-onboarding";
 
 export const metadata: Metadata = {
   title: { default: "Campus Flow", template: "%s | Campus Flow" },
@@ -23,7 +23,7 @@ export default async function RootLayout({
     <html lang="fr">
       <body>
         {children}
-        {authenticated ? <><QuickCapture /><FocusMode /><PagePersonalization /><Campus FlowOnboarding /></> : null}
+        {authenticated ? <><QuickCapture /><FocusMode /><PagePersonalization /><CampusFlowOnboarding /></> : null}
       </body>
     </html>
   );
