@@ -1,5 +1,6 @@
 from django.db.models import Sum
 from rest_framework import serializers
+from rest_framework.reverse import reverse
 
 from apps.boxes.models import Box
 from apps.projects.models import Project
@@ -44,8 +45,9 @@ class FileAssetSerializer(serializers.ModelSerializer):
 
     def get_download_url(self, obj):
         request = self.context.get("request")
-        path = f"/api/files/{obj.id}/download"
-        return request.build_absolute_uri(path) if request else path
+        if not request:
+            return reverse("file-download", kwargs={"pk": obj.pk})
+        return reverse("file-download", kwargs={"pk": obj.pk}, request=request)
 
     def _can_access_resource(self, obj, user):
         workspace_id = getattr(obj, "workspace_id", None)
