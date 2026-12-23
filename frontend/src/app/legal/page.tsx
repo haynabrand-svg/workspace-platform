@@ -1,0 +1,5 @@
+import type { Metadata } from "next";
+import LegalShell from "../legal-shell";
+import Link from "next/link";
+export const metadata: Metadata = { title: "Mentions légales", description: "Informations relatives à l’éditeur et à l’hébergement de CampusFlow." };
+export default function LegalPage() { return <LegalShell title="Mentions légales"><main className="legal-page"><Link href="/">← CampusFlow</Link><h1>Mentions légales</h1><h2>Éditeur</h2><p>Nom ou raison sociale, forme juridique, adresse et coordonnées de l’éditeur : à compléter et vérifier par le responsable de CampusFlow.</p><h2>Hébergement</h2><p>Application actuellement hébergée sur Railway. Les coordonnées légales complètes de l’hébergeur et les informations contractuelles applicables doivent être ajoutées par l’exploitant.</p><h2>Contact</h2><p>Une adresse de contact officielle doit être publiée ici avant l’ouverture du service au public.</p><p className="legal-notice">Les champs d’identité et de contact ne sont pas inventés. Ces mentions doivent être complétées avec les informations exactes de l’entité exploitante avant mise en production publique.</p></main></LegalShell>; }

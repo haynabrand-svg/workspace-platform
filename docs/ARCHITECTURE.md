@@ -1,3 +1,5 @@
+> **Accepted architecture decision:** see [ADR-0001](decisions/ADR-0001-campusflow-mvp-stack.md). The chosen MVP stack is Next.js + TypeScript, Django REST Framework, PostgreSQL and Railway hosting. The architecture below describes the broader codebase and future modules; it must not be read as an MVP delivery commitment.
+
 # Workspace Platform — System Architecture
 
 ## 1. Architectural approach

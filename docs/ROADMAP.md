@@ -1,98 +1,24 @@
-# Product Roadmap
+# CampusFlow MVP roadmap
 
-## Guiding approach
+Planning baseline: 20 December 2026. Dates are target windows, not public launch promises. A phase advances only when its acceptance criteria pass.
 
-Deliver a small, coherent and reliable product before expanding its scope. Each phase must have working acceptance criteria. Future ideas are not commitments to implement immediately.
+## Product decision
+CampusFlow is for individual students in the first release. MVP scope is limited to account/authentication, Boxes, Notes and Files. All other product modules are deferred.
 
-## Phase 0 — Product and technical foundations
+## Phases and measurable acceptance criteria
 
-- Product overview and architecture documentation.
-- Conceptual data model and ownership rules.
-- Security and permission principles.
-- Repository conventions.
-- Technology proof of concept.
-- Development and test environments.
+| Phase | Target dates | Deliverable | Acceptance criteria |
+|---|---|---|---|
+| 0. Product foundation | 20–27 Dec 2026 | Product name, student target, ADR, schema, API contract, repo hygiene | ADR accepted; 4 MVP modules listed; no conflicting brand in user-facing pages; docs and setup examples present |
+| 1. Accounts | 28 Dec 2026–10 Jan 2027 | Registration, login, logout, session handling | 100% of auth tests pass; password min 10 chars; login throttle 10/min; registration 5/hour; refresh 7 days; access token 15 min |
+| 2. Boxes | 11–17 Jan 2027 | Personal Box CRUD | Student can create, list, edit and delete own Box; 100% cross-account denial tests pass; p95 list response under 500 ms on reference staging dataset |
+| 3. Notes | 18–24 Jan 2027 | Notes CRUD and optional Box association | Create/edit/delete and autosave or explicit save reliable; linked Box must have same owner; zero cross-user data leaks in test suite |
+| 4. Files | 25 Jan–7 Feb 2027 | Private upload, list, download, delete | Max 5 MiB/file; quota 25 MiB/account initially; MIME/extension validation; unauthorized download denied; upload/download test coverage |
+| 5. Student pilot | 8–21 Feb 2027 | Mobile, slow-network and privacy hardening | Core flows usable at 360 px width; no horizontal overflow; loading/error/retry states; key pages usable at throttled 1.6 Mbps; Lighthouse mobile performance target ≥ 80 on staging |
+| 6. Release review | 22–28 Feb 2027 | Backups, restore test, legal/privacy review, security review | Restore drill successful; no high/critical unresolved security finding; privacy notice approved for Senegal use; pilot feedback triaged |
 
-**Exit criteria:** the team can run the application locally, apply database migrations and execute automated tests.
+## MVP exclusions
+Projects, tasks, calendar, sharing, collaboration, workspaces, comments, notifications, AI, opportunity catalogue, design studio and enterprise administration are future-phase ideas, not MVP commitments.
 
-## Phase 1 — MVP foundation
-
-### Identity and spaces
-- Account registration and login.
-- Personal Space.
-- Workspace creation and membership.
-- Basic roles and invitations.
-- Server-side authorization.
-
-### Organization
-- Boxes.
-- Folders and subfolders.
-- Internal file upload, listing, preview where supported and download.
-- Pages and notes.
-- Basic Box layout and customization.
-
-### Productivity
-- Projects.
-- Tasks, subtasks and priorities.
-- Basic due dates and calendar view.
-
-### Collaboration
-- Resource sharing.
-- Contextual comments.
-- Basic notifications and activity history.
-
-### Navigation and settings
-- Classic keyword search across accessible resources.
-- Account and profile settings.
-- Basic privacy and session controls.
-- Responsive web interface.
-
-**Exit criteria:** an individual can organize personal work; a small team can collaborate in a Workspace; private data remains isolated; critical workflows have automated tests.
-
-## Phase 2 — Usability and collaboration improvements
-
-- Full Messenger: direct messages, group conversations and channels.
-- More complete calendar and reminders.
-- Advanced activity and notification preferences.
-- Better file previews and version history.
-- Improved real-time updates.
-- PWA and selected offline capabilities.
-
-## Phase 3 — Integrations and extensibility
-
-- Google Drive, Dropbox and OneDrive connections.
-- Selective external file search and references.
-- Advanced offline synchronization.
-- Custom block creator.
-- Controlled automation builder.
-- More advanced Workspace and Organization administration.
-
-## Phase 4 — Optional intelligent features
-
-Only after the core platform is stable and only if the product direction still supports it:
-- Contextual AI assistant.
-- Semantic search.
-- AI Studio and custom assistants.
-- Supervised agents and approved actions.
-
-AI functionality must be optional, permission-aware, auditable and subject to clear usage limits. The core product must remain fully usable without it.
-
-## Explicit non-goals for the MVP
-
-- Microservices.
-- Multi-agent AI.
-- Complex automation engine.
-- Native mobile applications.
-- Enterprise billing suite.
-- Full offline-first collaboration.
-- Every possible third-party integration.
-
-## Prioritization rule
-
-Prioritize work that:
-1. Enables a complete user workflow.
-2. Protects data and permissions.
-3. Reduces architectural rework.
-4. Can be tested and maintained by a small development effort.
-
-Do not add a feature merely because it is technically interesting.
+## Release gate
+No public launch until authentication recovery/verification decisions, personal-data obligations, file storage security, backups and access-control tests are reviewed. A roadmap date does not override a failed release gate.
