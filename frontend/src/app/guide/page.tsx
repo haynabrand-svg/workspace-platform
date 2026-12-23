@@ -11,15 +11,15 @@ export default function UserGuidePage() {
         <div className="dashboard-content">
           <section className="welcome-section">
             <div>
-              <p className="eyebrow">CAMPUSFLOW · BIEN DÉMARRER</p>
+              <p className="eyebrow">CAMPUS FLOW · BIEN DÉMARRER</p>
               <h1>Sache où aller.<br /><span>Et quoi faire.</span></h1>
-              <p className="welcome-copy">Ce guide présente les espaces essentiels de CampusFlow et les premières actions à effectuer. Tu n’as pas besoin de tout utiliser en même temps.</p>
+              <p className="welcome-copy">Ce guide présente les espaces essentiels de Campus Flow et les premières actions à effectuer. Tu n’as pas besoin de tout utiliser en même temps.</p>
             </div>
             <div className="welcome-aside" aria-hidden="true"><span className="welcome-mark">?</span><span className="welcome-aside-caption">COMMENCER PETIT<br />AVANCER À TON RYTHME</span></div>
           </section>
           <section className="dashboard-panel">
             <div className="panel-heading">
-              <div><p className="eyebrow">COMMENCER ICI</p><h2>Suivre la visite guidée</h2><p className="studio-muted">Une courte présentation des espaces principaux de CampusFlow.</p></div>
+              <div><p className="eyebrow">COMMENCER ICI</p><h2>Suivre la visite guidée</h2><p className="studio-muted">Une courte présentation des espaces principaux de Campus Flow.</p></div>
               <Link className="panel-link" href="/?tour=1">Revoir la présentation →</Link>
             </div>
             <div className="panel-heading"><div><p className="eyebrow">GUIDE PAR ESPACE</p><h2>À quoi sert chaque espace</h2></div></div>
