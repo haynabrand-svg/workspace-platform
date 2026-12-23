@@ -1,8 +1,8 @@
-# CampusFlow
+# Campus Flow
 
 **L’espace numérique personnel des étudiants pour organiser leurs études, leurs notes et leurs fichiers.**
 
-CampusFlow est conçu d’abord pour les étudiants. Le premier MVP est volontairement limité à quatre fonctions : compte et connexion, Boxes, Notes et Fichiers. Les autres modules présents dans le prototype sont des pistes futures et ne constituent pas une promesse de livraison du MVP.
+Campus Flow est conçu d’abord pour les étudiants. Le premier MVP est volontairement limité à quatre fonctions : compte et connexion, Boxes, Notes et Fichiers. Les autres modules présents dans le prototype sont des pistes futures et ne constituent pas une promesse de livraison du MVP.
 
 ## MVP : périmètre retenu
 
@@ -69,8 +69,8 @@ Ces valeurs sont des paramètres techniques initiaux, pas une certification de s
 
 ## Protection des données au Sénégal
 
-CampusFlow doit faire l’objet d’une analyse de conformité à la loi sénégalaise n° 2008-12 du 25 janvier 2008 et à ses textes d’application avant tout lancement public. L’identité du responsable de traitement, les finalités, durées de conservation, sous-traitants, transferts internationaux et formalités applicables auprès de la CDP doivent être confirmés. Voir la [CDP](https://www.cdp.sn/commission/presentation) et les [textes réglementaires](https://www.cdp.sn/legislation/textes-reglementaires). Ce dépôt ne constitue pas un avis juridique.
+Campus Flow doit faire l’objet d’une analyse de conformité à la loi sénégalaise n° 2008-12 du 25 janvier 2008 et à ses textes d’application avant tout lancement public. L’identité du responsable de traitement, les finalités, durées de conservation, sous-traitants, transferts internationaux et formalités applicables auprès de la CDP doivent être confirmés. Voir la [CDP](https://www.cdp.sn/commission/presentation) et les [textes réglementaires](https://www.cdp.sn/legislation/textes-reglementaires). Ce dépôt ne constitue pas un avis juridique.
 
 ## État et gouvernance
 
-Le développement courant est sur `prototype/foundation`. Ne pas fusionner vers `main` sans décision explicite de release. Le dépôt s’appelle encore `workspace-platform` pour des raisons de slug GitHub ; le nom du produit et de l’interface est **CampusFlow**.
+Le développement courant est sur `prototype/foundation`. Ne pas fusionner vers `main` sans décision explicite de release. Le dépôt s’appelle encore `workspace-platform` pour des raisons de slug GitHub ; le nom du produit et de l’interface est **Campus Flow**.
