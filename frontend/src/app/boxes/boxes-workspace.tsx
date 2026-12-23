@@ -38,7 +38,8 @@ export default function BoxesWorkspace() {
   }, []);
 
   useEffect(() => {
-    void loadBoxes();
+    const timer = window.setTimeout(() => { void loadBoxes(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadBoxes]);
 
   function resetForm() {
