@@ -81,7 +81,8 @@ export default function BoxDetail({ id }: { id: string }) {
   }, [id]);
 
   useEffect(() => {
-    void loadNotes();
+    const timer = window.setTimeout(() => { void loadNotes(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadNotes]);
 
   function resetNoteForm() {
