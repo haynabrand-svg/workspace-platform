@@ -41,7 +41,7 @@ export default function RichTextEditor({ value, onChange, placeholder = "Start w
 
   useEffect(() => {
     if (editorRef.current) editorRef.current.innerHTML = cleanEditorHtml(value);
-  }, []);
+  }, [value]);
 
   function runCommand(command: string, argument?: string) {
     editorRef.current?.focus();
