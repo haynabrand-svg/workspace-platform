@@ -59,6 +59,9 @@ export default function WorkspaceShell({
                 <span className="workspace-nav-icon">{item.icon}</span><span>{item.label}</span>
               </Link>
             ))}
+            <Link className={pathname.startsWith("/projects") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/projects">
+              <span className="workspace-nav-icon">◇</span><span>Mes projets</span>
+            </Link>
           </div>
           <div className="workspace-nav-group">
             <p className="workspace-nav-heading">04 · COMPTE</p>
