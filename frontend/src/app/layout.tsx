@@ -4,11 +4,11 @@ import "./globals.css";
 import QuickCapture from "./quick-capture";
 import FocusMode from "./focus-mode";
 import PagePersonalization from "./page-personalization";
-import CampusFlowOnboarding from "./campusflow-onboarding";
+import Campus FlowOnboarding from "./campusflow-onboarding";
 
 export const metadata: Metadata = {
-  title: { default: "CampusFlow", template: "%s | CampusFlow" },
-  description: "CampusFlow rassemble tes Boxes, tes notes et tes fichiers dans un espace personnel simple et organisé.",
+  title: { default: "Campus Flow", template: "%s | Campus Flow" },
+  description: "Campus Flow rassemble tes Boxes, tes notes et tes fichiers dans un espace personnel simple et organisé.",
 };
 
 export default async function RootLayout({
@@ -23,7 +23,7 @@ export default async function RootLayout({
     <html lang="fr">
       <body>
         {children}
-        {authenticated ? <><QuickCapture /><FocusMode /><PagePersonalization /><CampusFlowOnboarding /></> : null}
+        {authenticated ? <><QuickCapture /><FocusMode /><PagePersonalization /><Campus FlowOnboarding /></> : null}
       </body>
     </html>
   );
