@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import WorkspaceShell from "./workspace-shell";
-import CampusFlowOnboarding from "./campusflow-onboarding";
-import CampusFlowProfileSetup from "./campusflow-profile-setup";
+import Campus FlowOnboarding from "./campusflow-onboarding";
+import Campus FlowProfileSetup from "./campusflow-profile-setup";
 import { backendFetch } from "@/lib/backend";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
@@ -33,10 +33,10 @@ export default async function HomePage() {
   if (!cookieStore.get("workspace_access") && !cookieStore.get("workspace_refresh")) {
     return (
       <main className="public-home">
-        <nav className="public-nav"><Link className="brand" href="/">CampusFlow<span>.</span></Link><div><Link href="/login">Se connecter</Link><Link className="public-cta" href="/register">Créer un compte</Link></div></nav>
-        <section className="public-hero"><p className="eyebrow">TON ESPACE ÉTUDIANT, À TON RYTHME</p><h1>Un espace clair<br/><span>pour avancer.</span></h1><p className="public-lead">CampusFlow réunit tes espaces, tes notes et tes fichiers dans un environnement simple, personnel et facile à retrouver.</p><div className="public-actions"><Link className="public-cta" href="/register">Commencer gratuitement →</Link><Link href="/login">J’ai déjà un compte</Link></div></section>
+        <nav className="public-nav"><Link className="brand" href="/">Campus Flow<span>.</span></Link><div><Link href="/login">Se connecter</Link><Link className="public-cta" href="/register">Créer un compte</Link></div></nav>
+        <section className="public-hero"><p className="eyebrow">TON ESPACE ÉTUDIANT, À TON RYTHME</p><h1>Un espace clair<br/><span>pour avancer.</span></h1><p className="public-lead">Campus Flow réunit tes espaces, tes notes et tes fichiers dans un environnement simple, personnel et facile à retrouver.</p><div className="public-actions"><Link className="public-cta" href="/register">Commencer gratuitement →</Link><Link href="/login">J’ai déjà un compte</Link></div></section>
         <section className="public-benefits"><article><span>01</span><h2>Boxes</h2><p>Crée des espaces pour organiser tes cours, tes idées ou tes ressources.</p></article><article><span>02</span><h2>Notes</h2><p>Capture tes idées et retrouve tes écrits au même endroit.</p></article><article><span>03</span><h2>Files</h2><p>Rassemble tes documents et ressources dans une bibliothèque personnelle.</p></article></section>
-        <footer className="public-footer"><b>CampusFlow.</b><span>Un espace pour apprendre, organiser et construire.</span><div><Link href="/terms">Conditions</Link><Link href="/privacy">Confidentialité</Link><Link href="/legal">Mentions légales</Link></div></footer>
+        <footer className="public-footer"><b>Campus Flow.</b><span>Un espace pour apprendre, organiser et construire.</span><div><Link href="/terms">Conditions</Link><Link href="/privacy">Confidentialité</Link><Link href="/legal">Mentions légales</Link></div></footer>
       </main>
     );
   }
@@ -48,8 +48,8 @@ export default async function HomePage() {
 
   return (
     <WorkspaceShell activeSection="home" pageTitle="Tableau de bord" isStaff={data.is_staff}>
-      <CampusFlowOnboarding />
-      <CampusFlowProfileSetup />
+      <Campus FlowOnboarding />
+      <Campus FlowProfileSetup />
       <div className="dashboard-content hub-content">
           <section className="hub-welcome">
             <div><p className="eyebrow">BIENVENUE DANS TON ESPACE</p><h1>Bonjour,<br/><span>prête à avancer ?</span></h1><p>Tout ce que tu organises ici reste à portée de main. Choisis simplement par où commencer.</p></div>
