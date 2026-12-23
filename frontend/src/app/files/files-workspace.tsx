@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import WorkspaceShell from "../workspace-shell";
+import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 
 type Folder = { id: number; name: string; parent: number | null };
 type Box = { id: number; name: string };
@@ -145,7 +146,8 @@ export default function FilesWorkspace() {
 
   return <WorkspaceShell activeSection="files" pageTitle="Fichiers">
     <main className="boxes-page">
-    <div className="boxes-content">
+    <div className="boxes-content" id="files-layout-container">
+      <WorkspaceLayoutCustomizer storageKey="workspace-files-layout" pageLabel="PAGE FICHIERS" containerId="files-layout-container" sections={[{ id: "file-upload", label: "Ajouter un fichier" }, { id: "folder-create", label: "Créer un dossier" }, { id: "file-library", label: "Bibliothèque" }]} />
       <p className="eyebrow">BIBLIOTHÈQUE DE FICHIERS</p>
       <div className="boxes-heading"><div><h1>Fichiers<span>.</span></h1><p className="boxes-intro">Rassemble tes documents et organise-les dans des dossiers ou des Boxes.</p></div><span className="boxes-count">{assets.length} FICHIERS ICI</span></div>
       <div className="box-content-panel" data-workspace-layout-section="file-upload">
