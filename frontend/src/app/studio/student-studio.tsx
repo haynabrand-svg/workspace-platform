@@ -32,7 +32,7 @@ export default function StudentStudio() {
 
   const loadBoards = useCallback(async () => {
     const [boardResponse, workspaceResponse] = await Promise.all([fetch("/api/studio/boards", { cache: "no-store" }), fetch("/api/workspaces", { cache: "no-store" })]);
-    if (!boardResponse.ok) throw new Error("Your boards could not be loaded.");
+    if (!boardResponse.ok) throw new Error("Tes tableaux could not be loaded.");
     const boardData = await boardResponse.json() as Board[];
     setBoards(boardData);
     if (workspaceResponse.ok) setWorkspaces(await workspaceResponse.json() as Workspace[]);
@@ -45,13 +45,13 @@ export default function StudentStudio() {
       fetch("/api/studio/boards", { cache: "no-store" }),
       fetch("/api/workspaces", { cache: "no-store" }),
     ]).then(async ([boardResponse, workspaceResponse]) => {
-      if (!boardResponse.ok) throw new Error("Your boards could not be loaded.");
+      if (!boardResponse.ok) throw new Error("Tes tableaux could not be loaded.");
       const boardData = await boardResponse.json() as Board[];
       const workspaceData = workspaceResponse.ok ? await workspaceResponse.json() as Workspace[] : [];
       if (!mounted) return;
       setBoards(boardData);
       setWorkspaces(workspaceData);
-    }).catch(err => { if (mounted) setError(err instanceof Error ? err.message : "Student Studio could not be loaded."); });
+    }).catch(err => { if (mounted) setError(err instanceof Error ? err.message : "Studio étudiant could not be loaded."); });
     return () => { mounted = false; };
   }, []);
 
@@ -100,7 +100,7 @@ export default function StudentStudio() {
       const response = await fetch("/api/studio/boards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: "Untitled board", workspace: workspaceId || null }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "The board could not be created.");
-      await loadBoards(); setActive(data); setTitle(data.title); setItems([]); setSlides(data.slides || []); setActiveSlideId(null); setStudioMode("board"); setDirty(false); setSelected(null); setMessage("New board created.");
+      await loadBoards(); setActive(data); setTitle(data.title); setItems([]); setSlides(data.slides || []); setActiveSlideId(null); setStudioMode("board"); setDirty(false); setSelected(null); setMessage("Nouveau tableau created.");
     } catch (err) { setError(err instanceof Error ? err.message : "Board creation failed."); }
     finally { setBusy(false); }
   }
@@ -168,23 +168,23 @@ export default function StudentStudio() {
       <nav className="side-nav">
         <Link className="nav-link" href="/">⌂ Overview</Link>
         <Link className="nav-link" href="/projects">◷ Projects</Link>
-        <Link className="nav-link" href="/workspaces">◎ Shared Workspaces</Link>
-        <Link className="nav-link active" href="/studio">✎ Student Studio</Link>\n        <Link className="nav-link" href="/design">▧ Design Studio</Link>\n        <Link className="nav-link" href="/ai">✧ AI providers</Link>
+        <Link className="nav-link" href="/workspaces">◎ Espaces partagés</Link>
+        <Link className="nav-link active" href="/studio">✎ Studio étudiant</Link>\n        <Link className="nav-link" href="/design">▧ Studio de création</Link>\n        <Link className="nav-link" href="/ai">✧ Fournisseurs IA</Link>
       </nav>
       <div className="sidebar-bottom"><div className="sidebar-label">STUDIO</div><p className="sidebar-caption">A space to sketch, map and develop ideas.</p></div>
     </aside>
     <main className="main-content studio-main">
-      <header className="topbar"><div><p className="topbar-kicker">CREATE & THINK</p><p className="topbar-title">Student Studio</p></div><LogoutButton /></header>
+      <header className="topbar"><div><p className="topbar-kicker">CREATE & THINK</p><p className="topbar-title">Studio étudiant</p></div><LogoutButton /></header>
       <div className={active ? "studio-content studio-fullscreen" : "studio-content"}>
-        <section className="studio-intro" style={active ? { display: "none" } : undefined}><div><p className="eyebrow">YOUR CREATIVE WORKSPACE</p><h1>Think it. Map it.<br/><span>Make it visible.</span></h1><p>Build visual notes, diagrams and early project ideas. Boards save to your account or a shared Workspace.</p></div><div className="studio-create"><label htmlFor="studio-workspace">Save new board in</label><select id="studio-workspace" value={workspaceId} onChange={e => setWorkspaceId(e.target.value)}><option value="">My personal space</option>{workspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}</select><button onClick={createBoard} disabled={busy}>＋ New board</button></div></section>
+        <section className="studio-intro" style={active ? { display: "none" } : undefined}><div><p className="eyebrow">TON ESPACE CRÉATIF</p><h1>Imagine. Organise.<br/><span>Donne forme à tes idées.</span></h1><p>Crée des notes visuelles, des schémas et des premières idées de projet. Les tableaux sont enregistrés dans ton espace personnel ou dans un espace partagé.</p></div><div className="studio-create"><label htmlFor="studio-workspace">Enregistrer le tableau dans</label><select id="studio-workspace" value={workspaceId} onChange={e => setWorkspaceId(e.target.value)}><option value="">Mon espace personnel</option>{workspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}</select><button onClick={createBoard} disabled={busy}>＋ Nouveau tableau</button></div></section>
         <div className="studio-layout" style={active ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>
-          <aside className="studio-board-list" style={active ? { display: "none" } : undefined}><h2>Your boards</h2>{boards.length ? boards.map(board => <button key={board.id} className={active?.id === board.id ? "studio-board-choice active" : "studio-board-choice"} onClick={() => void openBoard(board)}><strong>{board.title}</strong><small>{board.workspace_name || "Personal board"}</small></button>) : <p className="studio-muted">No boards yet. Create your first one.</p>}</aside>
+          <aside className="studio-board-list" style={active ? { display: "none" } : undefined}><h2>Tes tableaux</h2>{boards.length ? boards.map(board => <button key={board.id} className={active?.id === board.id ? "studio-board-choice active" : "studio-board-choice"} onClick={() => void openBoard(board)}><strong>{board.title}</strong><small>{board.workspace_name || "Personal board"}</small></button>) : <p className="studio-muted">Aucun tableau pour le moment. Crée ton premier tableau.</p>}</aside>
           <section className="studio-editor">
             {active ? <>
-              <div className="studio-editor-head">{active ? <button type="button" className="design-export-button" onClick={() => { if (dirty && !window.confirm("Leave the editor and discard your unsaved changes? Save first if you want to keep them.")) return; setActive(null); setSelected(null); }}>← All boards</button> : null}<input aria-label="Board title" value={title} maxLength={140} onChange={e => { setTitle(e.target.value); setDirty(true); }} /><div><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Unsaved changes" : "Saved"}</span><button className="studio-save" onClick={saveBoard} disabled={busy || !dirty}>{busy ? "Saving…" : "Save board"}</button></div></div>
-              <div className="studio-mode-tabs"><button className={studioMode === "board" ? "active" : ""} onClick={() => setStudioMode("board")}>Whiteboard</button><button className={studioMode === "presentation" ? "active" : ""} onClick={() => { setStudioMode("presentation"); if (!slides.length) { const first = { id: crypto.randomUUID(), title: "Title slide", body: "Introduce your idea…", notes: "" }; setSlides([first]); setActiveSlideId(first.id); setDirty(true); } }}>Presentation</button></div>
+              <div className="studio-editor-head">{active ? <button type="button" className="design-export-button" onClick={() => { if (dirty && !window.confirm("Leave the editor and discard your unsaved changes? Save first if you want to keep them.")) return; setActive(null); setSelected(null); }}>← Tous les tableaux</button> : null}<input aria-label="Board title" value={title} maxLength={140} onChange={e => { setTitle(e.target.value); setDirty(true); }} /><div><span className={dirty ? "studio-unsaved" : "studio-saved"}>{dirty ? "Modifications non enregistrées" : "Enregistré"}</span><button className="studio-save" onClick={saveBoard} disabled={busy || !dirty}>{busy ? "Saving…" : "Enregistrer le tableau"}</button></div></div>
+              <div className="studio-mode-tabs"><button className={studioMode === "board" ? "active" : ""} onClick={() => setStudioMode("board")}>Tableau blanc</button><button className={studioMode === "presentation" ? "active" : ""} onClick={() => { setStudioMode("presentation"); if (!slides.length) { const first = { id: crypto.randomUUID(), title: "Title slide", body: "Introduce your idea…", notes: "" }; setSlides([first]); setActiveSlideId(first.id); setDirty(true); } }}>Présentation</button></div>
               {studioMode === "board" ? <>
-              <div className="studio-toolbar"><span>ADD TO BOARD</span><button onClick={() => addItem("note")}>▤ Sticky note</button><button onClick={() => addItem("text")}>T Text</button><button onClick={() => addItem("rect")}>□ Rectangle</button><button onClick={() => addItem("circle")}>○ Circle</button><button onClick={() => addItem("line")}>／ Connector</button>{selected && <button className="studio-delete-item" onClick={() => { setItems(current => current.filter(item => item.id !== selected)); setSelected(null); setDirty(true); }}>Delete selected</button>}</div>
+              <div className="studio-toolbar"><span>AJOUTER AU TABLEAU</span><button onClick={() => addItem("note")}>▤ Note</button><button onClick={() => addItem("text")}>T Text</button><button onClick={() => addItem("rect")}>□ Rectangle</button><button onClick={() => addItem("circle")}>○ Circle</button><button onClick={() => addItem("line")}>／ Connecteur</button>{selected && <button className="studio-delete-item" onClick={() => { setItems(current => current.filter(item => item.id !== selected)); setSelected(null); setDirty(true); }}>Supprimer la sélection</button>}</div>
               <div className="studio-canvas-wrap"><svg ref={svgRef} viewBox="0 0 1000 650" className="studio-canvas" role="img" aria-label="Editable visual board" onPointerMove={movePointer} onPointerUp={() => { dragRef.current = null; }} onPointerLeave={() => { dragRef.current = null; }} onPointerDown={() => setSelected(null)}>
                 <defs><pattern id="studio-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#dfe4da"/></pattern></defs><rect width="1000" height="650" fill="url(#studio-dots)"/>
                 {items.map(item => <g key={item.id} onPointerDown={event => startDrag(event, item)} className="studio-canvas-object" style={{ cursor: "grab" }}>
