@@ -90,7 +90,7 @@ export default async function HomePage() {
               return event.event_type === "deleted" ? <div className="activity-item" key={event.id}>{content}</div> : <Link className="activity-item" href={event.url} key={event.id}>{content}</Link>;
             })}</div> : <div className="dashboard-empty"><p>Ton activité apparaîtra ici.</p><small>Les changements récents seront regroupés dans cette section.</small></div>}
           </section>
-          <footer className="dashboard-footer"><span>CAMPUSFLOW</span><span>Un espace clair, à ton rythme.</span></footer>
+          <footer className="dashboard-footer"><span>CAMPUS FLOW</span><span>Un espace clair, à ton rythme.</span></footer>
       </div>
     </WorkspaceShell>
   );
