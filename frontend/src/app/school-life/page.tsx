@@ -113,8 +113,8 @@ export default function SchoolLifePage() {
   const calendarLabel=calendarMode==="week"?weekLabel:monthLabel;
   return <main className="app-shell">
     <aside className="sidebar">
-      <Link className="brand" href="/">CampusFlow<span>.</span></Link>
-      <p className="sidebar-caption">YOUR STUDENT SPACE</p>
+      <Link className="brand" href="/">Campus Flow<span>.</span></Link>
+      <p className="sidebar-caption">TON ESPACE ÉTUDIANT</p>
       <nav className="sidebar-nav">
         <Link className="nav-link" href="/">⌂ Overview</Link>
         <Link className="nav-link" href="/journey">✦ Student Journey</Link>
