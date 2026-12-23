@@ -141,3 +141,39 @@ class FilesAPITests(APITestCase):
         upload = SimpleUploadedFile("large.bin", b"x" * (FileAsset.MAX_FILE_SIZE + 1))
         response = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
         self.assertEqual(response.status_code, 400)
+
+
+    def test_shared_file_creator_cannot_manage_without_admin_role(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared files", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Team box")
+        asset = FileAsset.objects.create(
+            owner=self.other, box=box, original_name="team.txt", size=1, data=b"x",
+        )
+
+        self.client.force_authenticate(self.other)
+        denied = self.client.patch(f"/api/v1/files/{asset.id}/", {"box": box.id}, format="json")
+        self.assertEqual(denied.status_code, 403)
+        denied_delete = self.client.delete(f"/api/v1/files/{asset.id}/")
+        self.assertEqual(denied_delete.status_code, 403)
+        self.assertTrue(FileAsset.objects.filter(pk=asset.pk).exists())
+
+        self.client.force_authenticate(self.user)
+        allowed = self.client.patch(f"/api/v1/files/{asset.id}/", {"box": box.id}, format="json")
+        self.assertEqual(allowed.status_code, 200)
+
+
+    def test_file_owner_can_manage_their_personal_file(self):
+        asset = FileAsset.objects.create(
+            owner=self.user, original_name="personal.txt", size=1, data=b"x",
+        )
+        response = self.client.patch(
+            f"/api/v1/files/{asset.id}/", {"original_name": "renamed.txt"}, format="json"
+        )
+        self.assertEqual(response.status_code, 200)
+
+
