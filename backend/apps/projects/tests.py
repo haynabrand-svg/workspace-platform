@@ -75,6 +75,33 @@ class ProjectAPITests(APITestCase):
         self.assertEqual(deleted.status_code, 204)
         self.assertFalse(Project.objects.filter(id=project.id).exists())
 
+
+    def test_shared_project_creator_cannot_manage_without_admin_role(self):
+        workspace = Workspace.objects.create(name="Shared projects", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        project = Project.objects.create(owner=self.other, workspace=workspace, name="Shared research")
+
+        self.client.force_authenticate(self.other)
+        detail = self.client.get(f"/api/v1/projects/{project.id}/")
+        self.assertEqual(detail.status_code, 200)
+        self.assertFalse(detail.data["can_manage"])
+        self.assertEqual(
+            self.client.patch(f"/api/v1/projects/{project.id}/", {"name": "Changed"}, format="json").status_code,
+            403,
+        )
+        self.assertEqual(self.client.delete(f"/api/v1/projects/{project.id}/").status_code, 403)
+        project.refresh_from_db()
+        self.assertEqual(project.name, "Shared research")
+
+        self.client.force_authenticate(self.user)
+        self.assertTrue(self.client.get(f"/api/v1/projects/{project.id}/").data["can_manage"])
+        self.assertEqual(
+            self.client.patch(f"/api/v1/projects/{project.id}/", {"name": "Admin update"}, format="json").status_code,
+            200,
+        )
+
+
     def test_owner_can_assign_a_project_specific_role(self):
         project = Project.objects.create(owner=self.user, name="Team project")
         response = self.client.patch(
