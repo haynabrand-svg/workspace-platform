@@ -38,10 +38,11 @@ function cleanEditorHtml(input: string) {
 
 export default function RichTextEditor({ value, onChange, placeholder = "Start writing..." }: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const initialValueRef = useRef(value);
 
   useEffect(() => {
-    if (editorRef.current) editorRef.current.innerHTML = cleanEditorHtml(value);
-  }, [value]);
+    if (editorRef.current) editorRef.current.innerHTML = cleanEditorHtml(initialValueRef.current);
+  }, []);
 
   function runCommand(command: string, argument?: string) {
     editorRef.current?.focus();
