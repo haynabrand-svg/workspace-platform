@@ -71,13 +71,13 @@ export default function SchoolLifePage() {
       const response=await fetch("/api/study/items",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
       const data=await response.json();
       if(!response.ok) throw new Error(data.detail||"L’élément scolaire n’a pas pu être enregistré.");
-      setItemForm(emptyItem);setNotice("Ajoutered to your academic planner.");await load();
+      setItemForm(emptyItem);setNotice("Ajouté à ton agenda scolaire.");await load();
     } catch(e){setError(e instanceof Error?e.message:"L’élément scolaire n’a pas pu être enregistré.");}
     finally{setSaving(false);}
   }
 
   async function deleteCourse(course:Course) {
-    if(!window.confirm("Supprimer "+course.name+"? Its study items will remain in your planner without a course.")) return;
+    if(!window.confirm("Supprimer "+course.name+" ? Les éléments scolaires resteront dans ton agenda sans cours associé.")) return;
     const response=await fetch("/api/study/courses/"+course.id,{method:"DELETE"});
     if(!response.ok){setError("Le cours n’a pas pu être supprimé.");return;}
     setNotice("Cours supprimé.");await load();
