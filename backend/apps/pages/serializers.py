@@ -7,6 +7,7 @@ from .models import Page
 
 class PageSerializer(serializers.ModelSerializer):
     box = serializers.PrimaryKeyRelatedField(queryset=Box.objects.all(), allow_null=True, required=False)
+    content = serializers.CharField(required=False, allow_blank=True, max_length=100000)
     can_delete = serializers.SerializerMethodField()
     can_manage_location = serializers.SerializerMethodField()
 
