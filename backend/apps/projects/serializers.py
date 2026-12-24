@@ -133,6 +133,11 @@ class ProjectSerializer(serializers.ModelSerializer):
         if workspace and request and not WorkspaceMembership.objects.filter(workspace=workspace, user=request.user).exists():
             raise serializers.ValidationError({"workspace": "You must be a member of this Workspace."})
 
+        if self.instance and (workspace.id if workspace else None) != self.instance.workspace_id:
+            raise serializers.ValidationError({
+                "workspace": "A project cannot be moved between personal and shared spaces or between Workspaces."
+            })
+
         team_roles = attrs.get("team_roles", self.instance.team_roles if self.instance else {})
         if not isinstance(team_roles, dict):
             raise serializers.ValidationError({"team_roles": "Team roles must be an object keyed by member ID."})
