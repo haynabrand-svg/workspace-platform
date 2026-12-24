@@ -24,4 +24,10 @@ class BoxSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if workspace and request and not WorkspaceMembership.objects.filter(workspace=workspace, user=request.user).exists():
             raise serializers.ValidationError("You must be a member of this Workspace.")
+        if self.instance and workspace_id(workspace) != self.instance.workspace_id:
+            raise serializers.ValidationError("A Box cannot be moved between personal and shared spaces or between Workspaces.")
         return workspace
+
+
+def workspace_id(workspace):
+    return workspace.id if workspace else None
