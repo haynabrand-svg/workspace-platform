@@ -37,10 +37,11 @@ class FileFolderSerializer(serializers.ModelSerializer):
 class FileAssetSerializer(serializers.ModelSerializer):
     upload = serializers.FileField(write_only=True, required=False)
     download_url = serializers.SerializerMethodField()
+    can_manage = serializers.SerializerMethodField()
 
     class Meta:
         model = FileAsset
-        fields = ["id", "folder", "box", "project", "original_name", "content_type", "size", "upload", "download_url", "created_at"]
+        fields = ["id", "folder", "box", "project", "original_name", "content_type", "size", "upload", "download_url", "can_manage", "created_at"]
         read_only_fields = ["id", "original_name", "content_type", "size", "download_url", "created_at"]
 
     def get_download_url(self, obj):
@@ -48,6 +49,21 @@ class FileAssetSerializer(serializers.ModelSerializer):
         if not request:
             return reverse("file-download", kwargs={"pk": obj.pk})
         return reverse("file-download", kwargs={"pk": obj.pk}, request=request)
+
+    def get_can_manage(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        workspace_id = (
+            obj.box.workspace_id if obj.box_id and obj.box.workspace_id else
+            obj.project.workspace_id if obj.project_id and obj.project.workspace_id else None
+        )
+        if workspace_id is None:
+            return obj.owner_id == request.user.id
+        role = WorkspaceMembership.objects.filter(
+            workspace_id=workspace_id, user=request.user
+        ).values_list("role", flat=True).first()
+        return role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}
 
     def _can_access_resource(self, obj, user):
         workspace_id = getattr(obj, "workspace_id", None)
