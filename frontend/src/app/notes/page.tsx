@@ -40,7 +40,7 @@ export default function NotesPage() {
       const itemId = new URLSearchParams(window.location.search).get("item");
       const requestedNote = noteData.find((entry: NoteItem) => String(entry.id) === itemId);
       if (requestedNote) {
-        setEditing(requestedNote.id); setTitle(requestedNote.title); setContent(requestedNote.content); setBox(requestedNote.box ? String(requestedNote.box) : ""); setAudioFile(requestedNote.audio_file ?? null); setAudioVisibility(requestedNote.audio_visibility ?? "private");
+        setEditing(requestedNote.id); setTitle(requestedNote.title); setContent(requestedNote.content); setBox(requestedNote.box ? String(requestedNote.box) : ""); setAudioFile(requestedNote.can_manage_audio ? requestedNote.audio_file ?? null : null); setAudioVisibility(requestedNote.audio_visibility ?? "private");
         window.history.replaceState({}, "", "/notes");
       }
     } catch {
