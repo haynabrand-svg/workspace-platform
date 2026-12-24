@@ -3,7 +3,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
 
-from apps.workspaces.models import WorkspaceMembership
+from apps.workspaces.models import Workspace, WorkspaceMembership
 from .models import Project, Task
 from .serializers import ProjectSerializer, TaskSerializer
 
@@ -46,6 +46,34 @@ class ProjectViewSet(ModelViewSet):
 class TaskViewSet(ModelViewSet):
     serializer_class = TaskSerializer
     permission_classes = [IsAuthenticated]
+
+    def _ensure_can_manage_task(self, project):
+        if project.workspace_id is None:
+            if project.owner_id == self.request.user.id:
+                return
+            raise PermissionDenied("You cannot manage this task.")
+        membership = WorkspaceMembership.objects.filter(
+            workspace_id=project.workspace_id, user=self.request.user
+        ).select_related("workspace").first()
+        if not membership:
+            raise PermissionDenied("You are not a member of this Workspace.")
+        if membership.role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
+            return
+        workspace = Workspace.objects.get(pk=project.workspace_id)
+        if not workspace.members_can_manage_tasks:
+            raise PermissionDenied("The Workspace owner or admin has disabled task management for members.")
+
+    def perform_create(self, serializer):
+        self._ensure_can_manage_task(serializer.validated_data["project"])
+        serializer.save()
+
+    def perform_update(self, serializer):
+        self._ensure_can_manage_task(serializer.instance.project)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._ensure_can_manage_task(instance.project)
+        instance.delete()
 
     def get_queryset(self):
         return Task.objects.filter(
