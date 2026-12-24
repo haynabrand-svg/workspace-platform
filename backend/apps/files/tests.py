@@ -180,6 +180,31 @@ class FilesAPITests(APITestCase):
         self.assertEqual(response.status_code, 400)
 
 
+    def test_file_listing_exposes_can_manage_for_personal_and_shared_files(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        personal = FileAsset.objects.create(
+            owner=self.user, original_name="personal.txt", size=1, data=b"x",
+        )
+        workspace = Workspace.objects.create(name="File permissions", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared box")
+        shared = FileAsset.objects.create(
+            owner=self.user, box=box, original_name="shared.txt", size=1, data=b"x",
+        )
+
+        owner_listing = self.client.get("/api/v1/files/")
+        owner_permissions = {item["id"]: item["can_manage"] for item in owner_listing.data}
+        self.assertTrue(owner_permissions[personal.id])
+        self.assertTrue(owner_permissions[shared.id])
+
+        self.client.force_authenticate(self.other)
+        member_listing = self.client.get("/api/v1/files/")
+        member_permissions = {item["id"]: item["can_manage"] for item in member_listing.data}
+        self.assertFalse(member_permissions[shared.id])
+
     def test_shared_file_creator_cannot_manage_without_admin_role(self):
         from apps.boxes.models import Box
         from apps.workspaces.models import Workspace, WorkspaceMembership
