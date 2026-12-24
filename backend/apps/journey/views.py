@@ -249,6 +249,8 @@ class StudentDocumentViewSet(ModelViewSet):
             return Response({"detail":"The CV file could not be read. Try exporting it as a text-based PDF, DOCX or TXT file."},status=400)
         if not extracted.strip():
             return Response({"detail":"No selectable text could be extracted. Scanned image-only PDFs are not supported for import yet; you can attach the original file in Files instead."},status=400)
+        if len(extracted)>100000:
+            return Response({"detail":"The extracted CV text exceeds the 100,000-character draft limit. Shorten the document and try again; the original file has not been stored."},status=400)
         asset=FileAsset.objects.create(
             owner=request.user,
             original_name=filename[:255],
