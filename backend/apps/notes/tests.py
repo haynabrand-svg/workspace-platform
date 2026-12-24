@@ -201,15 +201,24 @@ class NoteApiTests(APITestCase):
         WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.MEMBER)
         shared_box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared Box")
         note = Note.objects.create(owner=self.user, box=shared_box, audio_file=audio)
-        self.client.force_authenticate(self.other_user)
-        denied = self.client.patch(
+        owner_update = self.client.patch(
             f"/api/v1/notes/{note.id}/",
             {"audio_visibility": "shared"},
             format="json",
         )
+        self.assertEqual(owner_update.status_code, status.HTTP_200_OK)
+        self.assertEqual(owner_update.data["audio_visibility"], Note.AUDIO_SHARED)
+
+        self.client.force_authenticate(self.other_user)
+        denied = self.client.patch(
+            f"/api/v1/notes/{note.id}/",
+            {"audio_visibility": "private"},
+            format="json",
+        )
         self.assertEqual(denied.status_code, status.HTTP_200_OK)
+        self.assertFalse(denied.data["can_manage_audio"])
         note.refresh_from_db()
-        self.assertEqual(note.audio_visibility, Note.AUDIO_PRIVATE)
+        self.assertEqual(note.audio_visibility, Note.AUDIO_SHARED)
         self.assertEqual(note.audio_file_id, audio.id)
 
     def test_deleting_voice_note_also_deletes_its_recording(self):
