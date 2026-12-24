@@ -287,7 +287,12 @@ class ProviderVerifyView(APIView):
     throttle_scope = "ai_verify"
 
     def post(self, request):
+        if not isinstance(request.data, dict):
+            return Response({"detail": "Provider verification must be sent as a JSON object."}, status=400)
         provider = request.data.get("provider", "")
+        allowed = {choice[0] for choice in ProviderCredential.PROVIDERS}
+        if not isinstance(provider, str) or provider not in allowed:
+            return Response({"detail": "Choose a supported AI provider."}, status=400)
         credential = ProviderCredential.objects.filter(user=request.user, provider=provider).first()
         if not credential:
             return Response({"detail": "Connect this provider first."}, status=404)
@@ -312,9 +317,14 @@ class AiAssistView(APIView):
     throttle_scope = "ai_assist"
 
     def post(self, request):
+        if not isinstance(request.data, dict):
+            return Response({"detail": "AI assistance must be sent as a JSON object."}, status=400)
         provider = request.data.get("provider", "")
         prompt = request.data.get("prompt", "")
         consent = request.data.get("consent") is True
+        allowed = {choice[0] for choice in ProviderCredential.PROVIDERS}
+        if not isinstance(provider, str) or provider not in allowed:
+            return Response({"detail": "Choose a supported AI provider."}, status=400)
         if not consent:
             return Response({"detail": "Confirm that you understand your prompt will be sent to the selected AI provider."}, status=400)
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > MAX_PROMPT_CHARS:
