@@ -61,8 +61,17 @@ The isolated audit branch includes the following corrections:
 - Shared Boxes and Projects can be managed only by workspace owners/admins, even when the current member originally created the resource. Personal Boxes and Projects remain manageable by their owners. Regression tests cover member denial, owner/admin access and the project `can_manage` indicator.
 - Shared Files follow the same owner/admin management boundary. A member who created a file in a shared Box or Project cannot independently edit/delete it unless they are a workspace owner/admin; personal files remain manageable by their owner.
 - Deleting or replacing an audio attachment from one note no longer deletes the underlying file while another note still references it. Regression tests cover both operations.
+- Task updates cannot move a task from a personal project into a shared Workspace, or between separate Workspaces. Assignees on shared tasks must be members of that Workspace; personal task assignments are restricted to the personal project owner. A subtask must remain in the same project as its parent. Regression tests cover cross-boundary move attempts.
 
-The dedicated audit-branch CI workflow completed successfully for the code commit `fa80cd4b5e265b00dce38f194b5fef94535fb623`: frontend lint, TypeScript and production build passed; backend Django checks, migration consistency and the complete backend test suite passed. The current PR head is `df346f14d28f160320dffa44b64bfad45e2d4248`, one documentation-only commit ahead of that tested code commit. The audit changes remain unmerged and undeployed.
+The dedicated audit-branch CI workflow completed successfully on the current PR head `c234020839b7e7929ee7205c12801bc836788fc7` (run `51469848576`): frontend ESLint, TypeScript and production build passed; backend Django checks, migration consistency and the complete backend test suite passed. The audit changes remain unmerged and undeployed.
+
+## Additional audit observations
+
+- Account registration requires explicit terms/privacy consent, stores a consent record, hashes passwords through Django's user manager and returns a generic duplicate-account error. Login and registration are rate-limited. Password recovery uses a generic response for known/unknown email addresses, a Django one-time token and password validation; email delivery errors are not exposed to the caller. Account-level email verification and MFA are still not implemented.
+- Product-update email verification is a separate opt-in flow: its signed token is bound to the current account email and a server-side nonce, expires after 24 hours and is invalidated after use. Bulk announcement delivery remains disabled until an email service is configured and sending is explicitly enabled.
+- Feedback submissions are private to their owner; staff can review all submissions, change status and reply. Non-staff users cannot reply or change status, and users cannot read another user's detail record.
+- Study courses, study items, weekly goals and summaries are scoped to the authenticated user. A study item can reference only a course owned by that same user.
+- Shared project tasks are currently writable by every current Workspace member. This was re-confirmed in the task API review. Whether task creation, editing, assignment and deletion should be role-restricted remains a product-policy decision; do not silently change this behavior without defining the collaboration model.
 
 ## Required before broad public launch
 
