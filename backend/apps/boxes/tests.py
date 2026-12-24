@@ -81,6 +81,26 @@ class BoxApiTests(APITestCase):
         )
 
 
+    def test_workspace_admin_cannot_move_box_into_another_workspace(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        source = Workspace.objects.create(name="Source", created_by=self.user)
+        destination_owner = User.objects.create_user(username="destination-owner", password="Test-password-2026!")
+        destination = Workspace.objects.create(name="Destination", created_by=destination_owner)
+        WorkspaceMembership.objects.create(workspace=source, user=self.user, role=WorkspaceMembership.ADMIN)
+        WorkspaceMembership.objects.create(workspace=destination, user=destination_owner, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=destination, user=self.user, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.user, workspace=source, name="Source box")
+
+        response = self.client.patch(
+            f"/api/v1/boxes/{box.id}/",
+            {"workspace": destination.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        box.refresh_from_db()
+        self.assertEqual(box.workspace_id, source.id)
+
     def test_create_box_rejects_unsupported_color(self):
         response = self.client.post(
             "/api/v1/boxes/",
