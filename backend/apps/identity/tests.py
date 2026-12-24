@@ -157,3 +157,76 @@ class AuthenticationThrottleTests(APITestCase):
         payload = {"username": "unknown", "password": "not-the-password"}
         responses = [self.client.post("/api/v1/auth/token/", payload, format="json") for _ in range(11)]
         self.assertEqual(responses[-1].status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+class SessionTokenLifecycleTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="session-member",
+            email="session-member@example.com",
+            password="A-strong-password-2026!",
+        )
+
+    def test_refresh_rotates_token_and_blacklists_previous_refresh(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        login = self.client.post(
+            "/api/v1/auth/token/",
+            {"username": self.user.username, "password": "A-strong-password-2026!"},
+            format="json",
+        )
+        self.assertEqual(login.status_code, status.HTTP_200_OK)
+        original_refresh = login.data["refresh"]
+
+        refreshed = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": original_refresh},
+            format="json",
+        )
+        self.assertEqual(refreshed.status_code, status.HTTP_200_OK)
+        self.assertIn("access", refreshed.data)
+        self.assertIn("refresh", refreshed.data)
+        self.assertNotEqual(refreshed.data["refresh"], original_refresh)
+
+        replay = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": original_refresh},
+            format="json",
+        )
+        self.assertEqual(replay.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        next_refresh = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": refreshed.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(next_refresh.status_code, status.HTTP_200_OK)
+
+    def test_explicit_blacklist_revokes_refresh_token(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        refresh = str(RefreshToken.for_user(self.user))
+        blacklist = self.client.post(
+            "/api/v1/auth/token/blacklist/",
+            {"refresh": refresh},
+            format="json",
+        )
+        self.assertEqual(blacklist.status_code, status.HTTP_200_OK)
+
+        replay = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": refresh},
+            format="json",
+        )
+        self.assertEqual(replay.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_inactive_account_cannot_log_in(self):
+        self.user.is_active = False
+        self.user.save(update_fields=["is_active"])
+
+        response = self.client.post(
+            "/api/v1/auth/token/",
+            {"username": self.user.username, "password": "A-strong-password-2026!"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
