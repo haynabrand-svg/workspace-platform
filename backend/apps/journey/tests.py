@@ -126,6 +126,54 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(pdf["Content-Type"],"application/pdf")
         self.assertTrue(pdf.content.startswith(b"%PDF"))
 
+    def test_student_cannot_read_update_or_delete_another_users_application_or_document(self):
+        other_application = Application.objects.create(
+            user=self.other,
+            opportunity=self.op,
+            status="preparing",
+            notes="Private application notes",
+        )
+        other_document = StudentDocument.objects.create(
+            user=self.other,
+            application=other_application,
+            kind="personal_statement",
+            title="Private statement",
+            content="Private student information",
+        )
+
+        application_url = f"/api/v1/journey/applications/{other_application.id}/"
+        document_url = f"/api/v1/journey/documents/{other_document.id}/"
+        self.assertEqual(self.client.get(application_url).status_code, 404)
+        self.assertEqual(self.client.patch(application_url, {"notes": "Intrusion"}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete(application_url).status_code, 404)
+        self.assertEqual(self.client.get(document_url).status_code, 404)
+        self.assertEqual(self.client.patch(document_url, {"content": "Intrusion"}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete(document_url).status_code, 404)
+
+        other_application.refresh_from_db()
+        other_document.refresh_from_db()
+        self.assertEqual(other_application.notes, "Private application notes")
+        self.assertEqual(other_document.content, "Private student information")
+
+    def test_student_cannot_attach_document_to_another_users_application(self):
+        other_application = Application.objects.create(
+            user=self.other,
+            opportunity=self.op,
+            status="preparing",
+        )
+        response = self.client.post(
+            "/api/v1/journey/documents/",
+            {
+                "application": other_application.id,
+                "kind": "essay",
+                "title": "Attempted cross-account document",
+                "content": "Should not be saved.",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(StudentDocument.objects.filter(title="Attempted cross-account document").exists())
+
     def test_student_cannot_export_another_users_document(self):
         document=StudentDocument.objects.create(user=self.other,kind="cv",title="Private CV",content="Private information")
         response=self.client.get(f"/api/v1/journey/documents/{document.id}/export/?file_format=pdf")
