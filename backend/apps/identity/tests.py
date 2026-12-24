@@ -93,7 +93,11 @@ class PasswordResetApiTests(APITestCase):
         import re
         from urllib.parse import parse_qs, urlparse
 
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+        from rest_framework_simplejwt.tokens import RefreshToken
+
         user = User.objects.create_user(username="member", email="member@example.com", password="A-strong-password-2026!")
+        existing_refresh = RefreshToken.for_user(user)
         self.client.post(self.request_url, {"email": user.email}, format="json")
         link = re.search(r"https://campusflow\.example\.com/reset-password\?[^\s]+", mail.outbox[0].body)
         self.assertIsNotNone(link)
@@ -103,6 +107,14 @@ class PasswordResetApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         user.refresh_from_db()
         self.assertTrue(user.check_password(payload["new_password"]))
+        outstanding = OutstandingToken.objects.get(jti=existing_refresh["jti"])
+        self.assertTrue(BlacklistedToken.objects.filter(token=outstanding).exists())
+        refresh_response = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": str(existing_refresh)},
+            format="json",
+        )
+        self.assertEqual(refresh_response.status_code, status.HTTP_401_UNAUTHORIZED)
         replay = self.client.post(self.confirm_url, payload, format="json")
         self.assertEqual(replay.status_code, status.HTTP_400_BAD_REQUEST)
 
