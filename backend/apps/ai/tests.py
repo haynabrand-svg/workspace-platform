@@ -168,6 +168,24 @@ class ProviderCredentialTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("model ID", response.data["detail"])
 
+    def test_provider_verify_and_assist_reject_non_object_payloads(self):
+        verify = self.client.post("/api/v1/ai/providers/verify/", ["openai"], format="json")
+        assist = self.client.post("/api/v1/ai/assist/", ["openai"], format="json")
+        self.assertEqual(verify.status_code, 400)
+        self.assertEqual(assist.status_code, 400)
+
+    def test_ai_endpoints_reject_non_string_provider_values(self):
+        with self.settings(AI_CREDENTIAL_ENCRYPTION_KEY=self.key):
+            self.client.post("/api/v1/ai/providers/", {"provider": "openai", "api_key": "sk-test"}, format="json")
+            verify = self.client.post("/api/v1/ai/providers/verify/", {"provider": ["openai"]}, format="json")
+            assist = self.client.post(
+                "/api/v1/ai/assist/",
+                {"provider": ["openai"], "prompt": "Hello", "consent": True},
+                format="json",
+            )
+        self.assertEqual(verify.status_code, 400)
+        self.assertEqual(assist.status_code, 400)
+
     def test_invalid_provider_is_rejected(self):
         response = self.client.post("/api/v1/ai/providers/", {"provider": "unknown", "api_key": "secret"}, format="json")
         self.assertEqual(response.status_code, 400)
