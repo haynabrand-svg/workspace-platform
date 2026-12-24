@@ -9,7 +9,7 @@ class WorkspaceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Workspace
-        fields = ["id", "name", "description", "created_by", "role", "member_count", "created_at", "updated_at"]
+        fields = ["id", "name", "description", "members_can_manage_tasks", "created_by", "role", "member_count", "created_at", "updated_at"]
         read_only_fields = ["id", "created_by", "role", "member_count", "created_at", "updated_at"]
 
     def get_role(self, obj):
