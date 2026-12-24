@@ -118,6 +118,11 @@ class PasswordResetApiTests(APITestCase):
         replay = self.client.post(self.confirm_url, payload, format="json")
         self.assertEqual(replay.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_non_object_confirmation_payload_is_rejected(self):
+        response = self.client.post(self.confirm_url, ["unexpected", "payload"], format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data, {"detail": "Ce lien de réinitialisation est invalide ou a expiré."})
+
     def test_invalid_token_is_rejected(self):
         from django.utils.encoding import force_bytes
         from django.utils.http import urlsafe_base64_encode
