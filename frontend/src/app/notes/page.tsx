@@ -7,8 +7,8 @@ import RichTextEditor from "../boxes/[id]/rich-text-editor";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 import VoiceNoteRecorder from "./voice-note-recorder";
 
-type BoxItem = { id: number; name: string };
-type NoteItem = { id: number; box: number | null; audio_file: number | null; title: string; content: string; created_at: string; updated_at: string };
+type BoxItem = { id: number; name: string; workspace: number | null };
+type NoteItem = { id: number; box: number | null; audio_file: number | null; audio_visibility: "private" | "shared"; can_manage_audio: boolean; title: string; content: string; created_at: string; updated_at: string };
 
 export default function NotesPage() {
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
@@ -17,6 +17,7 @@ export default function NotesPage() {
   const [content, setContent] = useState("");
   const [box, setBox] = useState("");
   const [audioFile, setAudioFile] = useState<number | null>(null);
+  const [audioVisibility, setAudioVisibility] = useState<"private" | "shared">("private");
   const [recording, setRecording] = useState<Blob | null>(null);
   const [transcription, setTranscription] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
@@ -39,7 +40,7 @@ export default function NotesPage() {
       const itemId = new URLSearchParams(window.location.search).get("item");
       const requestedNote = noteData.find((entry: NoteItem) => String(entry.id) === itemId);
       if (requestedNote) {
-        setEditing(requestedNote.id); setTitle(requestedNote.title); setContent(requestedNote.content); setBox(requestedNote.box ? String(requestedNote.box) : ""); setAudioFile(requestedNote.audio_file ?? null);
+        setEditing(requestedNote.id); setTitle(requestedNote.title); setContent(requestedNote.content); setBox(requestedNote.box ? String(requestedNote.box) : ""); setAudioFile(requestedNote.audio_file ?? null); setAudioVisibility(requestedNote.audio_visibility ?? "private");
         window.history.replaceState({}, "", "/notes");
       }
     } catch {
@@ -57,6 +58,7 @@ export default function NotesPage() {
     setContent("");
     setBox("");
     setAudioFile(null);
+    setAudioVisibility("private");
     setRecording(null);
     setTranscription("");
     setError("");
@@ -67,7 +69,8 @@ export default function NotesPage() {
     setTitle(note.title);
     setContent(note.content);
     setBox(note.box ? String(note.box) : "");
-    setAudioFile(note.audio_file ?? null);
+    setAudioFile(note.can_manage_audio ? note.audio_file ?? null : null);
+    setAudioVisibility(note.audio_visibility ?? "private");
     setRecording(null);
     setTranscription("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -95,7 +98,7 @@ export default function NotesPage() {
       const response = await fetch(editing ? `/api/notes/${editing}` : "/api/notes", {
         method: editing ? "PATCH" : "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ title: title.trim(), content: [content, transcriptHtml].filter(Boolean).join(""), box: box ? Number(box) : null, audio_file: uploadedAudioId }),
+        body: JSON.stringify({ title: title.trim(), content: [content, transcriptHtml].filter(Boolean).join(""), box: box ? Number(box) : null, audio_file: uploadedAudioId, audio_visibility: audioVisibility }),
       });
       if (!response.ok) {
         if (recording && uploadedAudioId) await fetch(`/api/files/${uploadedAudioId}`, { method: "DELETE" }).catch(() => undefined);
@@ -145,8 +148,9 @@ export default function NotesPage() {
             <label><span>Titre de la note</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Que veux-tu retenir ?" maxLength={160} required /></label>
             <label><span>Associer à une Box (facultatif)</span><select value={box} onChange={(event) => setBox(event.target.value)}><option value="">Garder séparée</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
             <div className="note-editor-field"><span>Ta note</span><RichTextEditor key={editing ?? "new-note"} value={content} onChange={setContent} placeholder="Écris une idée, un rappel ou une note rapide…" /></div>
-            <VoiceNoteRecorder onTranscriptChange={setTranscription} onRecordingReady={(blob) => { setRecording(blob); if (blob) setAudioFile(null); }} />
+            {(!editing || notes.find(note => note.id === editing)?.can_manage_audio) && <VoiceNoteRecorder onTranscriptChange={setTranscription} onRecordingReady={(blob) => { setRecording(blob); if (blob) setAudioFile(null); }} />}
             {audioFile && !recording && <div className="existing-voice-note"><span>Enregistrement vocal sauvegardé</span><audio controls preload="none" src={`/api/files/${audioFile}/preview`} /><button type="button" className="voice-note-clear" onClick={() => setAudioFile(null)}>Supprimer l’enregistrement</button></div>}
+            {box && boxes.find(item => String(item.id) === box)?.workspace && (audioFile || recording) && (!editing || notes.find(note => note.id === editing)?.can_manage_audio) && <label><span>Qui peut écouter cet enregistrement ?</span><select value={audioVisibility} onChange={event => setAudioVisibility(event.target.value as "private" | "shared")}><option value="private">Moi uniquement</option><option value="shared">Tous les membres de cet espace partagé</option></select><small>Le partage concerne uniquement l’audio, pas les autres données de ton compte.</small></label>}
             <button className="note-save-button" type="submit" disabled={saving || !title.trim()}>{saving ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Créer la note"} <span>→</span></button>
           </form>
         </section>
