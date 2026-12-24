@@ -37,8 +37,13 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Sign out; verify authenticated pages and protected APIs reject the session.
 - [ ] Verify users can request an export of their own personal data and cannot export another account's data.
 - [ ] Verify account deletion requires appropriate confirmation, revokes active sessions, and follows the documented retention/deletion policy for associated personal data.
-- [ ] Let the access token expire, then load the home dashboard and the staff control room in separate tests; verify refresh succeeds, updated cookies persist, and page data remains visible.
-- [ ] Trigger overlapping authenticated requests when the access token expires; verify refresh-token rotation does not clear a valid session or leave the browser with a blacklisted refresh token.
+- [ ] Let the access token expire, then load the home dashboard; verify the `POST /api/auth/refresh` Route Handler rotates the tokens, the response updates HttpOnly cookies, and dashboard data appears after the route refresh.
+- [ ] Repeat the expired-access-token test on the staff control room; verify the session is renewed without exposing staff data to a non-staff account.
+- [ ] Trigger several overlapping authenticated Route Handler requests with the same expired access/refresh cookie pair; verify same-process refresh deduplication returns one rotated token pair and no response clears the renewed cookies.
+- [ ] Trigger slightly staggered requests carrying the previous refresh cookie within the 30-second reuse window; verify they receive the same replacement token pair rather than invalidating the session.
+- [ ] Test an invalid or revoked refresh token; verify both auth cookies are cleared and the user is returned to the login/public state.
+- [ ] Simulate a temporary auth-backend/network failure during refresh; verify cookies are not cleared and the page offers a retry instead of silently logging the user out.
+- [ ] If the frontend is ever run with multiple replicas, repeat concurrent-refresh tests across separate instances; process-local deduplication is not sufficient for that topology.
 - [ ] Verify cookies are HttpOnly and use the expected SameSite/Secure settings for the staging transport.
 - [ ] Exercise rate limits for login and registration without creating excessive traffic.
 
