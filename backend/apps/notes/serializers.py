@@ -46,7 +46,9 @@ class NoteSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if self.instance and request and self.instance.owner_id != request.user.id:
             # Collaborators may edit shared note content, but only its author
-            # controls the recording and its sharing preference.
+            # controls the note's location, recording and sharing preference.
+            # Moving the note could otherwise hide it from its author.
+            attrs.pop("box", None)
             attrs.pop("audio_file", None)
             attrs.pop("audio_visibility", None)
 
