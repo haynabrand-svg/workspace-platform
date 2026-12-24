@@ -149,6 +149,26 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(result["eligibility"], "needs_review")
         self.assertTrue(any("Confirm international-applicant eligibility" in item for item in result["missing_information"]))
 
+    def test_international_eligibility_needs_nationality_not_only_residence(self):
+        profile = StudentProfile.objects.create(
+            owner=self.user,
+            country_of_residence="France",
+            education_level="undergraduate",
+        )
+        opportunity = Opportunity.objects.create(
+            category="university",
+            title="International programme in France",
+            organization="French University",
+            country="France",
+            summary="International admissions",
+            official_url="https://example.org/france",
+            eligible_countries=["international"],
+            status="published",
+        )
+        result = match_opportunity(profile, opportunity)
+        self.assertEqual(result["eligibility"], "needs_review")
+        self.assertTrue(any("Confirm international-applicant eligibility" in item for item in result["missing_information"]))
+
     def test_country_age_and_expired_deadline_are_blockers(self):
         p=StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="high_school",age=18)
         self.op.eligible_countries=["Canada"]; self.op.deadline=date.today()-timedelta(days=1); self.op.save()
