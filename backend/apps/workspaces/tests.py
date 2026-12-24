@@ -148,6 +148,48 @@ class WorkspaceApiTests(APITestCase):
         self.assertEqual(response.status_code, 401)
 
 
+class DesignDocumentApiTests(APITestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="design-owner", password="Test-password-2026!")
+        self.member = User.objects.create_user(username="design-member", password="Test-password-2026!")
+        self.workspace = Workspace.objects.create(name="Design workspace", created_by=self.owner)
+        WorkspaceMembership.objects.create(workspace=self.workspace, user=self.owner, role=WorkspaceMembership.OWNER)
+        self.membership = WorkspaceMembership.objects.create(workspace=self.workspace, user=self.member)
+        self.client.force_authenticate(self.owner)
+
+    def test_removed_creator_loses_access_to_their_shared_design(self):
+        from .models import DesignDocument
+
+        document = DesignDocument.objects.create(
+            owner=self.member,
+            workspace=self.workspace,
+            title="Member's shared design",
+            pages=[{"id": "page-1", "background": "#ffffff", "elements": []}],
+        )
+        removed = self.client.delete(
+            f"/api/v1/workspaces/{self.workspace.id}/members/{self.membership.id}/"
+        )
+        self.assertEqual(removed.status_code, 204)
+
+        self.client.force_authenticate(self.member)
+        listed = self.client.get("/api/v1/designs/")
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.data, [])
+        self.assertEqual(self.client.get(f"/api/v1/designs/{document.id}/").status_code, 404)
+        self.assertEqual(
+            self.client.patch(
+                f"/api/v1/designs/{document.id}/",
+                {"title": "Still mine?"},
+                format="json",
+            ).status_code,
+            404,
+        )
+
+        # The document remains available to current Workspace members.
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.get(f"/api/v1/designs/{document.id}/").status_code, 200)
+
+
 class StudioBoardApiTests(APITestCase):
     def setUp(self):
         self.owner = User.objects.create_user(username="studio-owner", password="Test-password-2026!")
