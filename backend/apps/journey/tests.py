@@ -48,6 +48,15 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(StudentDocument.objects.filter(title="Oversized draft").exists())
 
+    def test_profile_combined_list_text_is_bounded(self):
+        response = self.client.patch(
+            "/api/v1/journey/profile/",
+            {"experiences": ["x" * 2000] * 26},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(StudentProfile.objects.filter(owner=self.user).exists())
+
     def test_profile_rejects_invalid_grade_scale_and_negative_budget(self):
         invalid_scale = self.client.patch(
             "/api/v1/journey/profile/",
