@@ -26,11 +26,19 @@ def _country_match(eligible, student, destination, primary_country):
 def match_opportunity(profile,opportunity):
     score=0; reasons=[]; missing=[]; blockers=[]
     countries=[_n(v) for v in opportunity.eligible_countries]
-    student={_n(profile.nationality),_n(profile.country_of_residence)}-{""}
+    nationality=_n(profile.nationality)
+    residence=_n(profile.country_of_residence)
+    student={nationality,residence}-{""}
     if countries:
         if not student: missing.append("Add your nationality or residence to check country eligibility.")
-        elif not _country_match(countries,student): blockers.append("Published country eligibility does not include your country.")
-        else: score+=25; reasons.append("Your country is included in the published eligibility.")
+        else:
+            country_result=_country_match(countries,student,_n(opportunity.country),nationality)
+            if country_result is None:
+                missing.append("Confirm international-applicant eligibility with the provider; the applicant's nationality or programme destination is missing.")
+            elif not country_result:
+                blockers.append("Published country eligibility does not include your country.")
+            else:
+                score+=25; reasons.append("Your country is included in the published eligibility.")
     else: score+=10; reasons.append("No country restriction is listed; confirm this with the provider.")
     levels=[_n(v) for v in opportunity.education_levels]
     if levels:
