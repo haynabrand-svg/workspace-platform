@@ -57,6 +57,7 @@ class FileAssetViewSet(ModelViewSet):
             (Q(owner=self.request.user) & (Q(box__isnull=True) | Q(box__workspace__isnull=True)) & (Q(project__isnull=True) | Q(project__workspace__isnull=True)))
             | Q(box__workspace__memberships__user=self.request.user)
             | Q(project__workspace__memberships__user=self.request.user)
+            | Q(voice_notes__box__workspace__memberships__user=self.request.user, voice_notes__audio_visibility="shared")
         ).select_related("folder", "box", "project").defer("data").distinct()
         folder_id = self.request.query_params.get("folder")
         project_id = self.request.query_params.get("project")
