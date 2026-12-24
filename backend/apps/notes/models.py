@@ -6,6 +6,10 @@ from apps.files.models import FileAsset
 
 
 class Note(models.Model):
+    AUDIO_PRIVATE = "private"
+    AUDIO_SHARED = "shared"
+    AUDIO_VISIBILITY_CHOICES = [(AUDIO_PRIVATE, "Private"), (AUDIO_SHARED, "Shared with Workspace")]
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="workspace_notes")
     box = models.ForeignKey(
         Box,
@@ -21,6 +25,7 @@ class Note(models.Model):
         null=True,
         blank=True,
     )
+    audio_visibility = models.CharField(max_length=10, choices=AUDIO_VISIBILITY_CHOICES, default=AUDIO_PRIVATE)
     title = models.CharField(max_length=160, default="Untitled note")
     content = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
