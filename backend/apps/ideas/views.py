@@ -96,6 +96,15 @@ class IdeaViewSet(ModelViewSet):
         idea = self.get_object()
         if idea.status != Idea.ACCEPTED:
             raise ValidationError({"status": "Only accepted ideas can become tasks."})
+        membership = membership_for(request.user, idea.workspace_id)
+        if (
+            not membership
+            or (
+                membership.role == WorkspaceMembership.MEMBER
+                and not idea.workspace.members_can_manage_tasks
+            )
+        ):
+            raise PermissionDenied("The Workspace owner or admin has disabled task management for members.")
         if idea.linked_task_id:
             raise ValidationError({"detail": "This idea has already been converted."})
         project_id = request.data.get("project")
