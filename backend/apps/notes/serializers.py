@@ -9,11 +9,12 @@ from .models import Note
 class NoteSerializer(serializers.ModelSerializer):
     box = serializers.PrimaryKeyRelatedField(queryset=Box.objects.all(), required=False, allow_null=True)
     audio_file = serializers.PrimaryKeyRelatedField(queryset=FileAsset.objects.all(), required=False, allow_null=True)
+    can_manage_audio = serializers.SerializerMethodField()
 
     class Meta:
         model = Note
-        fields = ["id", "box", "audio_file", "title", "content", "created_at", "updated_at"]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        fields = ["id", "box", "audio_file", "audio_visibility", "can_manage_audio", "title", "content", "created_at", "updated_at"]
+        read_only_fields = ["id", "can_manage_audio", "created_at", "updated_at"]
 
     def validate_box(self, box):
         request = self.context.get("request")
@@ -24,6 +25,41 @@ class NoteSerializer(serializers.ModelSerializer):
             elif box.owner_id != request.user.id:
                 raise serializers.ValidationError("You do not have access to this Box.")
         return box
+
+    def get_can_manage_audio(self, obj):
+        request = self.context.get("request")
+        return bool(request and request.user.is_authenticated and obj.owner_id == request.user.id)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if (
+            instance.audio_visibility == Note.AUDIO_PRIVATE
+            and request
+            and request.user.is_authenticated
+            and instance.owner_id != request.user.id
+        ):
+            data["audio_file"] = None
+        return data
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        if self.instance and request and self.instance.owner_id != request.user.id:
+            # Collaborators may edit shared note content, but only its author
+            # controls the recording and its sharing preference.
+            attrs.pop("audio_file", None)
+            attrs.pop("audio_visibility", None)
+
+        box = attrs.get("box", self.instance.box if self.instance else None)
+        visibility = attrs.get(
+            "audio_visibility",
+            self.instance.audio_visibility if self.instance else Note.AUDIO_PRIVATE,
+        )
+        if visibility == Note.AUDIO_SHARED and (not box or not box.workspace_id):
+            raise serializers.ValidationError({
+                "audio_visibility": "Audio can be shared only when the note belongs to a shared Workspace Box."
+            })
+        return attrs
 
     def validate_audio_file(self, audio_file):
         request = self.context.get("request")
