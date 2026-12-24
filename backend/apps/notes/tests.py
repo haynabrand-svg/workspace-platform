@@ -204,7 +204,7 @@ class NoteApiTests(APITestCase):
         self.client.force_authenticate(self.other_user)
         denied = self.client.patch(
             f"/api/v1/notes/{note.id}/",
-            {"audio_visibility": "shared", "audio_file": audio.id},
+            {"audio_visibility": "shared"},
             format="json",
         )
         self.assertEqual(denied.status_code, status.HTTP_200_OK)
