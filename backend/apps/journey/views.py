@@ -316,5 +316,7 @@ class StudentDocumentViewSet(ModelViewSet):
                 "## FINAL REVIEW\nAnswer the exact prompt, respect the word limit, use only truthful personal details and review the final version yourself."
             ])
             title="Application essay draft"
+        if len(content)>100000:
+            return Response({"detail":"Your profile information is too long to fit into one draft. Shorten the profile lists and try again."},status=400)
         doc=StudentDocument.objects.create(user=request.user,kind=kind,title=title,content=content)
         return Response(StudentDocumentSerializer(doc).data,status=status.HTTP_201_CREATED)
