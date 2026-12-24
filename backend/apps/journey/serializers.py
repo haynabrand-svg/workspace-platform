@@ -22,15 +22,21 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             "academic_results":1000,
             "test_scores":1000,
         }
+        total_list_chars=0
         for field,max_length in limits.items():
             value=attrs.get(field,getattr(self.instance,field,[]) if self.instance else [])
-            if not isinstance(value,list) or len(value)>50:
-                raise serializers.ValidationError({field:"Provide a list of up to 50 items."})
-            for index,item in enumerate(value):
-                if not isinstance(item,str):
-                    raise serializers.ValidationError({field:f"Item {index+1} must be text."})
-                if len(item)>max_length:
-                    raise serializers.ValidationError({field:f"Each item must be {max_length} characters or fewer."})
+            if field in attrs:
+                if not isinstance(value,list) or len(value)>50:
+                    raise serializers.ValidationError({field:"Provide a list of up to 50 items."})
+                for index,item in enumerate(value):
+                    if not isinstance(item,str):
+                        raise serializers.ValidationError({field:f"Item {index+1} must be text."})
+                    if len(item)>max_length:
+                        raise serializers.ValidationError({field:f"Each item must be {max_length} characters or fewer."})
+            if isinstance(value,list):
+                total_list_chars+=sum(len(item) for item in value if isinstance(item,str))
+        if any(field in attrs for field in limits) and total_list_chars>50000:
+            raise serializers.ValidationError("The combined text in your profile lists must not exceed 50,000 characters.")
         overall=attrs.get("overall_grade",getattr(self.instance,"overall_grade",None) if self.instance else None)
         scale=attrs.get("grade_scale",getattr(self.instance,"grade_scale",None) if self.instance else None)
         budget=attrs.get("annual_budget",getattr(self.instance,"annual_budget",None) if self.instance else None)
