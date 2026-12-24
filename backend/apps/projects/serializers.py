@@ -13,11 +13,12 @@ class TaskSerializer(serializers.ModelSerializer):
     project = serializers.PrimaryKeyRelatedField(queryset=Project.objects.none(), required=True)
     assignee = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), allow_null=True, required=False)
     assignee_username = serializers.SerializerMethodField()
+    can_manage = serializers.SerializerMethodField()
 
     class Meta:
         model = Task
-        fields = ["id", "project", "parent", "assignee", "assignee_username", "title", "description", "status", "priority", "due_date", "position", "created_at", "updated_at"]
-        read_only_fields = ["id", "assignee_username", "created_at", "updated_at"]
+        fields = ["id", "project", "parent", "assignee", "assignee_username", "can_manage", "title", "description", "status", "priority", "due_date", "position", "created_at", "updated_at"]
+        read_only_fields = ["id", "assignee_username", "can_manage", "created_at", "updated_at"]
 
     def get_fields(self):
         fields = super().get_fields()
@@ -30,6 +31,23 @@ class TaskSerializer(serializers.ModelSerializer):
 
     def get_assignee_username(self, obj):
         return obj.assignee.get_username() if obj.assignee_id else None
+
+    def get_can_manage(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        project = obj.project
+        if project.workspace_id is None:
+            return project.owner_id == request.user.id
+        membership = WorkspaceMembership.objects.filter(
+            workspace_id=project.workspace_id, user=request.user
+        ).select_related("workspace").first()
+        return bool(
+            membership and (
+                membership.role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}
+                or membership.workspace.members_can_manage_tasks
+            )
+        )
 
     def validate(self, attrs):
         project = attrs.get("project") or (self.instance.project if self.instance else None)
@@ -60,11 +78,12 @@ class ProjectSerializer(serializers.ModelSerializer):
     task_count = serializers.IntegerField(read_only=True)
     completed_task_count = serializers.IntegerField(read_only=True)
     can_manage = serializers.SerializerMethodField()
+    can_manage_tasks = serializers.SerializerMethodField()
 
     class Meta:
         model = Project
-        fields = ["id", "owner", "workspace", "box", "name", "description", "status", "priority", "due_date", "tasks", "task_count", "completed_task_count", "team_roles", "can_manage", "created_at", "updated_at"]
-        read_only_fields = ["id", "owner", "tasks", "task_count", "completed_task_count", "can_manage", "created_at", "updated_at"]
+        fields = ["id", "owner", "workspace", "box", "name", "description", "status", "priority", "due_date", "tasks", "task_count", "completed_task_count", "team_roles", "can_manage", "can_manage_tasks", "created_at", "updated_at"]
+        read_only_fields = ["id", "owner", "tasks", "task_count", "completed_task_count", "can_manage", "can_manage_tasks", "created_at", "updated_at"]
 
     def get_fields(self):
         fields = super().get_fields()
@@ -81,6 +100,22 @@ class ProjectSerializer(serializers.ModelSerializer):
             return obj.owner_id == request.user.id
         role = WorkspaceMembership.objects.filter(workspace_id=obj.workspace_id, user=request.user).values_list("role", flat=True).first()
         return role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}
+
+    def get_can_manage_tasks(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        if obj.workspace_id is None:
+            return obj.owner_id == request.user.id
+        membership = WorkspaceMembership.objects.filter(
+            workspace_id=obj.workspace_id, user=request.user
+        ).select_related("workspace").first()
+        return bool(
+            membership and (
+                membership.role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}
+                or membership.workspace.members_can_manage_tasks
+            )
+        )
 
     def validate(self, attrs):
         request = self.context.get("request")
