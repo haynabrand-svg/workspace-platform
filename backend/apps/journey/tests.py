@@ -55,7 +55,8 @@ class JourneyApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 400)
-        self.assertFalse(StudentProfile.objects.filter(owner=self.user).exists())
+        profile = StudentProfile.objects.get(owner=self.user)
+        self.assertEqual(profile.experiences, [])
 
     def test_profile_rejects_invalid_grade_scale_and_negative_budget(self):
         invalid_scale = self.client.patch(
