@@ -198,6 +198,7 @@ export default function ProjectsWorkspace() {
           <label><span>Priorité</span><select value={taskPriority} onChange={e=>setTaskPriority(e.target.value)}><option value="low">Basse</option><option value="medium">Moyenne</option><option value="high">Haute</option></select></label>
           <label><span>Date limite</span><input type="date" value={taskDueDate} onChange={e=>setTaskDueDate(e.target.value)}/></label>
         </div>
+        {taskProject && !projects.find(p => String(p.id) === taskProject)?.can_manage_tasks && <p className="files-limit-note">Le propriétaire ou l’administrateur de cet espace n’a pas autorisé les membres à gérer les tâches.</p>}
         <button className="note-save-button" disabled={saving || !taskTitle.trim() || !taskProject || !projects.find(p => String(p.id) === taskProject)?.can_manage_tasks}>Ajouter la tâche <span>→</span></button>
       </form></div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
