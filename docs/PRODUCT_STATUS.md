@@ -50,6 +50,7 @@ These checks validate the recorded commit and deployment health. They are not a 
 - A voice recording attached to a note in a shared Box defaults to private. The note author can explicitly share the recording with current Workspace members; only shared recordings are exposed through the Files preview/download API. Collaborators cannot change the author's audio visibility or replace/remove the author's recording.
 - Team reminders are in-app only. Email and push notifications are not implemented.
 - Account email verification and MFA are not implemented. Password recovery depends on correctly configured production email delivery.
+- DRF request throttling currently relies on Django's default local-memory cache because no shared cache backend is configured in `backend/config/settings.py`. Counters are therefore process-local and should not be treated as a robust distributed abuse-control mechanism if the backend runs multiple workers or replicas. Before broad public launch or horizontal scaling, configure and verify a shared cache backend; this can be assessed separately without adding a paid service.
 - Shared whiteboards use periodic refresh, not true real-time co-editing.
 - The current file implementation stores file bytes in PostgreSQL. Storage capacity, backup/restore, quota enforcement and migration to object storage need a separate operational review before scaling.
 
