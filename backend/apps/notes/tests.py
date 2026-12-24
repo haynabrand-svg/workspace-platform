@@ -206,6 +206,46 @@ class NoteApiTests(APITestCase):
             status.HTTP_200_OK,
         )
 
+    def test_collaborator_cannot_delete_another_authors_shared_note(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared note deletion", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Shared")
+        note = Note.objects.create(owner=self.other_user, box=shared_box, title="Author's note")
+
+        detail = self.client.get(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertFalse(detail.data["can_delete"])
+        denied = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(denied.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(Note.objects.filter(pk=note.pk).exists())
+
+        self.client.force_authenticate(self.other_user)
+        author_detail = self.client.get(f"/api/v1/notes/{note.id}/")
+        self.assertTrue(author_detail.data["can_delete"])
+        allowed = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(allowed.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Note.objects.filter(pk=note.pk).exists())
+
+    def test_workspace_admin_can_delete_another_members_shared_note(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        admin = User.objects.create_user(username="note-admin", password="Test-password-2026!")
+        workspace = Workspace.objects.create(name="Admin note moderation", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=admin, role=WorkspaceMembership.ADMIN)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Shared")
+        note = Note.objects.create(owner=self.other_user, box=shared_box, title="Moderated note")
+
+        self.client.force_authenticate(admin)
+        detail = self.client.get(f"/api/v1/notes/{note.id}/")
+        self.assertTrue(detail.data["can_delete"])
+        response = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
     def test_audio_sharing_requires_shared_box_and_note_owner(self):
         from apps.files.models import FileAsset
         from apps.workspaces.models import Workspace, WorkspaceMembership
