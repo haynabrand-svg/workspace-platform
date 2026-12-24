@@ -182,6 +182,30 @@ class NoteApiTests(APITestCase):
         self.assertEqual(preview.status_code, status.HTTP_200_OK)
         self.assertEqual(b"".join(preview.streaming_content), b"share!")
 
+    def test_workspace_collaborator_cannot_move_another_authors_note(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared note location", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Shared")
+        private_box = Box.objects.create(owner=self.user, name="My private box")
+        note = Note.objects.create(owner=self.other_user, box=shared_box, title="Team note")
+
+        response = self.client.patch(
+            f"/api/v1/notes/{note.id}/",
+            {"box": private_box.id, "content": "Updated collaborative content"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        note.refresh_from_db()
+        self.assertEqual(note.box_id, shared_box.id)
+        self.assertEqual(note.content, "Updated collaborative content")
+        self.assertEqual(
+            self.client.get(f"/api/v1/notes/{note.id}/").status_code,
+            status.HTTP_200_OK,
+        )
+
     def test_audio_sharing_requires_shared_box_and_note_owner(self):
         from apps.files.models import FileAsset
         from apps.workspaces.models import Workspace, WorkspaceMembership
