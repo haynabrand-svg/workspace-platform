@@ -86,6 +86,12 @@ class PasswordResetConfirmView(APIView):
 
     @transaction.atomic
     def post(self, request):
+        if not isinstance(request.data, dict):
+            return Response(
+                {"detail": "Ce lien de réinitialisation est invalide ou a expiré."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         uid = request.data.get("uid", "")
         token = request.data.get("token", "")
         if not isinstance(uid, str) or not isinstance(token, str) or not uid or not token:
