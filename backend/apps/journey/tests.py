@@ -95,6 +95,62 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(r.status_code,200)
         self.assertEqual(r.data["matches"][0]["match"]["eligibility"],"likely_eligible")
         self.assertTrue(r.data["matches"][0]["match"]["reasons"])
+    def test_international_eligibility_compares_nationality_with_host_country(self):
+        from types import SimpleNamespace
+
+        profile = StudentProfile.objects.create(
+            owner=self.user,
+            nationality="United Kingdom",
+            country_of_residence="France",
+            education_level="undergraduate",
+            age=20,
+        )
+        programme_in_france = Opportunity.objects.create(
+            category="university",
+            title="International programme in France",
+            organization="French University",
+            country="France",
+            summary="International admissions",
+            official_url="https://example.org/france",
+            eligible_countries=["international"],
+            status="published",
+        )
+        result = match_opportunity(profile, programme_in_france)
+        self.assertNotIn("Published country eligibility does not include your country.", result["blockers"])
+        self.assertIn("Your country is included in the published eligibility.", result["reasons"])
+
+        programme_in_uk = Opportunity.objects.create(
+            category="university",
+            title="International programme in the UK",
+            organization="UK University",
+            country="United Kingdom",
+            summary="International admissions",
+            official_url="https://example.org/uk",
+            eligible_countries=["international"],
+            status="published",
+        )
+        result = match_opportunity(profile, programme_in_uk)
+        self.assertIn("Published country eligibility does not include your country.", result["blockers"])
+
+    def test_international_eligibility_with_missing_destination_requires_review(self):
+        profile = StudentProfile.objects.create(
+            owner=self.user,
+            nationality="Senegal",
+            education_level="undergraduate",
+        )
+        opportunity = Opportunity.objects.create(
+            category="university",
+            title="International programme with unspecified location",
+            organization="Example University",
+            summary="International admissions",
+            official_url="https://example.org/international",
+            eligible_countries=["international"],
+            status="published",
+        )
+        result = match_opportunity(profile, opportunity)
+        self.assertEqual(result["eligibility"], "needs_review")
+        self.assertTrue(any("Confirm international-applicant eligibility" in item for item in result["missing_information"]))
+
     def test_country_age_and_expired_deadline_are_blockers(self):
         p=StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="high_school",age=18)
         self.op.eligible_countries=["Canada"]; self.op.deadline=date.today()-timedelta(days=1); self.op.save()
