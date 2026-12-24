@@ -41,6 +41,15 @@ class PageApiTests(APITestCase):
         response = self.client.get(f"/api/v1/pages/{page.id}/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
+    def test_page_content_is_limited_to_100000_characters(self):
+        response = self.client.post(
+            "/api/v1/pages/",
+            {"title": "Oversized page", "content": "x" * 100001},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Page.objects.filter(title="Oversized page").exists())
+
     def test_collaborator_cannot_move_or_delete_another_authors_shared_page(self):
         from apps.workspaces.models import Workspace, WorkspaceMembership
 
