@@ -45,7 +45,9 @@ These checks validate the recorded commit and deployment health. They are not a 
 - Students provide their own personal answers, verify facts, make decisions and submit through the institution's official portal. Campus Flow does not submit applications or impersonate students.
 - AI prompts are sent only after the student initiates a request and confirms consent. Only the text entered in the prompt is sent; profiles, files and project records are not attached automatically.
 - AI usage figures are not dollar estimates. API billing is controlled by the provider; Campus Flow does not currently enforce a dollar spending cap.
-- Custom AI endpoints must be public HTTPS on port 443 and are checked against private-network addresses; redirects are blocked. This is a baseline SSRF mitigation, not a substitute for egress controls and a full security review.
+- Custom AI endpoints must be public HTTPS on port 443 and are checked against private-network addresses; redirects are blocked. However, DNS is checked separately from the later HTTP connection, which performs its own hostname resolution. DNS rebinding therefore remains a possible SSRF gap; the current check is not sufficient as a production security boundary. Before broad launch, pin the validated IP for the outbound TLS connection or enforce equivalent network-level egress controls, and test that behavior.
+- Shared workspace tasks are currently writable by any current workspace member through the task API. This may be an intentional collaboration policy, but the product's role matrix does not yet clearly specify who may create, edit, assign or delete tasks. Confirm the intended policy and add explicit regression tests before broad launch.
+- A voice recording attached to a note in a shared Box remains an owner-owned personal FileAsset. Other workspace members can read the note but do not necessarily have permission to fetch that recording. Decide whether shared notes should share their audio attachments or keep them private, then make the UI and API behavior explicit.
 - Team reminders are in-app only. Email and push notifications are not implemented.
 - Account email verification and MFA are not implemented. Password recovery depends on correctly configured production email delivery.
 - Shared whiteboards use periodic refresh, not true real-time co-editing.
@@ -60,7 +62,7 @@ The isolated audit branch includes the following corrections:
 - Shared Files follow the same owner/admin management boundary. A member who created a file in a shared Box or Project cannot independently edit/delete it unless they are a workspace owner/admin; personal files remain manageable by their owner.
 - Deleting or replacing an audio attachment from one note no longer deletes the underlying file while another note still references it. Regression tests cover both operations.
 
-A dedicated audit-branch CI workflow is running against the latest changes. Earlier audit CI completed successfully for both frontend and backend; the latest run, including the new Files/Notes regression tests, is pending. These changes remain unmerged and undeployed until that run passes.
+The dedicated audit-branch CI workflow completed successfully for the code commit `fa80cd4b5e265b00dce38f194b5fef94535fb623`: frontend lint, TypeScript and production build passed; backend Django checks, migration consistency and the complete backend test suite passed. The current PR head is `df346f14d28f160320dffa44b64bfad45e2d4248`, one documentation-only commit ahead of that tested code commit. The audit changes remain unmerged and undeployed.
 
 ## Required before broad public launch
 
