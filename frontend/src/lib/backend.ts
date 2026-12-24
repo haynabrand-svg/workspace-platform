@@ -9,11 +9,17 @@ type RefreshResult =
   | { status: "refreshed"; tokens: TokenPair }
   | { status: "invalid" | "unavailable" };
 
-const refreshRequests = new Map<string, Promise<RefreshResult>>();
+type RefreshRequestEntry = { promise: Promise<RefreshResult>; expiresAt: number };
+const refreshRequests = new Map<string, RefreshRequestEntry>();
 
 async function requestRefreshTokens(refreshToken: string): Promise<RefreshResult> {
+  const now = Date.now();
+  for (const [token, entry] of refreshRequests) {
+    if (entry.expiresAt > 0 && entry.expiresAt <= now) refreshRequests.delete(token);
+  }
   const pending = refreshRequests.get(refreshToken);
-  if (pending) return pending;
+  if (pending && (pending.expiresAt === 0 || pending.expiresAt > now)) return pending.promise;
+  if (pending) refreshRequests.delete(refreshToken);
 
   const request = (async (): Promise<RefreshResult> => {
     try {
@@ -39,19 +45,27 @@ async function requestRefreshTokens(refreshToken: string): Promise<RefreshResult
     }
   })();
 
-  refreshRequests.set(refreshToken, request);
-  try {
-    return await request;
-  } finally {
-    if (refreshRequests.get(refreshToken) === request) refreshRequests.delete(refreshToken);
-  }
+  const entry: RefreshRequestEntry = { promise: request, expiresAt: 0 };
+  refreshRequests.set(refreshToken, entry);
+  void request.then((result) => {
+    if (refreshRequests.get(refreshToken) === entry) {
+      // Reuse a successful rotation briefly so slightly staggered requests
+      // carrying the previous cookie receive the same replacement token.
+      entry.expiresAt = Date.now() + (result.status === "refreshed" ? 30_000 : 1_000);
+    }
+  });
+  return request;
 }
 
 export async function refreshAuthSession(
   cookieStore: Awaited<ReturnType<typeof cookies>>,
 ): Promise<"refreshed" | "invalid" | "unavailable" | "missing"> {
   const refreshToken = cookieStore.get(REFRESH_COOKIE)?.value;
-  if (!refreshToken) return "missing";
+  if (!refreshToken) {
+    cookieStore.delete(ACCESS_COOKIE);
+    cookieStore.delete(REFRESH_COOKIE);
+    return "missing";
+  }
 
   const result = await requestRefreshTokens(refreshToken);
   if (result.status === "invalid") {
