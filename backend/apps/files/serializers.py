@@ -96,6 +96,20 @@ class FileAssetSerializer(serializers.ModelSerializer):
         if box and project and box.workspace_id != project.workspace_id:
             raise serializers.ValidationError({"project": "The Box and Project must belong to the same Workspace."})
 
+        if self.instance:
+            current_workspace_id = (
+                self.instance.box.workspace_id if self.instance.box_id and self.instance.box.workspace_id else
+                self.instance.project.workspace_id if self.instance.project_id and self.instance.project.workspace_id else None
+            )
+            target_workspace_id = (
+                box.workspace_id if box and box.workspace_id else
+                project.workspace_id if project and project.workspace_id else None
+            )
+            if target_workspace_id != current_workspace_id:
+                raise serializers.ValidationError({
+                    "box": "A file cannot be moved between personal and shared spaces or between Workspaces. Upload a copy to the destination instead."
+                })
+
         # Workspace-shared files must not be hidden inside a member's private
         # folder. Shared resources stay at the shared library root.
         shared_resource = (box and box.workspace_id) or (project and project.workspace_id)
