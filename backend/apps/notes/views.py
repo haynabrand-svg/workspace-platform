@@ -3,6 +3,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
 
 from apps.files.models import FileAsset
+from apps.workspaces.models import WorkspaceMembership
+from rest_framework.exceptions import PermissionDenied
 from .models import Note
 from .serializers import NoteSerializer
 
@@ -34,6 +36,13 @@ class NoteViewSet(ModelViewSet):
             self._delete_audio_if_unreferenced(previous_audio_id)
 
     def perform_destroy(self, instance):
+        if instance.box_id and instance.box.workspace_id and instance.owner_id != self.request.user.id:
+            role = WorkspaceMembership.objects.filter(
+                workspace_id=instance.box.workspace_id,
+                user=self.request.user,
+            ).values_list("role", flat=True).first()
+            if role not in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
+                raise PermissionDenied("Only the note author or a Workspace owner/admin can delete a shared note.")
         audio_id = instance.audio_file_id
         instance.delete()
         self._delete_audio_if_unreferenced(audio_id)
