@@ -37,7 +37,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Sign out; verify authenticated pages and protected APIs reject the session.
 - [ ] Verify users can request an export of their own personal data and cannot export another account's data.
 - [ ] Verify account deletion requires appropriate confirmation, revokes active sessions, and follows the documented retention/deletion policy for associated personal data.
-- [ ] Let the access token expire, then load a server-rendered page; verify refresh succeeds, updated cookies persist, and dashboard data remains visible.
+- [ ] Let the access token expire, then load the home dashboard and the staff control room in separate tests; verify refresh succeeds, updated cookies persist, and page data remains visible.
 - [ ] Trigger overlapping authenticated requests when the access token expires; verify refresh-token rotation does not clear a valid session or leave the browser with a blacklisted refresh token.
 - [ ] Verify cookies are HttpOnly and use the expected SameSite/Secure settings for the staging transport.
 - [ ] Exercise rate limits for login and registration without creating excessive traffic.
