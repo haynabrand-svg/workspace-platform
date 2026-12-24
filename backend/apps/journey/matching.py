@@ -7,14 +7,22 @@ def _n(v):
 
 AFRICAN_COUNTRIES = {"algeria","angola","benin","botswana","burkina faso","burundi","cabo verde","cape verde","cameroon","central african republic","chad","comoros","congo","democratic republic of the congo","djibouti","egypt","equatorial guinea","eritrea","eswatini","ethiopia","gabon","gambia","ghana","guinea","guinea-bissau","ivory coast","cote d'ivoire","kenya","lesotho","liberia","libya","madagascar","malawi","mali","mauritania","mauritius","morocco","mozambique","namibia","niger","nigeria","rwanda","sao tome and principe","senegal","seychelles","sierra leone","somalia","south africa","south sudan","sudan","tanzania","togo","tunisia","uganda","zambia","zimbabwe"}
 
-def _country_match(eligible, student):
+def _country_match(eligible, student, destination, primary_country):
     if "worldwide" in eligible or "all" in eligible:
         return True
+    if student.intersection(eligible):
+        return True
+    if "africa" in eligible and student.intersection(AFRICAN_COUNTRIES):
+        return True
     if "international" in eligible:
-        return bool(student) and not student.intersection({"united kingdom","uk","great britain"})
-    if "africa" in eligible:
-        return bool(student.intersection(AFRICAN_COUNTRIES))
-    return bool(student.intersection(eligible))
+        # "International" means applicants whose nationality differs from
+        # the programme's host country. Prefer nationality; use residence
+        # only when nationality has not been provided. If either side is
+        # missing, do not guess: ask the student to confirm with the provider.
+        if not primary_country or not destination:
+            return None
+        return primary_country != destination
+    return False
 
 def match_opportunity(profile,opportunity):
     score=0; reasons=[]; missing=[]; blockers=[]
