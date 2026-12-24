@@ -171,6 +171,11 @@ function canonicalCountryValue(value:string){
  return code?(countryNamesEn.of(code)||value.trim()):placeAliases[key]||value.trim();
 }
 function canonicalPlaceName(value:string){return normalizePlaceName(canonicalCountryValue(value));}
+function localizedCountryName(value:string){
+ const key=normalizePlaceName(value);
+ const code=countryCodes.find(candidate=>normalizePlaceName(countryNamesEn.of(candidate)||candidate)===key);
+ return code?(countryNamesFr.of(code)||value):value;
+}
 function citySuggestionsFor(country:string,catalog:Record<string,string[]>){
  const key=canonicalPlaceName(country);
  const curated=Object.entries(citiesByPays).find(([name])=>canonicalPlaceName(name)===key)?.[1]||[];
@@ -197,7 +202,7 @@ export default function StudentJourney({ initialTab = "dashboard" }: { initialTa
    const [p,m,a,s,d]=await Promise.all([fetch("/api/journey/profile"),fetch("/api/journey/opportunities/matches"),fetch("/api/journey/applications"),fetch("/api/journey/saved-opportunities"),fetch("/api/journey/documents")]);
    if(!p.ok||!m.ok||!a.ok||!s.ok||!d.ok)throw new Error("Certaines données de ton parcours étudiant n’ont pas pu être chargées.");
    const [pd,md,ad,sd,dd]=await Promise.all([p.json(),m.json(),a.json(),s.json(),d.json()]);
-   setProfile({...empty,...pd});setMatches(md.matches??[]);setCandidatures(ad.results??ad);setEnregistrés(sd.results??sd);setDocuments(dd.results??dd);
+   setProfile({...empty,...pd,country_of_residence:pd.country_of_residence?localizedCountryName(pd.country_of_residence):"",nationality:pd.nationality?localizedCountryName(pd.nationality):"",preferred_countries:(pd.preferred_countries||[]).map(localizedCountryName)});setMatches(md.matches??[]);setCandidatures(ad.results??ad);setEnregistrés(sd.results??sd);setDocuments(dd.results??dd);
   }catch(e){setError(e instanceof Error?e.message:"Campus Flow n’a pas pu charger ton parcours étudiant.");}
   finally{setLoading(false);}
  },[]);
