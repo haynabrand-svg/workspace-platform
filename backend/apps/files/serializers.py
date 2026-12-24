@@ -105,9 +105,9 @@ class FileAssetSerializer(serializers.ModelSerializer):
                 box.workspace_id if box and box.workspace_id else
                 project.workspace_id if project and project.workspace_id else None
             )
-            if target_workspace_id != current_workspace_id:
+            if current_workspace_id is not None and target_workspace_id != current_workspace_id:
                 raise serializers.ValidationError({
-                    "box": "A file cannot be moved between personal and shared spaces or between Workspaces. Upload a copy to the destination instead."
+                    "box": "A file already shared in a Workspace cannot be moved to a different Workspace or back to a personal space. Upload a copy to the destination instead."
                 })
 
         # Workspace-shared files must not be hidden inside a member's private
