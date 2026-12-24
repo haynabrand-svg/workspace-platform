@@ -262,6 +262,8 @@ class StudioBoardDetailView(APIView):
 
     @transaction.atomic
     def patch(self, request, pk):
+        if not isinstance(request.data, dict):
+            return Response({"detail": "Board updates must be sent as a JSON object."}, status=400)
         board = self.get_board(request, pk, for_update=True)
         expected_version = request.data.get("expected_version")
         if expected_version is not None and expected_version != board.version:
