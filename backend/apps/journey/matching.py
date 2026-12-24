@@ -15,10 +15,9 @@ def _country_match(eligible, student, destination, primary_country):
     if "africa" in eligible and student.intersection(AFRICAN_COUNTRIES):
         return True
     if "international" in eligible:
-        # "International" means applicants whose nationality differs from
-        # the programme's host country. Prefer nationality; use residence
-        # only when nationality has not been provided. If either side is
-        # missing, do not guess: ask the student to confirm with the provider.
+        # "International" is a nationality-based condition. Residence alone
+        # cannot establish it. If nationality or host country is missing,
+        # do not guess: ask the student to confirm with the provider.
         if not primary_country or not destination:
             return None
         return primary_country != destination
