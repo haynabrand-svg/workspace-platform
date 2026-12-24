@@ -119,6 +119,8 @@ class DesignDocumentDetailView(APIView):
 
     @transaction.atomic
     def patch(self, request, pk):
+        if not isinstance(request.data, dict):
+            return Response({"detail": "Design updates must be sent as a JSON object."}, status=400)
         document = self.get_document(request, pk, for_update=True)
         expected = request.data.get("expected_version")
         if expected is not None and expected != document.version:
