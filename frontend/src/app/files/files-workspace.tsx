@@ -8,7 +8,7 @@ import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 
 type Folder = { id: number; name: string; parent: number | null };
 type Box = { id: number; name: string };
-type Asset = { id: number; folder: number | null; box: number | null; original_name: string; content_type: string; size: number; created_at: string; download_url: string };
+type Asset = { id: number; folder: number | null; box: number | null; original_name: string; content_type: string; size: number; created_at: string; download_url: string; can_manage: boolean };
 
 export default function FilesWorkspace() {
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -190,7 +190,7 @@ export default function FilesWorkspace() {
                   {asset.box && <Link href={`/boxes/${asset.box}`}>Box : {boxName ?? "Ouvrir la Box"}</Link>}
                 </div>}
               </div>
-              <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Ouvrir</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Télécharger</a><button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Supprimer</button></div>
+              <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Ouvrir</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Télécharger</a>{asset.can_manage && <button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Supprimer</button>}</div>
             </article>;
           })}
           {childFolders.length === 0 && assets.length === 0 && <div className="boxes-empty"><h3>{currentFolder === null ? "Ta bibliothèque est vide." : "Ce dossier est vide."}</h3><p>Ajoute un document ou crée un dossier pour commencer.</p></div>}
