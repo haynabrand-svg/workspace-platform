@@ -37,6 +37,11 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Sign out; verify authenticated pages and protected APIs reject the session.
 - [ ] Verify users can request an export of their own personal data and cannot export another account's data.
 - [ ] Verify account deletion requires appropriate confirmation, revokes active sessions, and follows the documented retention/deletion policy for associated personal data.
+- [ ] Before deleting a Workspace creator, transfer Workspace ownership to an active surviving owner/admin or apply the approved preservation/anonymization path; verify no `PROTECT` relation blocks the request.
+- [ ] Delete a synthetic member who authored shared Boxes, Projects/Tasks, Studio Boards, Design Documents, Ideas/comments, shared Notes/Pages and audio; verify surviving Workspace members retain the shared records and referenced file bytes according to the approved policy.
+- [ ] Verify private personal records and files are deleted, shared records are transferred or pseudonymized as approved, pending invitations and sessions are revoked, and no other member's records are removed.
+- [ ] Verify deletion handles `WorkspaceInvitation.created_by`, `ReleaseAnnouncement.created_by`, and `FeedbackReply.sender` references without silently retaining unnecessary personal data.
+- [ ] Verify export includes the requesting user's personal profile, preferences, consent, study/journey records and files, excludes other users' data, and never contains API keys, password hashes, tokens or other secrets.
 - [ ] Let the access token expire, then load the home dashboard; verify the `POST /api/auth/refresh` Route Handler rotates the tokens, the response updates HttpOnly cookies, and dashboard data appears after the route refresh.
 - [ ] Repeat the expired-access-token test on the staff control room; verify the session is renewed without exposing staff data to a non-staff account.
 - [ ] Trigger several overlapping authenticated Route Handler requests with the same expired access/refresh cookie pair; verify same-process refresh deduplication returns one rotated token pair and no response clears the renewed cookies.
