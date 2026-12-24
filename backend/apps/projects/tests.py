@@ -194,3 +194,42 @@ class ProjectAPITests(APITestCase):
         response = self.client.delete(f"/api/v1/projects/tasks/{task.id}/")
         self.assertEqual(response.status_code, 404)
         self.assertTrue(Task.objects.filter(id=task.id).exists())
+
+    def test_workspace_member_cannot_move_shared_task_into_personal_project(self):
+        workspace = Workspace.objects.create(name="Shared source", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        shared_project = Project.objects.create(owner=self.user, workspace=workspace, name="Shared")
+        personal_project = Project.objects.create(owner=self.other, name="Personal")
+        task = Task.objects.create(project=shared_project, title="Confidential shared task")
+
+        self.client.force_authenticate(self.other)
+        response = self.client.patch(
+            f"/api/v1/projects/tasks/{task.id}/",
+            {"project": personal_project.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        task.refresh_from_db()
+        self.assertEqual(task.project_id, shared_project.id)
+
+    def test_workspace_member_cannot_move_task_to_another_workspace(self):
+        first = Workspace.objects.create(name="First workspace", created_by=self.user)
+        second = Workspace.objects.create(name="Second workspace", created_by=self.other)
+        WorkspaceMembership.objects.create(workspace=first, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=first, user=self.other, role=WorkspaceMembership.MEMBER)
+        WorkspaceMembership.objects.create(workspace=second, user=self.other, role=WorkspaceMembership.OWNER)
+        source = Project.objects.create(owner=self.user, workspace=first, name="Source")
+        destination = Project.objects.create(owner=self.other, workspace=second, name="Destination")
+        task = Task.objects.create(project=source, title="Workspace task")
+
+        self.client.force_authenticate(self.other)
+        response = self.client.patch(
+            f"/api/v1/projects/tasks/{task.id}/",
+            {"project": destination.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        task.refresh_from_db()
+        self.assertEqual(task.project_id, source.id)
+
