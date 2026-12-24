@@ -266,6 +266,9 @@ class StudentDocumentViewSet(ModelViewSet):
             "## IMPORTED CV CONTENT — REVIEW AND ORGANISE\n"+extracted.strip(),
             "## ATTACHED SOURCE FILE\nFilename: "+filename+"\nFiles library: /files?file="+str(asset.id),
         ])
+        if len(content)>100000:
+            asset.delete()
+            return Response({"detail":"The imported CV and profile details exceed the 100,000-character draft limit. Shorten the CV or profile and try again; the original file was not retained."},status=400)
         document=StudentDocument.objects.create(user=request.user,kind="cv",title="Imported CV draft",content=content)
         return Response(StudentDocumentSerializer(document).data,status=status.HTTP_201_CREATED)
 
