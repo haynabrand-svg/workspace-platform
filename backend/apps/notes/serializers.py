@@ -10,10 +10,11 @@ class NoteSerializer(serializers.ModelSerializer):
     box = serializers.PrimaryKeyRelatedField(queryset=Box.objects.all(), required=False, allow_null=True)
     audio_file = serializers.PrimaryKeyRelatedField(queryset=FileAsset.objects.all(), required=False, allow_null=True)
     can_manage_audio = serializers.SerializerMethodField()
+    can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = Note
-        fields = ["id", "box", "audio_file", "audio_visibility", "can_manage_audio", "title", "content", "created_at", "updated_at"]
+        fields = ["id", "box", "audio_file", "audio_visibility", "can_manage_audio", "can_delete", "title", "content", "created_at", "updated_at"]
         read_only_fields = ["id", "can_manage_audio", "created_at", "updated_at"]
 
     def validate_box(self, box):
@@ -29,6 +30,20 @@ class NoteSerializer(serializers.ModelSerializer):
     def get_can_manage_audio(self, obj):
         request = self.context.get("request")
         return bool(request and request.user.is_authenticated and obj.owner_id == request.user.id)
+
+    def get_can_delete(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        if obj.owner_id == request.user.id:
+            return True
+        if obj.box_id and obj.box.workspace_id:
+            return WorkspaceMembership.objects.filter(
+                workspace_id=obj.box.workspace_id,
+                user=request.user,
+                role__in=[WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN],
+            ).exists()
+        return False
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
