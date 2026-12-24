@@ -79,6 +79,15 @@ class FileAssetSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"project": "You do not have access to this Project."})
         if box and project and box.workspace_id != project.workspace_id:
             raise serializers.ValidationError({"project": "The Box and Project must belong to the same Workspace."})
+
+        # Workspace-shared files must not be hidden inside a member's private
+        # folder. Shared resources stay at the shared library root.
+        shared_resource = (box and box.workspace_id) or (project and project.workspace_id)
+        folder = attrs.get("folder", self.instance.folder if self.instance else None)
+        if shared_resource and folder:
+            raise serializers.ValidationError({
+                "folder": "A file linked to a shared Workspace resource cannot be stored in a personal folder."
+            })
         return attrs
 
     def create(self, validated_data):
