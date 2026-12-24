@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function SessionRefresh() {
@@ -8,7 +8,7 @@ export default function SessionRefresh() {
   const started = useRef(false);
   const [unavailable, setUnavailable] = useState(false);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     setUnavailable(false);
     try {
       const response = await fetch("/api/auth/refresh", {
@@ -23,13 +23,13 @@ export default function SessionRefresh() {
     } catch {
       setUnavailable(true);
     }
-  }
+  }, [router]);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     void refresh();
-  }, []);
+  }, [refresh]);
 
   if (!unavailable) {
     return <p className="session-refresh-notice" role="status">Actualisation de ta session…</p>;
