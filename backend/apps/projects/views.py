@@ -59,8 +59,7 @@ class TaskViewSet(ModelViewSet):
             raise PermissionDenied("You are not a member of this Workspace.")
         if membership.role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
             return
-        workspace = Workspace.objects.get(pk=project.workspace_id)
-        if not workspace.members_can_manage_tasks:
+        if not membership.workspace.members_can_manage_tasks:
             raise PermissionDenied("The Workspace owner or admin has disabled task management for members.")
 
     def perform_create(self, serializer):
