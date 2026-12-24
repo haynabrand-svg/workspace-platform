@@ -110,6 +110,26 @@ class FilesAPITests(APITestCase):
         self.assertEqual(response.status_code, 201)
         self.assertIsNone(FileAsset.objects.get(pk=response.data["id"]).folder_id)
 
+    def test_file_owner_can_explicitly_share_a_personal_file_to_a_workspace(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Explicit file sharing", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared library")
+        asset = FileAsset.objects.create(
+            owner=self.user, original_name="share-me.txt", size=1, data=b"x",
+        )
+
+        response = self.client.patch(
+            f"/api/v1/files/{asset.id}/",
+            {"box": box.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        asset.refresh_from_db()
+        self.assertEqual(asset.box_id, box.id)
+
     def test_workspace_admin_cannot_move_file_into_another_workspace(self):
         from apps.boxes.models import Box
         from apps.workspaces.models import Workspace, WorkspaceMembership
