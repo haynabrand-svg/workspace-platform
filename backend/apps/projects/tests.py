@@ -102,6 +102,24 @@ class ProjectAPITests(APITestCase):
         )
 
 
+    def test_workspace_admin_cannot_move_project_into_another_workspace(self):
+        destination_owner = get_user_model().objects.create_user(username="project-destination-owner", password="test-pass-123")
+        source = Workspace.objects.create(name="Project source", created_by=self.user)
+        destination = Workspace.objects.create(name="Project destination", created_by=destination_owner)
+        WorkspaceMembership.objects.create(workspace=source, user=self.user, role=WorkspaceMembership.ADMIN)
+        WorkspaceMembership.objects.create(workspace=destination, user=destination_owner, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=destination, user=self.user, role=WorkspaceMembership.MEMBER)
+        project = Project.objects.create(owner=self.user, workspace=source, name="Protected project")
+
+        response = self.client.patch(
+            f"/api/v1/projects/{project.id}/",
+            {"workspace": destination.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        project.refresh_from_db()
+        self.assertEqual(project.workspace_id, source.id)
+
     def test_owner_can_assign_a_project_specific_role(self):
         project = Project.objects.create(owner=self.user, name="Team project")
         response = self.client.patch(
