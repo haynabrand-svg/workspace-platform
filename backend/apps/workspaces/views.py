@@ -97,11 +97,24 @@ class WorkspaceViewSet(ModelViewSet):
                 raise PermissionDenied("The workspace owner role cannot be changed here.")
             target.role = role
             target.save(update_fields=["role"])
+            if role == WorkspaceMembership.MEMBER:
+                WorkspaceInvitation.objects.filter(
+                    workspace=workspace,
+                    created_by=target.user,
+                    accepted_at__isnull=True,
+                    revoked_at__isnull=True,
+                ).update(revoked_at=timezone.now())
             return Response({"id": target.id, "user_id": target.user_id, "username": target.user.get_username(), "role": target.role})
         if target.role == WorkspaceMembership.OWNER:
             raise PermissionDenied("The workspace owner cannot be removed.")
         if actor.role == WorkspaceMembership.ADMIN and target.role == WorkspaceMembership.ADMIN:
             raise PermissionDenied("Admins cannot remove another admin.")
+        WorkspaceInvitation.objects.filter(
+            workspace=workspace,
+            created_by=target.user,
+            accepted_at__isnull=True,
+            revoked_at__isnull=True,
+        ).update(revoked_at=timezone.now())
         target.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
