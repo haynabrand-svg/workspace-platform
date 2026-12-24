@@ -96,8 +96,6 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(r.data["matches"][0]["match"]["eligibility"],"likely_eligible")
         self.assertTrue(r.data["matches"][0]["match"]["reasons"])
     def test_international_eligibility_compares_nationality_with_host_country(self):
-        from types import SimpleNamespace
-
         profile = StudentProfile.objects.create(
             owner=self.user,
             nationality="United Kingdom",
