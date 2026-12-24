@@ -33,8 +33,15 @@ class TaskSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         project = attrs.get("project") or (self.instance.project if self.instance else None)
-        parent = attrs.get("parent")
+        parent = attrs.get("parent", self.instance.parent if self.instance else None)
         assignee = attrs.get("assignee", self.instance.assignee if self.instance else None)
+        if self.instance and "project" in attrs and project.id != self.instance.project_id:
+            source_project = self.instance.project
+            # A task may move between projects only inside the same ownership
+            # boundary. Never move shared workspace data into a personal
+            # project, or between separate workspaces.
+            if source_project.workspace_id != project.workspace_id:
+                raise serializers.ValidationError({"project": "A task cannot be moved across personal and shared spaces or between Workspaces."})
         if parent and (project is None or parent.project_id != project.id):
             raise serializers.ValidationError({"parent": "A subtask must belong to the same project."})
         if assignee and project:
