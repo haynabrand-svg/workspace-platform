@@ -73,6 +73,43 @@ class FilesAPITests(APITestCase):
         self.assertEqual([item["id"] for item in response.data], [own_file.id])
         self.assertEqual(self.client.get(f"/api/v1/files/?project={foreign_project.id}").data, [])
 
+    def test_shared_file_cannot_be_hidden_in_member_personal_folder(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared library", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Team documents")
+        folder = FileFolder.objects.create(owner=self.other, name="Private folder")
+        self.client.force_authenticate(self.other)
+
+        upload = SimpleUploadedFile("shared.txt", b"team content", content_type="text/plain")
+        response = self.client.post(
+            "/api/v1/files/",
+            {"upload": upload, "box": box.id, "folder": folder.id},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("personal folder", str(response.data["folder"][0]))
+        self.assertFalse(FileAsset.objects.filter(original_name="shared.txt").exists())
+
+    def test_shared_file_can_be_uploaded_to_shared_library_root(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared library root", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Team documents")
+        upload = SimpleUploadedFile("shared.txt", b"team content", content_type="text/plain")
+        response = self.client.post(
+            "/api/v1/files/",
+            {"upload": upload, "box": box.id},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(FileAsset.objects.get(pk=response.data["id"]).folder_id)
+
     def test_file_can_be_linked_to_an_owned_project(self):
         project = Project.objects.create(owner=self.user, name="Research")
         asset = FileAsset.objects.create(owner=self.user, original_name="brief.txt", size=1, data=b"x")
