@@ -119,6 +119,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         read_only_fields=["id","created_at","updated_at"]
 
 class StudentDocumentSerializer(serializers.ModelSerializer):
+    content=serializers.CharField(allow_blank=True,max_length=100000)
     class Meta:
         model=StudentDocument
         fields=["id","application","kind","title","content","created_at","updated_at"]
