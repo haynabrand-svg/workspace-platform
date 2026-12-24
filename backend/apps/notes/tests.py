@@ -144,6 +144,74 @@ class NoteApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(Note.objects.filter(title="Intrusion").exists())
 
+
+    def test_shared_box_audio_can_be_private_or_shared_by_note_owner(self):
+        from apps.files.models import FileAsset
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Voice sharing", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Team Box")
+        private_audio = FileAsset.objects.create(
+            owner=self.other_user, original_name="private.webm", content_type="audio/webm", size=5, data=b"priv!"
+        )
+        shared_audio = FileAsset.objects.create(
+            owner=self.other_user, original_name="shared.webm", content_type="audio/webm", size=6, data=b"share!"
+        )
+        private_note = Note.objects.create(
+            owner=self.other_user, box=shared_box, audio_file=private_audio, title="Private audio"
+        )
+        shared_note = Note.objects.create(
+            owner=self.other_user, box=shared_box, audio_file=shared_audio,
+            audio_visibility=Note.AUDIO_SHARED, title="Shared audio",
+        )
+
+        private_detail = self.client.get(f"/api/v1/notes/{private_note.id}/")
+        self.assertEqual(private_detail.status_code, status.HTTP_200_OK)
+        self.assertIsNone(private_detail.data["audio_file"])
+        self.assertEqual(
+            self.client.get(f"/api/v1/files/{private_audio.id}/preview/").status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+        shared_detail = self.client.get(f"/api/v1/notes/{shared_note.id}/")
+        self.assertEqual(shared_detail.status_code, status.HTTP_200_OK)
+        self.assertEqual(shared_detail.data["audio_file"], shared_audio.id)
+        preview = self.client.get(f"/api/v1/files/{shared_audio.id}/preview/")
+        self.assertEqual(preview.status_code, status.HTTP_200_OK)
+        self.assertEqual(b"".join(preview.streaming_content), b"share!")
+
+    def test_audio_sharing_requires_shared_box_and_note_owner(self):
+        from apps.files.models import FileAsset
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        audio = FileAsset.objects.create(
+            owner=self.user, original_name="voice.webm", content_type="audio/webm", size=5, data=b"audio"
+        )
+        invalid = self.client.post(
+            "/api/v1/notes/",
+            {"title": "Private note", "audio_file": audio.id, "audio_visibility": "shared"},
+            format="json",
+        )
+        self.assertEqual(invalid.status_code, status.HTTP_400_BAD_REQUEST)
+
+        workspace = Workspace.objects.create(name="Owner-only audio setting", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared Box")
+        note = Note.objects.create(owner=self.user, box=shared_box, audio_file=audio)
+        self.client.force_authenticate(self.other_user)
+        denied = self.client.patch(
+            f"/api/v1/notes/{note.id}/",
+            {"audio_visibility": "shared", "audio_file": audio.id},
+            format="json",
+        )
+        self.assertEqual(denied.status_code, status.HTTP_200_OK)
+        note.refresh_from_db()
+        self.assertEqual(note.audio_visibility, Note.AUDIO_PRIVATE)
+        self.assertEqual(note.audio_file_id, audio.id)
+
     def test_deleting_voice_note_also_deletes_its_recording(self):
         from apps.files.models import FileAsset
 
