@@ -207,6 +207,17 @@ class DesignDocumentApiTests(APITestCase):
         self.membership = WorkspaceMembership.objects.create(workspace=self.workspace, user=self.member)
         self.client.force_authenticate(self.owner)
 
+    def test_design_patch_rejects_non_object_payload(self):
+        from .models import DesignDocument
+
+        document = DesignDocument.objects.create(
+            owner=self.owner,
+            title="Valid design",
+            pages=[{"id": "page-1", "background": "#ffffff", "elements": []}],
+        )
+        response = self.client.patch(f"/api/v1/designs/{document.id}/", ["bad"], format="json")
+        self.assertEqual(response.status_code, 400)
+
     def test_removed_creator_loses_access_to_their_shared_design(self):
         from .models import DesignDocument
 
@@ -322,6 +333,11 @@ class StudioBoardApiTests(APITestCase):
         self.client.force_authenticate(self.member)
         response = self.client.delete(f"/api/v1/workspaces/studio/boards/{board.id}/")
         self.assertEqual(response.status_code, 403)
+
+    def test_board_patch_rejects_non_object_payload(self):
+        board = StudioBoard.objects.create(owner=self.owner, title="Valid board")
+        response = self.client.patch(f"/api/v1/workspaces/studio/boards/{board.id}/", ["bad"], format="json")
+        self.assertEqual(response.status_code, 400)
 
     def test_board_rejects_unsupported_or_excessive_objects(self):
         board = StudioBoard.objects.create(owner=self.owner, title="Validated board")
