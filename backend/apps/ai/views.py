@@ -1,6 +1,8 @@
+import http.client
 import ipaddress
 import json
 import socket
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,23 +30,80 @@ PROVIDER_BASE_URLS = {
 MAX_PROMPT_CHARS = 12000
 
 
+def _resolve_public_endpoint(hostname):
+    try:
+        addresses = socket.getaddrinfo(hostname, 443, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise ValueError("The custom endpoint hostname could not be resolved.") from exc
+    if not addresses:
+        raise ValueError("The custom endpoint hostname could not be resolved.")
+    public_addresses = []
+    for address in addresses:
+        ip = ipaddress.ip_address(address[4][0])
+        if not ip.is_global:
+            raise ValueError("The custom endpoint must resolve only to public IP addresses.")
+        if str(ip) not in public_addresses:
+            public_addresses.append(str(ip))
+    return public_addresses
+
+
 def _validate_custom_endpoint(value):
     parsed = urllib.parse.urlparse(value)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("Use a public HTTPS API base URL without credentials, query parameters or fragments.")
     if parsed.port not in (None, 443):
         raise ValueError("Custom API endpoints must use HTTPS on port 443.")
-    try:
-        addresses = socket.getaddrinfo(parsed.hostname, 443, type=socket.SOCK_STREAM)
-    except OSError as exc:
-        raise ValueError("The custom endpoint hostname could not be resolved.") from exc
-    if not addresses:
-        raise ValueError("The custom endpoint hostname could not be resolved.")
-    for address in addresses:
-        ip = ipaddress.ip_address(address[4][0])
-        if not ip.is_global:
-            raise ValueError("The custom endpoint must resolve only to public IP addresses.")
+    _resolve_public_endpoint(parsed.hostname)
     return value.rstrip("/")
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def __init__(self, hostname, pinned_ip, **kwargs):
+        self._pinned_ip = pinned_ip
+        super().__init__(hostname, **kwargs)
+
+    def connect(self):
+        sock = socket.create_connection((self._pinned_ip, self.port), self.timeout, self.source_address)
+        if self._tunnel_host:
+            self._tunnel()
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+
+
+def _post_custom_json(base_url, payload, headers, timeout=25):
+    parsed = urllib.parse.urlparse(base_url)
+    addresses = _resolve_public_endpoint(parsed.hostname)
+    # Connect to the exact public IP returned by this resolution. TLS still
+    # verifies the certificate against the original hostname (SNI/hostname check).
+    connection = _PinnedHTTPSConnection(
+        parsed.hostname,
+        addresses[0],
+        port=443,
+        timeout=timeout,
+        context=ssl.create_default_context(),
+    )
+    path = parsed.path.rstrip("/") + "/chat/completions"
+    body = json.dumps(payload).encode("utf-8")
+    try:
+        connection.request("POST", path, body=body, headers={**headers, "content-type": "application/json"})
+        response = connection.getresponse()
+        if 300 <= response.status < 400:
+            raise ValueError("The custom API endpoint may not redirect requests.")
+        if response.status in (401, 403):
+            raise ValueError("The provider rejected this API key. Check the key and account permissions.")
+        if response.status == 429:
+            raise ValueError("The provider rate limit or account quota was reached. Check your provider billing and limits.")
+        if response.status in (400, 404):
+            raise ValueError("The provider rejected the model or request. Check the model ID and provider documentation.")
+        if response.status < 200 or response.status >= 300:
+            raise ValueError("The AI provider returned an error. Try again later.")
+        raw = response.read(1024 * 1024).decode("utf-8", errors="replace")
+        return json.loads(raw)
+    except (OSError, TimeoutError, http.client.HTTPException) as exc:
+        raise ValueError("Could not reach the AI provider. Check the endpoint and try again.") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError("The provider returned an unreadable response.") from exc
+    finally:
+        connection.close()
 
 
 def _post_json(url, payload, headers, timeout=25):
@@ -87,11 +146,16 @@ def _provider_reply(credential, prompt):
             base = _validate_custom_endpoint(base)
         if not base:
             raise ValueError("Add a valid API base URL for this provider.")
-        data = _post_json(
-            base.rstrip("/") + "/chat/completions",
-            {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 1200},
-            {"authorization": "Bearer " + key},
-        )
+        request_payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 1200}
+        request_headers = {"authorization": "Bearer " + key}
+        if provider == "custom":
+            data = _post_custom_json(base, request_payload, request_headers)
+        else:
+            data = _post_json(
+                base.rstrip("/") + "/chat/completions",
+                request_payload,
+                request_headers,
+            )
         try:
             return data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
