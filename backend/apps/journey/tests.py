@@ -340,6 +340,16 @@ class JourneyApiTests(APITestCase):
         r=self.client.post("/api/v1/journey/saved-opportunities/",{"opportunity":self.op.id},format="json"); self.assertEqual(r.status_code,201)
         a=self.client.post("/api/v1/journey/applications/",{"opportunity":self.op.id,"status":"preparing"},format="json"); self.assertEqual(a.status_code,201)
         self.client.force_authenticate(self.other); self.assertEqual(self.client.get("/api/v1/journey/applications/").data,[])
+    def test_generate_template_rejects_non_object_payload(self):
+        response = self.client.post(
+            "/api/v1/journey/documents/generate_template/",
+            ["unexpected", "payload"],
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data, {"detail": "Choose cv, personal_statement or essay."})
+        self.assertFalse(StudentDocument.objects.filter(user=self.user).exists())
+
     def test_cv_and_statement_templates_use_only_profile_facts_and_prompts(self):
         self.client.patch("/api/v1/journey/profile/",{"display_name":"A Student","skills":["Research"],"experiences":["Sourcea project"]},format="json")
         cv=self.client.post("/api/v1/journey/documents/generate_template/",{"kind":"cv"},format="json")
