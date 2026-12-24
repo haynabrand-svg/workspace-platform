@@ -126,6 +126,15 @@ class NoteApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["audio_file"], audio.id)
 
+    def test_note_content_is_limited_to_100000_characters(self):
+        response = self.client.post(
+            "/api/v1/notes/",
+            {"title": "Oversized note", "content": "x" * 100001},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Note.objects.filter(title="Oversized note").exists())
+
     def test_cannot_attach_another_users_audio_recording(self):
         from apps.files.models import FileAsset
 
