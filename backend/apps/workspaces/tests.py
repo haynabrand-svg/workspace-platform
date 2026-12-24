@@ -129,6 +129,56 @@ class WorkspaceApiTests(APITestCase):
         membership.refresh_from_db()
         self.assertEqual(membership.role, WorkspaceMembership.ADMIN)
 
+    def test_removing_admin_revokes_their_pending_invitations(self):
+        workspace_id = self.create_workspace()
+        workspace = Workspace.objects.get(pk=workspace_id)
+        admin = User.objects.create_user(username="revoked-admin", password="Test-password-2026!")
+        membership = WorkspaceMembership.objects.create(
+            workspace=workspace, user=admin, role=WorkspaceMembership.ADMIN
+        )
+        self.client.force_authenticate(admin)
+        invitation = self.client.post(f"/api/v1/workspaces/{workspace_id}/invitations/", {}, format="json")
+        self.assertEqual(invitation.status_code, 201)
+
+        self.client.force_authenticate(self.owner)
+        removed = self.client.delete(f"/api/v1/workspaces/{workspace_id}/members/{membership.id}/")
+        self.assertEqual(removed.status_code, 204)
+
+        self.client.force_authenticate(self.member)
+        rejected = self.client.post(
+            "/api/v1/workspaces/invitations/accept/",
+            {"token": invitation.data["token"]},
+            format="json",
+        )
+        self.assertEqual(rejected.status_code, 410)
+
+    def test_demoting_admin_revokes_their_pending_invitations(self):
+        workspace_id = self.create_workspace()
+        workspace = Workspace.objects.get(pk=workspace_id)
+        admin = User.objects.create_user(username="demoted-admin", password="Test-password-2026!")
+        membership = WorkspaceMembership.objects.create(
+            workspace=workspace, user=admin, role=WorkspaceMembership.ADMIN
+        )
+        self.client.force_authenticate(admin)
+        invitation = self.client.post(f"/api/v1/workspaces/{workspace_id}/invitations/", {}, format="json")
+        self.assertEqual(invitation.status_code, 201)
+
+        self.client.force_authenticate(self.owner)
+        demoted = self.client.patch(
+            f"/api/v1/workspaces/{workspace_id}/members/{membership.id}/",
+            {"role": WorkspaceMembership.MEMBER},
+            format="json",
+        )
+        self.assertEqual(demoted.status_code, 200)
+
+        self.client.force_authenticate(self.member)
+        rejected = self.client.post(
+            "/api/v1/workspaces/invitations/accept/",
+            {"token": invitation.data["token"]},
+            format="json",
+        )
+        self.assertEqual(rejected.status_code, 410)
+
     def test_admin_cannot_change_member_roles(self):
         workspace_id = self.create_workspace()
         workspace = Workspace.objects.get(pk=workspace_id)
