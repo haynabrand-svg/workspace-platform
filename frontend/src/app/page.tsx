@@ -4,6 +4,7 @@ import WorkspaceShell from "./workspace-shell";
 import CampusFlowOnboarding from "./campusflow-onboarding";
 import CampusFlowProfileSetup from "./campusflow-profile-setup";
 import { backendFetch } from "@/lib/backend";
+import SessionRefresh from "./session-refresh";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
 type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
@@ -15,16 +16,19 @@ type OverviewData = {
   activity: ActivityItem[];
   is_staff: boolean;
   connected: boolean;
+  authExpired: boolean;
 };
 
 async function getWorkspaceData(): Promise<OverviewData> {
   try {
-    const response = await backendFetch("/api/v1/overview/");
-    if (!response.ok) throw new Error("Workspace data unavailable");
+    const response = await backendFetch("/api/v1/overview/", {}, { refreshOnUnauthorized: false });
+    if (!response.ok) {
+      return { counts: { boxes: 0, notes: 0 }, boxes: [], notes: [], activity: [], is_staff: false, connected: false, authExpired: response.status === 401 };
+    }
     const overview = await response.json();
-    return { ...overview, connected: true } as OverviewData;
+    return { ...overview, connected: true, authExpired: false } as OverviewData;
   } catch {
-    return { counts: { boxes: 0, notes: 0 }, boxes: [], notes: [], activity: [], is_staff: false, connected: false };
+    return { counts: { boxes: 0, notes: 0 }, boxes: [], notes: [], activity: [], is_staff: false, connected: false, authExpired: false };
   }
 }
 
@@ -48,6 +52,7 @@ export default async function HomePage() {
 
   return (
     <WorkspaceShell activeSection="home" pageTitle="Tableau de bord" isStaff={data.is_staff}>
+      {data.authExpired ? <SessionRefresh /> : null}
       <CampusFlowOnboarding />
       <CampusFlowProfileSetup />
       <div className="dashboard-content hub-content">
