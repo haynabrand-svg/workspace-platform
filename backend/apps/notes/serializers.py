@@ -8,6 +8,7 @@ from .models import Note
 
 class NoteSerializer(serializers.ModelSerializer):
     box = serializers.PrimaryKeyRelatedField(queryset=Box.objects.all(), required=False, allow_null=True)
+    content = serializers.CharField(required=False, allow_blank=True, max_length=100000)
     audio_file = serializers.PrimaryKeyRelatedField(queryset=FileAsset.objects.all(), required=False, allow_null=True)
     can_manage_audio = serializers.SerializerMethodField()
     can_delete = serializers.SerializerMethodField()
