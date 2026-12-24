@@ -7,7 +7,8 @@ export const REFRESH_COOKIE = "workspace_refresh";
 type TokenPair = { access: string; refresh: string };
 type RefreshResult =
   | { status: "refreshed"; tokens: TokenPair }
-  | { status: "invalid" | "unavailable" };
+  | { status: "invalid" }
+  | { status: "unavailable" };
 
 type RefreshRequestEntry = { promise: Promise<RefreshResult>; expiresAt: number };
 const refreshRequests = new Map<string, RefreshRequestEntry>();
