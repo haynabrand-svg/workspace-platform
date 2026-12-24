@@ -274,6 +274,8 @@ class StudentDocumentViewSet(ModelViewSet):
 
     @action(detail=False,methods=["post"])
     def generate_template(self,request):
+        if not isinstance(request.data, dict):
+            return Response({"detail":"Choose cv, personal_statement or essay."},status=400)
         kind=request.data.get("kind")
         if kind not in {"cv","personal_statement","essay"}: return Response({"detail":"Choose cv, personal_statement or essay."},status=400)
         p=StudentProfile.objects.filter(owner=request.user).first()
