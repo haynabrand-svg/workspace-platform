@@ -398,6 +398,32 @@ class JourneyApiTests(APITestCase):
         self.assertIn("updated@example.org", document.content)
 
 
+    def test_oversized_final_cv_draft_does_not_leave_an_orphaned_file(self):
+        StudentProfile.objects.create(
+            owner=self.user,
+            display_name="A" * 120,
+            school_name="B" * 180,
+            contact_email="student@example.org",
+            phone="1" * 40,
+            portfolio_url="https://example.org/" + "p" * 450,
+            nationality="Senegal",
+            country_of_residence="Senegal",
+            qualification_name="C" * 120,
+        )
+        upload = SimpleUploadedFile(
+            "large-cv.txt",
+            b"X" * 99999,
+            content_type="text/plain",
+        )
+        response = self.client.post(
+            "/api/v1/journey/documents/import_cv/",
+            {"upload": upload},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(FileAsset.objects.filter(owner=self.user, original_name="large-cv.txt").exists())
+        self.assertFalse(StudentDocument.objects.filter(user=self.user, title="Imported CV draft").exists())
+
     def test_student_can_import_a_text_cv_into_an_editable_draft_and_files(self):
         upload = SimpleUploadedFile(
             "existing-cv.txt",
