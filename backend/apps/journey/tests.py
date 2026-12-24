@@ -13,7 +13,7 @@ class JourneyApiTests(APITestCase):
         self.user=User.objects.create_user(username="journey-student",password="Test-password-2026!")
         self.other=User.objects.create_user(username="journey-other",password="Test-password-2026!")
         self.client.force_authenticate(self.user)
-        self.op=Opportunity.objects.create(category="scholarship",title="Future Scholarship",organization="Example Foundation",summary="Funding for high school students",official_url="https://example.org/apply",eligible_countries=["Senegal"],education_levels=["high_school"],fields_of_study=["business"],languages=["English"],min_age=16,max_age=20,funding="full",deadline=date.today()+timedelta(days=30),status="published",verified_at=timezone.now())
+        self.op=Opportunity.objects.create(category="scholarship",title="Future Scholarship",organization="Example Foundation",summary="Funding for high school students",official_url="https://example.org/apply",eligible_countries=["Senegal"],education_levels=["high_school"],fields_of_study=["business"],languages=["English"],min_age=16,max_age=20,funding="full",deadline=date.today()+timedelta(days=30),status="published",verification_status="public_source",verified_at=timezone.now())
     def test_profile_is_private_and_persists(self):
         r=self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18},format="json")
         self.assertEqual(r.status_code,200)
@@ -131,6 +131,30 @@ class JourneyApiTests(APITestCase):
         response=self.client.post("/api/v1/journey/curation/",{"category":"scholarship","title":"Test award","organization":"University","summary":"Test","official_url":"https://example.org","verification_status":"partner_confirmed","status":"draft"},format="json")
         self.assertEqual(response.status_code,400)
         self.assertIn("verification_notes",response.data)
+
+    def test_unverified_or_stale_opportunity_cannot_be_labeled_likely_eligible(self):
+        profile = StudentProfile.objects.create(
+            owner=self.user,
+            nationality="Senegal",
+            education_level="high_school",
+            age=18,
+            fields_of_interest=["business"],
+            languages=["English"],
+            funding_needed=True,
+        )
+        self.op.verification_status = "unverified"
+        self.op.verified_at = None
+        self.op.save(update_fields=["verification_status", "verified_at"])
+        result = match_opportunity(profile, self.op)
+        self.assertEqual(result["eligibility"], "needs_review")
+        self.assertTrue(any("has not been verified recently" in item for item in result["missing_information"]))
+
+        self.op.verification_status = "public_source"
+        self.op.verified_at = timezone.now() - timedelta(days=31)
+        self.op.save(update_fields=["verification_status", "verified_at"])
+        result = match_opportunity(profile, self.op)
+        self.assertEqual(result["eligibility"], "needs_review")
+        self.assertTrue(any("older than 30 days" in item for item in result["missing_information"]))
 
     def test_public_source_verification_expires_after_30_days(self):
         self.op.verified_at=timezone.now()-timedelta(days=31); self.op.verification_status="public_source"; self.op.save(update_fields=["verified_at","verification_status"])
