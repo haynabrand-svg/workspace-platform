@@ -1,4 +1,5 @@
-from datetime import date
+from datetime import date, timedelta
+from django.utils import timezone
 import unicodedata
 
 def _n(v):
@@ -109,4 +110,8 @@ def match_opportunity(profile,opportunity):
     else: score+=5
     if opportunity.deadline and opportunity.deadline<date.today(): blockers.append("The listed application deadline has passed.")
     elif opportunity.deadline: reasons.append("Published deadline: "+opportunity.deadline.isoformat()+".")
+    if opportunity.verification_status=="unverified" or not opportunity.verified_at:
+        missing.append("This listing has not been verified recently; check the provider's official page before relying on it.")
+    elif opportunity.verified_at < timezone.now()-timedelta(days=30):
+        missing.append("The source check is older than 30 days; recheck the provider's official page.")
     return {"score":min(score,100),"score_meaning":"Profile fit against recorded opportunity attributes only; not an admission, selection or funding probability.","eligibility":"ineligible" if blockers else ("needs_review" if missing else "likely_eligible"),"reasons":reasons,"blockers":blockers,"missing_information":missing,"disclaimer":"This score is not an admission, selection or scholarship probability. Eligibility labels are preliminary checks against recorded information, not an institutional decision. Confirm all current requirements with the official provider."}
