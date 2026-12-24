@@ -8,11 +8,16 @@ from .models import Page
 class PageSerializer(serializers.ModelSerializer):
     box = serializers.PrimaryKeyRelatedField(queryset=Box.objects.all(), allow_null=True, required=False)
     can_delete = serializers.SerializerMethodField()
+    can_manage_location = serializers.SerializerMethodField()
 
     class Meta:
         model = Page
-        fields = ["id", "owner", "box", "title", "content", "can_delete", "created_at", "updated_at"]
+        fields = ["id", "owner", "box", "title", "content", "can_delete", "can_manage_location", "created_at", "updated_at"]
         read_only_fields = ["id", "owner", "created_at", "updated_at"]
+
+    def get_can_manage_location(self, obj):
+        request = self.context.get("request")
+        return bool(request and request.user.is_authenticated and obj.owner_id == request.user.id)
 
     def get_can_delete(self, obj):
         request = self.context.get("request")
