@@ -1,6 +1,6 @@
 # Campus Flow — product status
 
-Last reviewed: 23 December 2026
+Last reviewed: 24 December 2026
 Production baseline: `prototype/foundation` at `e3bbee4e65056ac257963adf0a67db143a2a0410`
 Audit branch under review: `audit/campus-flow-readiness` (not deployed)
 
