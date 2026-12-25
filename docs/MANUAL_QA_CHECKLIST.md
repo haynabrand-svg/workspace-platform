@@ -64,6 +64,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 ## 3. Shared content and role boundaries
 
 - [ ] Owner A and Admin A can create, edit, move, and delete shared Boxes and Projects.
+- [ ] Member A can create a shared Box and view it, but cannot edit or delete it unless promoted to owner/admin; verify `can_manage` is false for the member and true for the owner/admin.
 - [ ] Member A can perform only the operations permitted by the Workspace settings.
 - [ ] Attempt to move a Box or Project from Workspace A to Workspace B; verify rejection.
 - [ ] Attempt to move a shared Box or Project into a personal area; verify rejection.
