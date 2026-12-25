@@ -10,7 +10,6 @@ import json
 import zipfile
 from pathlib import PurePosixPath
 
-from django.contrib.auth import get_user_model
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponse
 from django.utils import timezone
@@ -105,7 +104,7 @@ def _export_payload(user):
         ("activity_events", ActivityEvent.objects.filter(owner=user), ["id", "event_type", "object_type", "object_id", "title", "url", "created_at"]),
         ("workspaces_created", Workspace.objects.filter(created_by=user), ["id", "name", "description", "members_can_manage_tasks", "created_at", "updated_at"]),
         ("workspace_memberships", WorkspaceMembership.objects.filter(user=user), ["id", "workspace_id", "role", "joined_at"]),
-        ("workspace_invitations_created", WorkspaceInvitation.objects.filter(created_by=user), ["id", "workspace_id", "expires_at", "accepted_by_id", "accepted_at", "revoked_at", "created_at"]),
+        ("workspace_invitations_created", WorkspaceInvitation.objects.filter(created_by=user), ["id", "workspace_id", "expires_at", "accepted_at", "revoked_at", "created_at"]),
         ("studio_boards", StudioBoard.objects.filter(owner=user), ["id", "workspace_id", "title", "content", "version", "slides", "created_at", "updated_at"]),
         ("design_documents", DesignDocument.objects.filter(owner=user), ["id", "workspace_id", "title", "format", "width", "height", "pages", "version", "created_at", "updated_at"]),
         ("ideas_authored", Idea.objects.filter(author=user), ["id", "workspace_id", "title", "description", "status", "decision_note", "decision_at", "linked_task_id", "created_at", "updated_at"]),
