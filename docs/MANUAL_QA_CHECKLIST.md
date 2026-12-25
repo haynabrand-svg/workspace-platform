@@ -156,7 +156,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Confirm staging uses a separate database, storage, email configuration, AI credentials, and secrets from production.
 - [ ] Confirm staging cannot send real bulk email or real user notifications.
 - [ ] Verify logs do not contain passwords, tokens, document contents, or AI secrets.
-- [ ] Verify backup creation and a restore drill using staging data only.
+- [ ] Follow `docs/OPERATIONS_BACKUP_RESTORE_RUNBOOK.md` and verify backup creation and a restore drill using disposable/staging data only.\n- [ ] Complete the review and sign-off items in `docs/PRIVACY_LAUNCH_REVIEW.md` before any public launch.
 - [ ] Verify health checks, error reporting, and resource usage during normal test activity.
 - [ ] Confirm cleanup of all synthetic accounts, uploaded files, test keys, and temporary environments.
 
