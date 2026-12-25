@@ -18,13 +18,6 @@ class BoxViewSet(ModelViewSet):
         ).distinct()
 
     def perform_create(self, serializer):
-        workspace = serializer.validated_data.get("workspace")
-        if workspace:
-            role = WorkspaceMembership.objects.filter(
-                workspace=workspace, user=self.request.user
-            ).values_list("role", flat=True).first()
-            if role not in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
-                raise PermissionDenied("Only workspace owners and admins can create shared Boxes.")
         serializer.save(owner=self.request.user)
 
     def _ensure_can_manage(self, box):
