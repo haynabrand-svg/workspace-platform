@@ -116,6 +116,10 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Confirm export does not mutate or delete source records.
 - [ ] Repeat with a user who has shared content and verify the export includes only content they own/authored, not other members' private content.
 
+- [ ] Verify `/account/closure-preview` displays only the authenticated account's aggregate counts and protected relationship blockers.
+- [ ] Verify the preview clearly states closure is unavailable and does not mutate, transfer, anonymize or delete any records.
+- [ ] Verify unauthenticated access is rejected and one user's counts cannot include another user's records.
+
 ## 7. Student Journey privacy and validation
 
 - [ ] Student A creates and edits their own profile, opportunities, documents, and applications.
