@@ -150,3 +150,35 @@ Do not enable account closure or export in production until:
 ## Current implementation status
 
 This document records a safe implementation plan only. The account export and account closure APIs, UI, background jobs, ownership-transfer workflow, and automated tests remain unimplemented.
+
+## Model-by-model inventory (audit branch review, 25 Dec 2026)
+
+The application references `settings.AUTH_USER_MODEL`; no separate custom user model was found in the reviewed app model files. The following inventory is based on the current Django model definitions. It is a code-level relation map, not a final legal retention decision.
+
+| App / model | User relationship and deletion behavior | Export / closure treatment to implement |
+|---|---|---|
+| Identity user (configured auth model) | Referenced by the models below; Django auth/session token tables also exist outside these app models. | Export only safe profile/account fields; never export password hashes or token material. Closure must revoke outstanding refresh tokens before account deactivation/removal. |
+| Workspaces: `Workspace` | `created_by` uses `PROTECT`; memberships cascade from Workspace and User. | Include user's membership/role metadata. A creator cannot be deleted until each owned Workspace has a successor/ownership policy; never cascade-delete a Workspace just because its creator closes an account. |
+| Workspaces: `WorkspaceInvitation` | `created_by` uses `PROTECT`; `accepted_by` uses `SET_NULL`; Workspace relation cascades. | Revoke pending invitations created by the account; export no token digest. Preserve accepted-invitation history only under an approved retention rule. |
+| Workspaces: `StudioBoard`, `DesignDocument` | `owner` and `workspace` use `CASCADE`. | Personal boards/documents are exportable and removable. Shared boards/documents must be transferred to a Workspace-owned durable identity or successor before closure; otherwise block closure. |
+| Boxes: `Box` | `owner` and optional `workspace` use `CASCADE`. | Personal Boxes can be exported and deleted. Shared Boxes must survive closure through ownership transfer or Workspace-owned identity; associated Notes/Pages/files need coordinated treatment. |
+| Notes: `Note` | `owner` uses `CASCADE`; `box` and `audio_file` use `SET_NULL`. | Export own content and audio bytes where entitled. Shared Notes must not disappear with their author. Resolve audio references before deleting FileAssets; preserve shared audio used by other records. |
+| Pages: `Page` | `owner` uses `CASCADE`; `box` uses `SET_NULL`. | Personal Pages export/delete; shared Pages require preservation/transfer policy and must not be lost through author cascade. |
+| Projects: `Project`, `Task` | Project `owner` and optional `workspace` use `CASCADE`; Tasks cascade from Project and parent Task; `assignee` uses `SET_NULL`. | Personal Projects/Tasks export/delete. Shared Projects and Tasks must survive via transfer or Workspace ownership; reassign or clear assignee references under a documented policy. |
+| Files: `FileFolder`, `FileAsset` | Both `owner` relations use `CASCADE`; FileAsset folder/Box/Project use `SET_NULL`; folder children cascade. FileAsset stores bytes in a BinaryField. | Export file bytes plus metadata. Delete only after checking Note audio, Box, Project and all other references. Shared assets need ownership transfer or a durable Workspace owner; never orphan or silently detach them. |
+| Ideas: `Idea`, `IdeaComment` | Idea `author` and comment `author` use `CASCADE`; Workspace and comment-to-Idea cascade; decision actor uses `SET_NULL`. | Shared idea threads/comments are team history. Preserve them under an approved attribution/anonymization policy; do not let author closure erase the thread. |
+| Journey: `StudentProfile`, `SavedOpportunity`, `Application`, `StudentDocument` | Personal owner/user relations use `CASCADE`; Application to Opportunity uses `PROTECT`; StudentDocument to Application uses `SET_NULL`. Opportunity curator uses `SET_NULL`. | Export profile, saved opportunities, applications, notes and drafts/documents. Remove personal journey records on closure, subject to approved retention. Never delete catalogue Opportunities to close a student account. |
+| Study: `Course`, `StudyItem`, `WeeklyStudyGoal` | User-owned records use `CASCADE`; StudyItem course uses `SET_NULL`. | Export all personal study records; delete them on closure, preserving no course content in another user's account. |
+| Meetings: `MeetingRoom`, `MeetingInvitation` | Room owner, invitation creator, and room relation use `CASCADE`. | Export user-owned room metadata only if useful; revoke invitations and close/delete rooms at closure. Never export token hashes. |
+| Feedback: `FeedbackSubmission`, `FeedbackReply` | Submission owner and reply-to-submission use `CASCADE`; reply `sender` uses `PROTECT`. | Export the user's submissions and permitted replies. Protect staff-authored replies/history through anonymization or a retained service identity; resolve PROTECT before closure. |
+| AI: `ProviderCredential`, `AIUsageRecord` | User relations use `CASCADE`; credential stores encrypted API key and key hint. | Export safe provider/model metadata and usage counts only. Never export ciphertext or plaintext keys. Revoke/delete credentials and remove key material during closure. |
+| Announcements: `AnnouncementPreference`, `ReleaseAnnouncement` | Preference owner uses `CASCADE`; announcement creator uses `PROTECT`. | Export user's opt-in/verification preferences but no nonce. Resolve creator references through a service identity or approved attribution policy before closure. |
+| Core: `ActivityEvent`, `UserPreference` | Both owner relations use `CASCADE`; preferences contain arbitrary JSON. | Export user preferences after schema-aware secret filtering. Export activity only where useful and safe; do not blindly export URLs/titles that may expose other users' shared records. |
+ 
+### Important inventory findings
+
+- User deletion can cascade through shared records even when the Workspace itself remains. This affects Boxes, Notes, Pages, Projects/Tasks, Files, Boards, Design Documents, Ideas and comments.
+- `PROTECT` blockers include Workspace creator, Workspace invitation creator, ReleaseAnnouncement creator and FeedbackReply sender. Closure needs explicit resolution before any user-row deletion.
+- The inventory above must be reconciled with every installed app/model and every auth/session table before implementation. The current list is not a substitute for a runtime model-registry audit or production data inspection.
+- The `UserPreference.value` JSON field is arbitrary application data; export filtering must be explicit and must not assume it never contains credentials or personal information.
+- Shared-content ownership transfer is a prerequisite to deletion, not an optional cleanup step.
