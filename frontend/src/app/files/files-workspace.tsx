@@ -125,10 +125,13 @@ export default function FilesWorkspace() {
     if (!window.confirm("Supprimer définitivement ce fichier ?")) return;
     try {
       const response = await fetch(`/api/files/${id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error();
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        throw new Error(detail?.detail || "Le fichier n’a pas pu être supprimé.");
+      }
       if (preview?.id === id) setPreview(null);
       await load();
-    } catch { setError("Le fichier n’a pas pu être supprimé."); }
+    } catch (err) { setError(err instanceof Error ? err.message : "Le fichier n’a pas pu être supprimé."); }
   }
 
   async function deleteFolder(id: number) {
