@@ -111,7 +111,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Confirm ZIP member paths cannot be manipulated by uploaded filenames.
 - [ ] Confirm aggregate JSON, file-byte, and final archive size limits return a controlled 413 response.
 - [ ] Confirm response uses private/no-store caching headers and export rate limits apply.
-- [ ] Confirm export does not mutate or delete source records.
+- [ ] Verify `/account/data-export` is reachable from the dashboard shortcut and account preferences page.\n- [ ] Confirm the UI shows accessible success/error feedback and downloads the ZIP on mobile and desktop browsers.\n- [ ] Confirm export does not mutate or delete source records.
 - [ ] Repeat with a user who has shared content and verify the export includes only content they own/authored, not other members' private content.
 
 ## 7. Student Journey privacy and validation
