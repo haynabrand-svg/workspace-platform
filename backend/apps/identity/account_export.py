@@ -81,7 +81,8 @@ def _export_payload(user):
         "files": [],
     }
 
-    json_budget = [0]\n    exports = [
+    json_budget = [0]
+    exports = [
         ("boxes", Box.objects.filter(owner=user), ["id", "workspace_id", "name", "description", "color", "created_at", "updated_at"]),
         ("notes", Note.objects.filter(owner=user), ["id", "box_id", "audio_file_id", "audio_visibility", "title", "content", "created_at", "updated_at"]),
         ("pages", Page.objects.filter(owner=user), ["id", "box_id", "title", "content", "created_at", "updated_at"]),
@@ -117,7 +118,10 @@ def _export_payload(user):
     # Only the explicit legal-consent preference is included. Arbitrary JSON
     # preferences may contain secrets and are deliberately excluded.
     consent = UserPreference.objects.filter(owner=user, key="legal-consent").values("key", "value", "updated_at")
-    data["records"]["legal_consent"] = list(consent)\n    json_budget[0] += len(_json_bytes(data["records"]["legal_consent"]))\n    if json_budget[0] > MAX_EXPORT_JSON_BYTES:\n        raise ValueError("The account data exceeds the current export size limit.")
+    data["records"]["legal_consent"] = list(consent)
+    json_budget[0] += len(_json_bytes(data["records"]["legal_consent"]))
+    if json_budget[0] > MAX_EXPORT_JSON_BYTES:
+        raise ValueError("The account data exceeds the current export size limit.")
 
     asset_queryset = FileAsset.objects.filter(owner=user)
     total_file_bytes = asset_queryset.aggregate(total=Sum("size"))["total"] or 0
