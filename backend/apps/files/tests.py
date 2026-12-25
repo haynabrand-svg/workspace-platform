@@ -14,6 +14,30 @@ class FilesAPITests(APITestCase):
         self.other = User.objects.create_user(username="files-other", password="test-pass-123")
         self.client.force_authenticate(self.user)
 
+
+    def test_cannot_delete_file_still_referenced_by_voice_note(self):
+        from apps.notes.models import Note
+
+        asset = FileAsset.objects.create(
+            owner=self.user,
+            original_name="voice-note.webm",
+            content_type="audio/webm",
+            size=1,
+            data=b"x",
+        )
+        note = Note.objects.create(
+            owner=self.user,
+            title="Meeting note",
+            content="Keep this recording",
+            audio_file=asset,
+        )
+
+        response = self.client.delete(f"/api/v1/files/{asset.id}/")
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(FileAsset.objects.filter(pk=asset.id).exists())
+        note.refresh_from_db()
+        self.assertEqual(note.audio_file_id, asset.id)
+
     def test_upload_and_download_file(self):
         upload = SimpleUploadedFile("brief.txt", b"hello workspace", content_type="text/plain")
         created = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
