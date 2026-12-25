@@ -11,11 +11,12 @@ class NoteSerializer(serializers.ModelSerializer):
     content = serializers.CharField(required=False, allow_blank=True, max_length=100000)
     audio_file = serializers.PrimaryKeyRelatedField(queryset=FileAsset.objects.all(), required=False, allow_null=True)
     can_manage_audio = serializers.SerializerMethodField()
+    can_manage_location = serializers.SerializerMethodField()
     can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = Note
-        fields = ["id", "box", "audio_file", "audio_visibility", "can_manage_audio", "can_delete", "title", "content", "created_at", "updated_at"]
+        fields = ["id", "box", "audio_file", "audio_visibility", "can_manage_audio", "can_manage_location", "can_delete", "title", "content", "created_at", "updated_at"]
         read_only_fields = ["id", "can_manage_audio", "created_at", "updated_at"]
 
     def validate_box(self, box):
@@ -29,6 +30,10 @@ class NoteSerializer(serializers.ModelSerializer):
         return box
 
     def get_can_manage_audio(self, obj):
+        request = self.context.get("request")
+        return bool(request and request.user.is_authenticated and obj.owner_id == request.user.id)
+
+    def get_can_manage_location(self, obj):
         request = self.context.get("request")
         return bool(request and request.user.is_authenticated and obj.owner_id == request.user.id)
 
