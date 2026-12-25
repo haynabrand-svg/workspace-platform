@@ -21,6 +21,7 @@ class BoxApiTests(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["name"], "Study")
+        self.assertTrue(response.data["can_manage"])
         self.assertEqual(Box.objects.count(), 1)
         self.assertEqual(Box.objects.get().owner, self.user)
 
@@ -66,6 +67,11 @@ class BoxApiTests(APITestCase):
         box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Team box")
 
         self.client.force_authenticate(self.other_user)
+        detail = self.client.get(f"/api/v1/boxes/{box.id}/")
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertFalse(detail.data["can_manage"])
+        listing = self.client.get("/api/v1/boxes/")
+        self.assertFalse(next(item for item in listing.data if item["id"] == box.id)["can_manage"])
         self.assertEqual(
             self.client.patch(f"/api/v1/boxes/{box.id}/", {"name": "Changed"}, format="json").status_code,
             status.HTTP_403_FORBIDDEN,
@@ -75,6 +81,8 @@ class BoxApiTests(APITestCase):
         self.assertEqual(box.name, "Team box")
 
         self.client.force_authenticate(self.user)
+        detail = self.client.get(f"/api/v1/boxes/{box.id}/")
+        self.assertTrue(detail.data["can_manage"])
         self.assertEqual(
             self.client.patch(f"/api/v1/boxes/{box.id}/", {"name": "Admin update"}, format="json").status_code,
             status.HTTP_200_OK,
