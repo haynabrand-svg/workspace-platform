@@ -51,12 +51,11 @@ class AccountExportSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=256)
 
 
-def _records(queryset, fields):
+def _records(queryset, fields, budget):
     records = []
-    total_bytes = 2
     for record in queryset.values(*fields).iterator(chunk_size=200):
-        total_bytes += len(_json_bytes(record)) + 1
-        if total_bytes > MAX_EXPORT_JSON_BYTES:
+        budget[0] += len(_json_bytes(record)) + 1
+        if budget[0] > MAX_EXPORT_JSON_BYTES:
             raise ValueError("The account data exceeds the current export size limit.")
         records.append(record)
     return records
@@ -83,7 +82,7 @@ def _export_payload(user):
         "files": [],
     }
 
-    exports = [
+    json_budget = [0]\n    exports = [
         ("boxes", Box.objects.filter(owner=user), ["id", "workspace_id", "name", "description", "color", "created_at", "updated_at"]),
         ("notes", Note.objects.filter(owner=user), ["id", "box_id", "audio_file_id", "audio_visibility", "title", "content", "created_at", "updated_at"]),
         ("pages", Page.objects.filter(owner=user), ["id", "box_id", "title", "content", "created_at", "updated_at"]),
@@ -114,12 +113,12 @@ def _export_payload(user):
         ("announcement_preferences", AnnouncementPreference.objects.filter(owner=user), ["id", "product_updates_opt_in", "opted_in_at", "verified_email", "email_verified_at", "updated_at"]),
     ]
     for name, queryset, fields in exports:
-        data["records"][name] = _records(queryset, fields)
+        data["records"][name] = _records(queryset, fields, json_budget)
 
     # Only the explicit legal-consent preference is included. Arbitrary JSON
     # preferences may contain secrets and are deliberately excluded.
     consent = UserPreference.objects.filter(owner=user, key="legal-consent").values("key", "value", "updated_at")
-    data["records"]["legal_consent"] = list(consent)
+    data["records"]["legal_consent"] = list(consent)\n    json_budget[0] += len(_json_bytes(data["records"]["legal_consent"]))\n    if json_budget[0] > MAX_EXPORT_JSON_BYTES:\n        raise ValueError("The account data exceeds the current export size limit.")
 
     asset_queryset = FileAsset.objects.filter(owner=user)
     total_file_bytes = asset_queryset.aggregate(total=Sum("size"))["total"] or 0
