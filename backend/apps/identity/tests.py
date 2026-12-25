@@ -298,6 +298,8 @@ class AccountDataExportTests(APITestCase):
             self.assertEqual(archive.read(archive_path), b"hello world")
 
     def test_export_rejects_unauthenticated_request(self):
-        self.client.force_authenticate(user=None)
-        response = self.client.post("/api/v1/auth/export/", {"password": "anything"}, format="json")
+        from rest_framework.test import APIClient
+
+        unauthenticated_client = APIClient()
+        response = unauthenticated_client.post("/api/v1/auth/export/", {"password": "anything"}, format="json")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
