@@ -112,3 +112,6 @@ The dedicated audit-branch CI workflow passed on PR head `084ee3ca331e1d624ca14a
 ## Release governance
 
 The active development branch is `prototype/foundation`. The pull request to `main` remains open as a draft and has not been merged. The December 2026 production deployment was made from the prototype branch after the recorded checks passed. Do not merge to `main` or deploy unverified changes without an explicit release decision.
+
+
+- File deletion now refuses assets still referenced by one or more voice notes; the UI displays the API explanation so users can detach the recording from each note first. This prevents direct deletion from silently nulling note audio references.
