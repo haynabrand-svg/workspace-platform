@@ -122,3 +122,8 @@ The active development branch is `prototype/foundation`. The pull request to `ma
 - **Account export/closure design:** `docs/ACCOUNT_DATA_LIFECYCLE_DESIGN.md` now records the proposed staged workflow, export boundaries, ownership-transfer rules, idempotent background-job requirements, security controls and release gates. This is a design specification only: no account export or closure API, UI, job worker or automated tests have been implemented. The account-deletion/export release gap remains open.
 
 - The account lifecycle design now includes a model-by-model relation inventory covering Workspace ownership, shared Boxes/Notes/Pages/Projects/Tasks/Files, Studio Boards and Design Documents, Ideas/comments, Student Journey, Study, Meetings, Feedback, AI credentials/usage, announcements, preferences and activity events. It confirms that shared-content preservation and several `PROTECT` blockers must be resolved before any user-row deletion. This remains design work only; no deletion or export endpoint has been enabled.
+
+
+## Release-readiness phases A–E (25 December 2026)
+
+A consolidated execution tracker now records verified current state, implementation sequence and release gates for account data rights (A), security and abuse resistance (B), operational resilience (C), functional/accessibility QA (D), and legal/privacy launch governance (E). See `docs/RELEASE_READINESS_PHASES_A_TO_E.md`. This is a work tracker, not a claim that these phases are complete. Account export/closure, account-email verification, MFA, distributed throttling, backup/restore evidence, browser/device QA and legal review remain outstanding.
