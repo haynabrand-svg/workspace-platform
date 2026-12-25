@@ -76,6 +76,7 @@ export default async function HomePage() {
               <Link href="/projects" className="hub-quick-card"><span className="hub-quick-icon">◇</span><span><strong>Mes projets</strong><small>Planifier mes objectifs et suivre leur avancement</small></span><b>↗</b></Link>
               <Link href="/school-life" className="hub-quick-card"><span className="hub-quick-icon">▤</span><span><strong>Vie scolaire</strong><small>Organiser mes cours, devoirs et examens</small></span><b>↗</b></Link>
               <Link href="/journey?tab=dashboard" className="hub-quick-card"><span className="hub-quick-icon">✦</span><span><strong>Mon parcours étudiant</strong><small>Explorer les opportunités et préparer mes candidatures</small></span><b>↗</b></Link>
+              <Link href="/account/data-export" className="hub-quick-card"><span className="hub-quick-icon">⇩</span><span><strong>Mes données</strong><small>Télécharger une copie de mes informations</small></span><b>↗</b></Link>
             </div>
           </section>
 
