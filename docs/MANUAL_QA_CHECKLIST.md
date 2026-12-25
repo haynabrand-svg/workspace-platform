@@ -103,7 +103,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 
 ## 6. Account data export
 
-- [ ] Authenticated user with the correct password can download their own account export ZIP.
+- [ ] Authenticated user with the correct password can download their own account export ZIP from `/account/data-export`.
 - [ ] Incorrect password and unauthenticated requests are rejected without returning any archive.
 - [ ] Export includes only the requesting user's allowlisted records and owned file bytes.
 - [ ] Confirm no other user's private Notes, Boxes, documents, profile, or files appear in the archive.
