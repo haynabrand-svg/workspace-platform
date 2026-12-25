@@ -34,6 +34,8 @@ Status: audit and implementation in progress; no release approval implied.
 
 ## Phase B — security and abuse resistance
 
+Decision register: `docs/SECURITY_CONTROL_DECISIONS.md` records the outstanding account-email verification, MFA, shared-cache, refresh coordination and AI credential policy decisions. It is not implementation evidence.
+
 ### Verified current state
 - Password reset and refresh-token revocation have regression tests.
 - Email verification exists for product-update announcement preferences, not for the account's login email.
