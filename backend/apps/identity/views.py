@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .account_export import AccountDataExportView
+from .account_lifecycle import AccountClosureImpactView
 
 from .serializers import (
     PasswordResetConfirmSerializer,
