@@ -115,3 +115,5 @@ The active development branch is `prototype/foundation`. The pull request to `ma
 
 
 - File deletion now refuses assets still referenced by one or more voice notes; the UI displays the API explanation so users can detach the recording from each note first. This prevents direct deletion from silently nulling note audio references.
+
+- Automatic cleanup after removing/replacing a Note's audio now deletes only an otherwise-unreferenced personal asset; it preserves audio files that are still attached to a Box or Project.
