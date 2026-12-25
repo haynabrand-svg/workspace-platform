@@ -27,7 +27,12 @@ class NoteViewSet(ModelViewSet):
 
     def _delete_audio_if_unreferenced(self, audio_id):
         if audio_id and not Note.objects.filter(audio_file_id=audio_id).exists():
-            FileAsset.objects.filter(pk=audio_id, owner=self.request.user).delete()
+            FileAsset.objects.filter(
+                pk=audio_id,
+                owner=self.request.user,
+                box__isnull=True,
+                project__isnull=True,
+            ).delete()
 
     def perform_update(self, serializer):
         previous_audio_id = serializer.instance.audio_file_id
