@@ -260,7 +260,9 @@ class AccountDataExportTests(APITestCase):
         from apps.files.models import FileAsset
         from apps.notes.models import Note
         from apps.ai.models import ProviderCredential
+        from apps.core.models import UserPreference
 
+        UserPreference.objects.create(owner=self.user, key="legal-consent", value={"terms_version": "v1", "privacy_version": "v1", "accepted_at": "2026-12-25", "source": "registration", "private_secret": "do-not-export"})
         own_box = Box.objects.create(owner=self.user, name="My private box")
         foreign_box = Box.objects.create(owner=self.other, name="Other private box")
         Note.objects.create(owner=self.user, box=own_box, title="My export note", content="My own content")
@@ -291,6 +293,7 @@ class AccountDataExportTests(APITestCase):
             self.assertNotIn("Other person's note", str(payload))
             self.assertNotIn("encrypted-secret-value", str(payload))
             self.assertNotIn("12345678", str(payload))
+            self.assertNotIn("do-not-export", str(payload))
             self.assertEqual(len(payload["files"]), 1)
             archive_path = payload["files"][0]["archive_path"]
             self.assertTrue(archive_path.startswith("files/"))
