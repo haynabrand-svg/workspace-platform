@@ -108,9 +108,9 @@ export default function AccountClosurePreviewPage() {
         {impact && <>
           <section className="box-content-panel announcement-panel">
             <p className="eyebrow">ANALYSE UNIQUEMENT</p>
-            <h2>La fermeture n'est pas activée</h2>
+            <h2>La fermeture n’est pas activée</h2>
             <p>{impact.message} Cette page ne modifie aucune donnée et ne lance aucune suppression.</p>
-            <p><strong>{impact.protected_relationship_total}</strong> relation(s) nécessitent une résolution avant qu'un processus de fermeture puisse être envisagé.</p>
+            <p><strong>{impact.protected_relationship_total}</strong> relation(s) nécessitent une résolution avant qu’un processus de fermeture puisse être envisagé.</p>
           </section>
           <CountList title="Données personnelles" values={impact.personal_record_counts} />
           <CountList title="Contenus partagés et collaborations" values={impact.shared_content_counts} />
@@ -120,7 +120,7 @@ export default function AccountClosurePreviewPage() {
             <ul>{impact.required_before_closure.map((item) => <li key={item}>{item}</li>)}</ul>
           </section>
         </>}
-        <p className="announcement-back-link"><Link href="/account/data-export">Télécharger d'abord une copie de mes données →</Link></p>
+        <p className="announcement-back-link"><Link href="/account/data-export">Télécharger d’abord une copie de mes données →</Link></p>
       </div>
     </main>
   );
