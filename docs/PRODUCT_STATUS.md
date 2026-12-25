@@ -127,3 +127,8 @@ The active development branch is `prototype/foundation`. The pull request to `ma
 ## Release-readiness phases A–E (25 December 2026)
 
 A consolidated execution tracker now records verified current state, implementation sequence and release gates for account data rights (A), security and abuse resistance (B), operational resilience (C), functional/accessibility QA (D), and legal/privacy launch governance (E). See `docs/RELEASE_READINESS_PHASES_A_TO_E.md`. This is a work tracker, not a claim that these phases are complete. Account export has a first bounded API implementation; its UI, async delivery for larger accounts, and account closure remain outstanding. Account-email verification, MFA, distributed throttling, backup/restore evidence, browser/device QA and legal review also remain outstanding.
+
+
+- Phase B decision register: `docs/SECURITY_CONTROL_DECISIONS.md` records open account-email verification, MFA, shared-cache, session-refresh coordination and AI credential policy decisions. It does not claim those controls are implemented.
+- Phase C runbook: `docs/OPERATIONS_BACKUP_RESTORE_RUNBOOK.md` describes backup and disposable restore requirements; no production backup or restore was performed.
+- Phase E review checklist: `docs/PRIVACY_LAUNCH_REVIEW.md` records privacy, minors, AI/international transfer and legal sign-off requirements; no legal approval is claimed.
