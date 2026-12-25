@@ -135,3 +135,6 @@ A consolidated execution tracker now records verified current state, implementat
 
 
 - **Account closure preparation:** a read-only impact preview is available at `GET /api/v1/auth/closure/impact/` and `/account/closure-preview`. It returns only account-scoped aggregate counts and identifies protected relationships that require resolution. It does not delete, transfer or anonymize records. Account closure itself remains disabled.
+
+
+- **Latest automated verification for account lifecycle work:** GitHub Actions run `51804722165` passed backend Django checks, migration consistency and all 289 backend tests, plus frontend ESLint, TypeScript and production build. The run validated code commit `e68032a80834d0668eaba714f17441236177707b`; later commits on the branch update documentation only. No browser/device QA or deployment was performed.
