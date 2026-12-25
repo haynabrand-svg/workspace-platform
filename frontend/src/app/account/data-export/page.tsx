@@ -65,7 +65,7 @@ export default function AccountDataExportPage() {
         <section className="box-content-panel announcement-panel">
           <h2>Avant de commencer</h2>
           <ul>
-            <li>L'export contient les données que tu possèdes ou que tu as créées, ainsi que tes fichiers personnels.</li>
+            <li>L&apos;export contient les données que tu possèdes ou que tu as créées, ainsi que tes fichiers personnels.</li>
             <li>Les mots de passe, jetons de session et clés API des fournisseurs IA ne sont jamais inclus.</li>
             <li>Les données privées des autres membres ne sont pas incluses.</li>
             <li>La génération est limitée en taille. Si ton compte dépasse cette limite, contacte l’équipe avant de réessayer.</li>
