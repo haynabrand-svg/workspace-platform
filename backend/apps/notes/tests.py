@@ -226,6 +226,8 @@ class NoteApiTests(APITestCase):
 
         detail = self.client.get(f"/api/v1/notes/{note.id}/")
         self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertFalse(detail.data["can_manage_audio"])
+        self.assertFalse(detail.data["can_manage_location"])
         self.assertFalse(detail.data["can_delete"])
         denied = self.client.delete(f"/api/v1/notes/{note.id}/")
         self.assertEqual(denied.status_code, status.HTTP_403_FORBIDDEN)
@@ -233,6 +235,8 @@ class NoteApiTests(APITestCase):
 
         self.client.force_authenticate(self.other_user)
         author_detail = self.client.get(f"/api/v1/notes/{note.id}/")
+        self.assertTrue(author_detail.data["can_manage_audio"])
+        self.assertTrue(author_detail.data["can_manage_location"])
         self.assertTrue(author_detail.data["can_delete"])
         allowed = self.client.delete(f"/api/v1/notes/{note.id}/")
         self.assertEqual(allowed.status_code, status.HTTP_204_NO_CONTENT)
