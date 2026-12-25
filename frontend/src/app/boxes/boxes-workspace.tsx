@@ -10,6 +10,7 @@ type BoxItem = {
   name: string;
   description: string;
   color: string;
+  can_manage: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -50,6 +51,7 @@ export default function BoxesWorkspace() {
   }
 
   function startEditing(box: BoxItem) {
+    if (!box.can_manage) return;
     setEditingId(box.id);
     setName(box.name);
     setDescription(box.description);
@@ -170,8 +172,7 @@ export default function BoxesWorkspace() {
                   </div>
                   <div className="box-item-actions">
                     <Link className="box-open-button" href={`/boxes/${box.id}`}>Ouvrir</Link>
-                    <button className="box-edit-button" type="button" onClick={() => startEditing(box)}>Modifier</button>
-                    <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Supprimer ${box.name}`}>Supprimer</button>
+                    {box.can_manage ? <><button className="box-edit-button" type="button" onClick={() => startEditing(box)}>Modifier</button><button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Supprimer ${box.name}`}>Supprimer</button></> : <small className="files-limit-note">Gestion réservée au propriétaire ou à un administrateur</small>}
                   </div>
                 </article>
               ))}
