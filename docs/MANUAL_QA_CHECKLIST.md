@@ -99,6 +99,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Verify invalid file types and malformed upload requests fail safely.
 - [ ] Verify direct deletion of a file still referenced by one or more voice notes is refused with a clear explanation; detach it from all notes first, then delete it.
 - [ ] Verify deleting a file does not break another note or record that still references its asset.
+- [ ] Verify removing/replacing a Note's audio preserves the underlying FileAsset when it is also linked to a Box or Project.
 
 ## 6. Student Journey privacy and validation
 
