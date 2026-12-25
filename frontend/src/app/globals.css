@@ -2487,3 +2487,10 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
 .cf-profile-submit{width:100%;border:0;border-radius:999px;background:#244b3b;color:white;padding:14px 20px;font-weight:650;cursor:pointer}
 .cf-profile-submit:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:520px){.cf-profile-options{grid-template-columns:1fr}.cf-profile-dialog{border-radius:18px;padding:22px}}
+
+
+/* Account data lifecycle preview */
+.account-impact-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:10px 0;border-bottom:1px solid var(--cf-line,#e5e8e2)}
+.account-impact-row dt{color:var(--cf-muted,#657268);font-size:13px;line-height:1.45}
+.account-impact-row dd{margin:0;flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums}
+.account-impact-row:last-child{border-bottom:0}
