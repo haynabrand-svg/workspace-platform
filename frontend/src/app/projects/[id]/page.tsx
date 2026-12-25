@@ -106,10 +106,10 @@ export default function ProjectDetailPage() {
       <div className="dashboard-content project-detail-content">
         <div className="project-detail-heading"><div><p className="eyebrow">ESPACE PROJET</p><h1>{project.name}</h1><p>{project.description||"Ton espace d’équipe pour les tâches, les échéances et le suivi."}</p></div><Link className="box-open-button" href="/projects">← Tous les projets</Link></div>
         <div className="project-detail-metrics">
-          <article><small>PROGRESS</small><strong>{progress}%</strong><div className="project-progress-track"><span style={{width:progress+"%"}}/></div><span>{completed} of {tasks.length} tasks complete</span></article>
+          <article><small>AVANCEMENT</small><strong>{progress}%</strong><div className="project-progress-track"><span style={{width:progress+"%"}}/></div><span>{completed} tâche(s) terminée(s) sur {tasks.length}</span></article>
           <article><small>STATUT DU PROJET</small><strong>{projectStatusLabel(project.status)}</strong><span>Priorité {priorityLabel(project.priority)}</span></article>
           <article className={dueUrgent?"project-deadline-urgent":""}><small>ÉCHÉANCE DU PROJET</small><strong>{due}</strong><span>{project.due_date||"Définis une échéance dans les paramètres du projet"}</span></article>
-          <article><small>TEAM</small><strong>{members.length} membres</strong><span>{project.workspace?"Espace partagé":"Projet personnel"}</span></article>
+          <article><small>ÉQUIPE</small><strong>{members.length} membres</strong><span>{project.workspace?"Espace partagé":"Projet personnel"}</span></article>
         </div>
         {projectNeedsAttention?<section className="project-deadline-alert" role="status"><div><p className="eyebrow">RAPPEL D’ÉCHÉANCE</p><h2>Certaines échéances nécessitent ton attention</h2><p>{dueUrgent?"Échéance du projet : "+due+". ":""}{urgentTasks.length?urgentTasks.length+" tâche(s) en cours"+(urgentTasks.length===1?"":"s")+" avec une échéance dans les 7 jours ou déjà dépassée.":""}</p></div>{urgentTasks.length?<ul>{urgentTasks.map(task=><li key={task.id}><strong>{task.title}</strong><span>{deadlineLabel(task.due_date)}{task.assignee_username?" · "+task.assignee_username:""}</span></li>)}</ul>:null}</section>:null}
         {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p className="form-success" role="status">{notice}</p>}
