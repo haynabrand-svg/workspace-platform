@@ -1,6 +1,6 @@
 # Campus Flow — product status
 
-Last reviewed: 24 December 2026
+Last reviewed: 25 December 2026
 Production baseline: `prototype/foundation` at `e3bbee4e65056ac257963adf0a67db143a2a0410`
 Audit branch under review: `audit/campus-flow-readiness` (not deployed)
 
@@ -117,3 +117,6 @@ The active development branch is `prototype/foundation`. The pull request to `ma
 - File deletion now refuses assets still referenced by one or more voice notes; the UI displays the API explanation so users can detach the recording from each note first. This prevents direct deletion from silently nulling note audio references.
 
 - Automatic cleanup after removing/replacing a Note's audio now deletes only an otherwise-unreferenced personal asset; it preserves audio files that are still attached to a Box or Project.
+
+
+- **Account export/closure design:** `docs/ACCOUNT_DATA_LIFECYCLE_DESIGN.md` now records the proposed staged workflow, export boundaries, ownership-transfer rules, idempotent background-job requirements, security controls and release gates. This is a design specification only: no account export or closure API, UI, job worker or automated tests have been implemented. The account-deletion/export release gap remains open.
