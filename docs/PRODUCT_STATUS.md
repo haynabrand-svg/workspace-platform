@@ -120,3 +120,5 @@ The active development branch is `prototype/foundation`. The pull request to `ma
 
 
 - **Account export/closure design:** `docs/ACCOUNT_DATA_LIFECYCLE_DESIGN.md` now records the proposed staged workflow, export boundaries, ownership-transfer rules, idempotent background-job requirements, security controls and release gates. This is a design specification only: no account export or closure API, UI, job worker or automated tests have been implemented. The account-deletion/export release gap remains open.
+
+- The account lifecycle design now includes a model-by-model relation inventory covering Workspace ownership, shared Boxes/Notes/Pages/Projects/Tasks/Files, Studio Boards and Design Documents, Ideas/comments, Student Journey, Study, Meetings, Feedback, AI credentials/usage, announcements, preferences and activity events. It confirms that shared-content preservation and several `PROTECT` blockers must be resolved before any user-row deletion. This remains design work only; no deletion or export endpoint has been enabled.
