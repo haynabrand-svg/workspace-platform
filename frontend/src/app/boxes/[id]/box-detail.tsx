@@ -14,7 +14,7 @@ type BoxItem = {
   updated_at: string;
 };
 
-type NoteItem = { id: number; box: number; title: string; content: string; created_at: string; updated_at: string };
+type NoteItem = { id: number; box: number; can_delete: boolean; title: string; content: string; created_at: string; updated_at: string };
 type FileItem = { id: number; box: number | null; original_name: string; content_type: string; size: number; created_at: string };
 
 export default function BoxDetail({ id }: { id: string }) {
@@ -225,7 +225,7 @@ export default function BoxDetail({ id }: { id: string }) {
                         </div>
                         <div className="note-card-actions">
                           <Link className="box-open-button" href={`/notes?item=${note.id}`}>Ouvrir dans Notes →</Link><button className="box-edit-button" type="button" onClick={() => editNote(note)}>Modifier ici</button>
-                          <button className="box-delete-button" type="button" onClick={() => void deleteNote(note.id)}>Supprimer</button>
+                          {note.can_delete && <button className="box-delete-button" type="button" onClick={() => void deleteNote(note.id)}>Supprimer</button>}
                         </div>
                       </article>
                     ))}
