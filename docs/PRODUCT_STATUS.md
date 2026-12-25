@@ -132,3 +132,6 @@ A consolidated execution tracker now records verified current state, implementat
 - Phase B decision register: `docs/SECURITY_CONTROL_DECISIONS.md` records open account-email verification, MFA, shared-cache, session-refresh coordination and AI credential policy decisions. It does not claim those controls are implemented.
 - Phase C runbook: `docs/OPERATIONS_BACKUP_RESTORE_RUNBOOK.md` describes backup and disposable restore requirements; no production backup or restore was performed.
 - Phase E review checklist: `docs/PRIVACY_LAUNCH_REVIEW.md` records privacy, minors, AI/international transfer and legal sign-off requirements; no legal approval is claimed.
+
+
+- **Account closure preparation:** a read-only impact preview is available at `GET /api/v1/auth/closure/impact/` and `/account/closure-preview`. It returns only account-scoped aggregate counts and identifies protected relationships that require resolution. It does not delete, transfer or anonymize records. Account closure itself remains disabled.
