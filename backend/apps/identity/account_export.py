@@ -14,13 +14,14 @@ from django.contrib.auth import get_user_model
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponse
 from django.utils import timezone
+from django.db.models import Sum
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from apps.ai.models import AIUsageRecord
+from apps.ai.models import AIUsageRecord, ProviderCredential
 from apps.announcements.models import AnnouncementPreference
 from apps.boxes.models import Box
 from apps.core.models import ActivityEvent, UserPreference
@@ -41,8 +42,9 @@ from apps.workspaces.models import (
     WorkspaceMembership,
 )
 
-MAX_EXPORT_FILE_BYTES = 25 * 1024 * 1024
-MAX_EXPORT_ARCHIVE_BYTES = 32 * 1024 * 1024
+MAX_EXPORT_FILE_BYTES = 20 * 1024 * 1024
+MAX_EXPORT_JSON_BYTES = 8 * 1024 * 1024
+MAX_EXPORT_ARCHIVE_BYTES = 30 * 1024 * 1024
 
 
 class AccountExportSerializer(serializers.Serializer):
@@ -50,7 +52,14 @@ class AccountExportSerializer(serializers.Serializer):
 
 
 def _records(queryset, fields):
-    return list(queryset.values(*fields))
+    records = []
+    total_bytes = 2
+    for record in queryset.values(*fields).iterator(chunk_size=200):
+        total_bytes += len(_json_bytes(record)) + 1
+        if total_bytes > MAX_EXPORT_JSON_BYTES:
+            raise ValueError("The account data exceeds the current export size limit.")
+        records.append(record)
+    return records
 
 
 def _json_bytes(value):
@@ -79,7 +88,7 @@ def _export_payload(user):
         ("notes", Note.objects.filter(owner=user), ["id", "box_id", "audio_file_id", "audio_visibility", "title", "content", "created_at", "updated_at"]),
         ("pages", Page.objects.filter(owner=user), ["id", "box_id", "title", "content", "created_at", "updated_at"]),
         ("projects", Project.objects.filter(owner=user), ["id", "workspace_id", "box_id", "name", "description", "team_roles", "status", "priority", "due_date", "created_at", "updated_at"]),
-        ("tasks_in_owned_projects", Task.objects.filter(project__owner=user), ["id", "project_id", "assignee_id", "parent_id", "title", "description", "status", "priority", "due_date", "position", "created_at", "updated_at"]),
+        ("tasks_in_owned_projects", Task.objects.filter(project__owner=user), ["id", "project_id", "parent_id", "title", "description", "status", "priority", "due_date", "position", "created_at", "updated_at"]),
         ("file_folders", FileFolder.objects.filter(owner=user), ["id", "name", "parent_id", "created_at"]),
         ("meeting_rooms", MeetingRoom.objects.filter(owner=user), ["id", "title", "room_name", "created_at", "updated_at"]),
         ("meeting_invitations_created", MeetingInvitation.objects.filter(created_by=user), ["id", "room_id", "created_at", "expires_at", "revoked_at"]),
@@ -93,13 +102,14 @@ def _export_payload(user):
         ("study_items", StudyItem.objects.filter(owner=user), ["id", "course_id", "title", "item_type", "description", "due_date", "scheduled_at", "estimated_minutes", "status", "priority", "created_at", "updated_at"]),
         ("weekly_study_goals", WeeklyStudyGoal.objects.filter(owner=user), ["id", "week_start", "target_minutes", "created_at", "updated_at"]),
         ("ai_usage_metadata", AIUsageRecord.objects.filter(user=user), ["id", "provider", "model", "request_kind", "input_chars", "output_chars", "created_at"]),
+        ("ai_provider_configuration_metadata", ProviderCredential.objects.filter(user=user), ["id", "provider", "default_model", "created_at", "updated_at", "verified_at"]),
         ("activity_events", ActivityEvent.objects.filter(owner=user), ["id", "event_type", "object_type", "object_id", "title", "url", "created_at"]),
         ("workspaces_created", Workspace.objects.filter(created_by=user), ["id", "name", "description", "members_can_manage_tasks", "created_at", "updated_at"]),
         ("workspace_memberships", WorkspaceMembership.objects.filter(user=user), ["id", "workspace_id", "role", "joined_at"]),
         ("workspace_invitations_created", WorkspaceInvitation.objects.filter(created_by=user), ["id", "workspace_id", "expires_at", "accepted_by_id", "accepted_at", "revoked_at", "created_at"]),
         ("studio_boards", StudioBoard.objects.filter(owner=user), ["id", "workspace_id", "title", "content", "version", "slides", "created_at", "updated_at"]),
         ("design_documents", DesignDocument.objects.filter(owner=user), ["id", "workspace_id", "title", "format", "width", "height", "pages", "version", "created_at", "updated_at"]),
-        ("ideas_authored", Idea.objects.filter(author=user), ["id", "workspace_id", "title", "description", "status", "decision_note", "decision_by_id", "decision_at", "linked_task_id", "created_at", "updated_at"]),
+        ("ideas_authored", Idea.objects.filter(author=user), ["id", "workspace_id", "title", "description", "status", "decision_note", "decision_at", "linked_task_id", "created_at", "updated_at"]),
         ("idea_comments_authored", IdeaComment.objects.filter(author=user), ["id", "idea_id", "body", "created_at"]),
         ("announcement_preferences", AnnouncementPreference.objects.filter(owner=user), ["id", "product_updates_opt_in", "opted_in_at", "verified_email", "email_verified_at", "updated_at"]),
     ]
@@ -111,16 +121,15 @@ def _export_payload(user):
     consent = UserPreference.objects.filter(owner=user, key="legal-consent").values("key", "value", "updated_at")
     data["records"]["legal_consent"] = list(consent)
 
-    assets = list(
-        FileAsset.objects.filter(owner=user)
-        .only("id", "original_name", "content_type", "size", "data", "folder_id", "box_id", "project_id", "created_at")
-        .order_by("id")
-    )
-    total_file_bytes = sum(asset.size for asset in assets)
+    asset_queryset = FileAsset.objects.filter(owner=user)
+    total_file_bytes = asset_queryset.aggregate(total=Sum("size"))["total"] or 0
     if total_file_bytes > MAX_EXPORT_FILE_BYTES:
         raise ValueError("The files attached to this account exceed the current export size limit.")
 
     files = []
+    assets = asset_queryset.only(
+        "id", "original_name", "content_type", "size", "data", "folder_id", "box_id", "project_id", "created_at"
+    ).order_by("id").iterator(chunk_size=20)
     for asset in assets:
         # A basename prevents untrusted uploaded names from creating ZIP paths.
         basename = PurePosixPath((asset.original_name or "file").replace("\\", "/")).name
