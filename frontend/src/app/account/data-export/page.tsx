@@ -89,6 +89,7 @@ export default function AccountDataExportPage() {
         </section>
         {error && <p className="boxes-error" role="alert">{error}</p>}
         {notice && <p className="feedback-success" role="status">{notice}</p>}
+        <p className="announcement-back-link"><Link href="/account/closure-preview">Préparer une éventuelle fermeture de compte →</Link></p>
         <p className="announcement-back-link"><Link href="/announcement-preferences">Préférences de mon compte →</Link></p>
         <p className="announcement-back-link"><Link href="/privacy">Politique de confidentialité →</Link></p>
       </div>
