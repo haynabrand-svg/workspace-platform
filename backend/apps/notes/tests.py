@@ -314,6 +314,32 @@ class NoteApiTests(APITestCase):
         self.assertFalse(FileAsset.objects.filter(pk=audio.pk).exists())
 
 
+
+    def test_removing_note_preserves_audio_also_linked_to_a_box(self):
+        from apps.boxes.models import Box
+        from apps.files.models import FileAsset
+
+        box = Box.objects.create(owner=self.user, name="Audio archive")
+        audio = FileAsset.objects.create(
+            owner=self.user,
+            box=box,
+            original_name="archived.webm",
+            content_type="audio/webm",
+            size=5,
+            data=b"audio",
+        )
+        note = Note.objects.create(
+            owner=self.user,
+            title="Archived recording",
+            box=box,
+            audio_file=audio,
+        )
+
+        response = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(response.status_code, 204)
+        self.assertTrue(FileAsset.objects.filter(pk=audio.pk).exists())
+        self.assertEqual(FileAsset.objects.get(pk=audio.pk).box_id, box.id)
+
     def test_deleting_one_note_preserves_audio_used_by_another_note(self):
         from apps.files.models import FileAsset
 
