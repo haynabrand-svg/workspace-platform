@@ -101,7 +101,20 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Verify deleting a file does not break another note or record that still references its asset.
 - [ ] Verify removing/replacing a Note's audio preserves the underlying FileAsset when it is also linked to a Box or Project.
 
-## 6. Student Journey privacy and validation
+## 6. Account data export
+
+- [ ] Authenticated user with the correct password can download their own account export ZIP.
+- [ ] Incorrect password and unauthenticated requests are rejected without returning any archive.
+- [ ] Export includes only the requesting user's allowlisted records and owned file bytes.
+- [ ] Confirm no other user's private Notes, Boxes, documents, profile, or files appear in the archive.
+- [ ] Confirm passwords, JWT/session tokens, encrypted/decrypted provider keys, key hints, invitation token digests, and arbitrary preference JSON are absent.
+- [ ] Confirm ZIP member paths cannot be manipulated by uploaded filenames.
+- [ ] Confirm aggregate JSON, file-byte, and final archive size limits return a controlled 413 response.
+- [ ] Confirm response uses private/no-store caching headers and export rate limits apply.
+- [ ] Confirm export does not mutate or delete source records.
+- [ ] Repeat with a user who has shared content and verify the export includes only content they own/authored, not other members' private content.
+
+## 7. Student Journey privacy and validation
 
 - [ ] Student A creates and edits their own profile, opportunities, documents, and applications.
 - [ ] Student B cannot list, read, update, or delete Student A's records by guessing identifiers.
@@ -114,7 +127,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Verify score explanations and missing-information blockers are visible.
 - [ ] Verify imported/generated document content above the 100,000-character cap is rejected safely.
 
-## 7. AI, feedback, announcements, and meetings
+## 8. AI, feedback, announcements, and meetings
 
 - [ ] Submit malformed JSON and unexpected data types to AI verify/assist endpoints; verify controlled 400 responses.
 - [ ] Configure a test AI provider only with a disposable key; verify invalid or unreachable endpoints fail safely.
@@ -126,7 +139,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Verify announcement audience and authorization rules.
 - [ ] Verify meeting-token endpoints reject malformed payloads and unauthorized requests.
 
-## 8. Responsive, accessibility, and browser checks
+## 9. Responsive, accessibility, and browser checks
 
 - [ ] Complete the core flows on a desktop viewport.
 - [ ] Complete the same flows on a narrow mobile viewport; check for clipped controls and horizontal overflow.
@@ -136,7 +149,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Verify refresh/back navigation does not expose another user's data or lose unsaved work unexpectedly.
 - [ ] Check the latest versions of at least two major browsers where available.
 
-## 9. Operational and release checks
+## 10. Operational and release checks
 
 - [ ] Confirm staging uses a separate database, storage, email configuration, AI credentials, and secrets from production.
 - [ ] Confirm staging cannot send real bulk email or real user notifications.
