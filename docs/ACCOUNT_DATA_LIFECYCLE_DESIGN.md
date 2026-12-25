@@ -1,6 +1,13 @@
 # Account data export and deletion — implementation design
 
-Status: design only. No account export or deletion endpoint is implemented by this document.
+Status: design specification plus partial implementation. The audit branch now includes a bounded account export endpoint and a read-only closure impact preview; no irreversible account-closure endpoint or durable export job is implemented.
+
+## Implementation status (25 December 2026)
+
+- `POST /api/v1/auth/export/` and `/account/data-export` provide a password-confirmed, bounded ZIP export using explicit field allowlists, owned file bytes, secret exclusion and API tests.
+- `GET /api/v1/auth/closure/impact/` and `/account/closure-preview` provide aggregate counts and protected-relation blockers only. They do not transfer, anonymize or delete anything.
+- The export currently runs synchronously, has no durable background job, and is capped. The export field allowlist still requires manual product/privacy review and isolated end-to-end QA.
+- Account closure remains unimplemented and blocked on ownership transfer, retention/legal decisions, backup behavior and destructive testing in an isolated environment.
 
 ## Goals
 
