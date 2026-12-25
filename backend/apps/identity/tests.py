@@ -303,3 +303,76 @@ class AccountDataExportTests(APITestCase):
         unauthenticated_client = APIClient()
         response = unauthenticated_client.post("/api/v1/auth/export/", {"password": "anything"}, format="json")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class AccountClosureImpactTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="closure-owner",
+            email="closure-owner@example.com",
+            password="A-strong-password-2026!",
+        )
+        self.other = User.objects.create_user(
+            username="closure-other",
+            email="closure-other@example.com",
+            password="A-strong-password-2026!",
+        )
+        self.client.force_authenticate(self.user)
+
+    def test_preview_counts_shared_content_and_protected_relations_without_mutation(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+        from apps.boxes.models import Box
+        from apps.feedback.models import FeedbackReply, FeedbackSubmission
+        from apps.notes.models import Note
+        from apps.announcements.models import ReleaseAnnouncement
+        from apps.workspaces.models import Workspace, WorkspaceInvitation, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Team workspace", created_by=self.user)
+        WorkspaceMembership.objects.create(
+            workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER,
+        )
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared Box")
+        shared_note = Note.objects.create(owner=self.user, box=box, title="Shared note")
+        personal_note = Note.objects.create(owner=self.user, title="Personal note")
+        invitation = WorkspaceInvitation.objects.create(
+            workspace=workspace,
+            created_by=self.user,
+            token_digest="a" * 64,
+            expires_at=timezone.now() + timedelta(days=1),
+        )
+        submission = FeedbackSubmission.objects.create(
+            owner=self.other, category="suggestion", title="A suggestion", message="Feedback",
+        )
+        reply = FeedbackReply.objects.create(
+            submission=submission, sender=self.user, message="Staff response",
+        )
+        announcement = ReleaseAnnouncement.objects.create(
+            subject="Internal draft", message="Draft only", created_by=self.user,
+        )
+
+        response = self.client.get("/api/v1/auth/closure/impact/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data["closure_available"])
+        self.assertEqual(response.data["status"], "preview_only")
+        self.assertEqual(response.data["personal_record_counts"]["notes"], 1)
+        self.assertEqual(response.data["shared_content_counts"]["shared_boxes_owned"], 1)
+        self.assertEqual(response.data["shared_content_counts"]["shared_notes_authored"], 1)
+        self.assertEqual(response.data["protected_relationship_counts"]["workspaces_created"], 1)
+        self.assertEqual(response.data["protected_relationship_counts"]["invitations_created"], 1)
+        self.assertEqual(response.data["protected_relationship_counts"]["feedback_replies_authored"], 1)
+        self.assertEqual(response.data["protected_relationship_counts"]["release_announcements_created"], 1)
+        self.assertEqual(response.data["protected_relationship_total"], 4)
+        self.assertTrue(Workspace.objects.filter(pk=workspace.pk).exists())
+        self.assertTrue(WorkspaceInvitation.objects.filter(pk=invitation.pk).exists())
+        self.assertTrue(Note.objects.filter(pk=shared_note.pk).exists())
+        self.assertTrue(Note.objects.filter(pk=personal_note.pk).exists())
+        self.assertTrue(FeedbackReply.objects.filter(pk=reply.pk).exists())
+        self.assertTrue(ReleaseAnnouncement.objects.filter(pk=announcement.pk).exists())
+
+    def test_preview_rejects_unauthenticated_request(self):
+        from rest_framework.test import APIClient
+
+        response = APIClient().get("/api/v1/auth/closure/impact/")
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
