@@ -7,13 +7,11 @@ or other users' records.
 """
 import io
 import json
-import os
 import zipfile
 from pathlib import PurePosixPath
 
 from django.contrib.auth import get_user_model
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import Q
 from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework import serializers, status
