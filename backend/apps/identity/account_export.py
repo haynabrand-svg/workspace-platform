@@ -118,8 +118,19 @@ def _export_payload(user):
 
     # Only the explicit legal-consent preference is included. Arbitrary JSON
     # preferences may contain secrets and are deliberately excluded.
-    consent = UserPreference.objects.filter(owner=user, key="legal-consent").values("key", "value", "updated_at")
-    data["records"]["legal_consent"] = list(consent)
+    consent = []
+    for preference in UserPreference.objects.filter(owner=user, key="legal-consent").values("value", "updated_at"):
+        value = preference["value"] if isinstance(preference["value"], dict) else {}
+        consent.append({
+            "key": "legal-consent",
+            "value": {
+                key: value[key]
+                for key in ("terms_version", "privacy_version", "accepted_at", "source")
+                if key in value
+            },
+            "updated_at": preference["updated_at"],
+        })
+    data["records"]["legal_consent"] = consent
     json_budget[0] += len(_json_bytes(data["records"]["legal_consent"]))
     if json_budget[0] > MAX_EXPORT_JSON_BYTES:
         raise ValueError("The account data exceeds the current export size limit.")
