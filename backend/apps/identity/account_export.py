@@ -42,6 +42,7 @@ from apps.workspaces.models import (
 )
 
 MAX_EXPORT_FILE_BYTES = 20 * 1024 * 1024
+MAX_EXPORT_FILE_COUNT = 2000
 MAX_EXPORT_JSON_BYTES = 8 * 1024 * 1024
 MAX_EXPORT_ARCHIVE_BYTES = 30 * 1024 * 1024
 
@@ -124,11 +125,14 @@ def _export_payload(user):
         raise ValueError("The account data exceeds the current export size limit.")
 
     asset_queryset = FileAsset.objects.filter(owner=user)
+    if asset_queryset.count() > MAX_EXPORT_FILE_COUNT:
+        raise ValueError("The number of files attached to this account exceeds the current export limit.")
     total_file_bytes = asset_queryset.aggregate(total=Sum("size"))["total"] or 0
     if total_file_bytes > MAX_EXPORT_FILE_BYTES:
         raise ValueError("The files attached to this account exceed the current export size limit.")
 
     files = []
+    actual_file_bytes = 0
     assets = asset_queryset.only(
         "id", "original_name", "content_type", "size", "data", "folder_id", "box_id", "project_id", "created_at"
     ).order_by("id").iterator(chunk_size=20)
@@ -137,8 +141,12 @@ def _export_payload(user):
         basename = PurePosixPath((asset.original_name or "file").replace("\\", "/")).name
         safe_name = "".join(char for char in basename if char.isalnum() or char in " ._-")[:180].strip(" .") or "file"
         archive_path = f"files/{asset.pk}-{safe_name}"
-        files.append((archive_path, bytes(asset.data or b"")))
-        data["files"].append({
+        file_content = bytes(asset.data or b"")
+        actual_file_bytes += len(file_content)
+        if actual_file_bytes > MAX_EXPORT_FILE_BYTES:
+            raise ValueError("The files attached to this account exceed the current export size limit.")
+        files.append((archive_path, file_content))
+        file_record = {
             "id": asset.pk,
             "original_name": asset.original_name,
             "content_type": asset.content_type,
@@ -148,7 +156,11 @@ def _export_payload(user):
             "project_id": asset.project_id,
             "created_at": asset.created_at,
             "archive_path": archive_path,
-        })
+        }
+        json_budget[0] += len(_json_bytes(file_record))
+        if json_budget[0] > MAX_EXPORT_JSON_BYTES:
+            raise ValueError("The account data exceeds the current export size limit.")
+        data["files"].append(file_record)
     return data, files
 
 
