@@ -36,7 +36,8 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Use a valid recovery link once; verify password changes and the token cannot be reused.
 - [ ] Sign out; verify authenticated pages and protected APIs reject the session.
 - [ ] Verify users can request an export of their own personal data and cannot export another account's data.
-- [ ] Verify account deletion requires appropriate confirmation, revokes active sessions, and follows the documented retention/deletion policy for associated personal data.
+- [ ] Mark all irreversible account-closure/deletion scenarios BLOCKED until a reviewed closure API, ownership-transfer workflow, retention policy and isolated destructive test environment exist. The current closure page is preview-only.
+- [ ] After those gates are approved and implemented, verify account deletion requires appropriate confirmation, revokes active sessions, and follows the documented retention/deletion policy for associated personal data.
 - [ ] Before deleting a Workspace creator, transfer Workspace ownership to an active surviving owner/admin or apply the approved preservation/anonymization path; verify no `PROTECT` relation blocks the request.
 - [ ] Delete a synthetic member who authored shared Boxes, Projects/Tasks, Studio Boards, Design Documents, Ideas/comments, shared Notes/Pages and audio; verify surviving Workspace members retain the shared records and referenced file bytes according to the approved policy.
 - [ ] Verify private personal records and files are deleted, shared records are transferred or pseudonymized as approved, pending invitations and sessions are revoked, and no other member's records are removed.
