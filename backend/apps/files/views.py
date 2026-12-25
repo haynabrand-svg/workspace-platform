@@ -1,6 +1,6 @@
 from django.db.models import Q
 from django.http import FileResponse
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.workspaces.models import WorkspaceMembership
 import mimetypes
 from rest_framework.decorators import action
@@ -48,6 +48,10 @@ class FileAssetViewSet(ModelViewSet):
 
     def perform_destroy(self, instance):
         self._ensure_can_manage(instance)
+        if instance.voice_notes.exists():
+            raise ValidationError({
+                "detail": "This file is still attached to one or more notes. Remove it from every note before deleting the file."
+            })
         instance.delete()
 
     def get_queryset(self):
