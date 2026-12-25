@@ -3,6 +3,7 @@
 This endpoint deliberately does not delete, transfer, anonymize or modify data.
 It exposes only counts for records linked to the authenticated account.
 """
+from django.db.models import Q
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -41,8 +42,7 @@ class AccountClosureImpactView(APIView):
         shared_notes = Note.objects.filter(owner=user, box__workspace__isnull=False)
         shared_pages = Page.objects.filter(owner=user, box__workspace__isnull=False)
         shared_files = FileAsset.objects.filter(owner=user).filter(
-            __import__("django.db.models", fromlist=["Q"]).Q(box__workspace__isnull=False)
-            | __import__("django.db.models", fromlist=["Q"]).Q(project__workspace__isnull=False)
+            Q(box__workspace__isnull=False) | Q(project__workspace__isnull=False)
         )
 
         protected = {
