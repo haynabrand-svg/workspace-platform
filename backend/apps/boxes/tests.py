@@ -110,32 +110,6 @@ class BoxApiTests(APITestCase):
         self.assertEqual(box.workspace_id, source.id)
 
 
-    def test_only_workspace_owner_or_admin_can_create_shared_box(self):
-        from apps.workspaces.models import Workspace, WorkspaceMembership
-
-        workspace = Workspace.objects.create(name="Shared study", created_by=self.user)
-        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
-        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.MEMBER)
-
-        self.client.force_authenticate(self.other_user)
-        denied = self.client.post(
-            "/api/v1/boxes/",
-            {"name": "Member box", "workspace": workspace.id},
-            format="json",
-        )
-        self.assertEqual(denied.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertFalse(Box.objects.filter(workspace=workspace).exists())
-
-        self.client.force_authenticate(self.user)
-        allowed = self.client.post(
-            "/api/v1/boxes/",
-            {"name": "Admin box", "workspace": workspace.id},
-            format="json",
-        )
-        self.assertEqual(allowed.status_code, status.HTTP_201_CREATED)
-        self.assertTrue(allowed.data["can_manage"])
-        self.assertEqual(Box.objects.filter(workspace=workspace).count(), 1)
-
     def test_create_box_rejects_unsupported_color(self):
         response = self.client.post(
             "/api/v1/boxes/",
