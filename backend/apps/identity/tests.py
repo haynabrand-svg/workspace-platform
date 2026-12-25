@@ -230,3 +230,74 @@ class SessionTokenLifecycleTests(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+
+
+class AccountDataExportTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="export-owner",
+            email="export-owner@example.com",
+            password="A-strong-password-2026!",
+        )
+        self.other = User.objects.create_user(
+            username="export-other",
+            email="export-other@example.com",
+            password="A-strong-password-2026!",
+        )
+        self.client.force_authenticate(self.user)
+
+    def test_export_requires_recent_password_confirmation(self):
+        response = self.client.post("/api/v1/auth/export/", {"password": "wrong-password"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["detail"], "Le mot de passe est incorrect. Aucune donnée n'a été exportée.")
+
+    def test_export_contains_owned_records_and_file_bytes_but_not_other_users_data(self):
+        import json
+        import zipfile
+        from io import BytesIO
+
+        from apps.boxes.models import Box
+        from apps.files.models import FileAsset
+        from apps.notes.models import Note
+        from apps.ai.models import ProviderCredential
+
+        own_box = Box.objects.create(owner=self.user, name="My private box")
+        foreign_box = Box.objects.create(owner=self.other, name="Other private box")
+        Note.objects.create(owner=self.user, box=own_box, title="My export note", content="My own content")
+        Note.objects.create(owner=self.other, box=foreign_box, title="Other person's note", content="Do not export")
+        FileAsset.objects.create(
+            owner=self.user, original_name="../../my-file.txt", content_type="text/plain",
+            size=11, data=b"hello world",
+        )
+        ProviderCredential.objects.create(
+            user=self.user, provider="openai", encrypted_api_key="encrypted-secret-value",
+            key_hint="12345678",
+        )
+
+        response = self.client.post(
+            "/api/v1/auth/export/",
+            {"password": "A-strong-password-2026!"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response["Content-Type"], "application/zip")
+        self.assertEqual(response["Cache-Control"], "no-store, private")
+
+        with zipfile.ZipFile(BytesIO(response.content)) as archive:
+            payload = json.loads(archive.read("account-data.json"))
+            self.assertEqual(payload["account"]["email"], self.user.email)
+            notes = payload["records"]["notes"]
+            self.assertEqual([note["title"] for note in notes], ["My export note"])
+            self.assertNotIn("Other person's note", str(payload))
+            self.assertNotIn("encrypted-secret-value", str(payload))
+            self.assertNotIn("12345678", str(payload))
+            self.assertEqual(len(payload["files"]), 1)
+            archive_path = payload["files"][0]["archive_path"]
+            self.assertTrue(archive_path.startswith("files/"))
+            self.assertNotIn("../", archive_path)
+            self.assertEqual(archive.read(archive_path), b"hello world")
+
+    def test_export_rejects_unauthenticated_request(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.post("/api/v1/auth/export/", {"password": "anything"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
