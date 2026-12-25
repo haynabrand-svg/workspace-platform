@@ -30,7 +30,7 @@ Status: audit and implementation in progress; no release approval implied.
 5. Do not expose irreversible account closure until ownership transfer, retention/legal basis, backup behavior, and isolated destructive QA are approved.
 
 ### Current gate
-Account export and closure remain unimplemented. The model inventory and lifecycle design are documentation only. Closure is blocked on ownership and retention policy; export is blocked on a complete allowlist, shared-content inclusion rules, and bounded private delivery design.
+**Implemented on the audit branch:** a synchronous, password-confirmed, rate-limited ZIP export at `POST /api/v1/auth/export/`, with a frontend page at `/account/data-export`, an explicit record/field allowlist, owned file bytes, secret exclusion, aggregate JSON/file/archive limits, and API regression tests. The export is intentionally not a deletion operation. **Still open:** a durable background export job for larger datasets, review of all export field allowlists, isolated end-to-end QA, shared-content ownership decisions, and account closure. Closure is blocked on ownership transfer, retention policy, and qualified legal review.
 
 ## Phase B — security and abuse resistance
 
