@@ -54,6 +54,8 @@ Email verification, MFA, database-level case-insensitive email uniqueness, and d
 
 ## Phase C — operational resilience
 
+Operational draft: `docs/OPERATIONS_BACKUP_RESTORE_RUNBOOK.md`. It records the PostgreSQL/FileAsset and AI-key recovery dependencies, operator decisions, and a disposable-environment restore drill. It is not evidence that backups or restore drills have been performed.
+
 ### Verified current state
 - Uploaded file bytes are stored in PostgreSQL BinaryField, not a dedicated object store.
 - No verified backup/restore runbook or tested restore evidence is present in the inspected branch documentation.
@@ -92,6 +94,8 @@ Backup/restore evidence, storage growth/quotas, email delivery operations and pr
 CI is useful evidence but is not browser/device/end-to-end acceptance. Isolated staging QA remains outstanding.
 
 ## Phase E — legal, privacy and launch governance
+
+Review checklist: `docs/PRIVACY_LAUNCH_REVIEW.md`. It is preparation material only; qualified review and documented sign-off remain mandatory.
 
 ### Required review
 1. Publish and version terms, privacy notice, cookie/storage disclosures and contact/complaint route.
