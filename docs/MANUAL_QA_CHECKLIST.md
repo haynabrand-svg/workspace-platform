@@ -97,6 +97,7 @@ Use synthetic names, projects, notes, files, applications, and opportunities. Ke
 - [ ] Attempt to access another user's private file by changing its identifier; verify denial.
 - [ ] Upload a file just below and just above the documented 5 MB Student Journey document limit; verify expected behavior.
 - [ ] Verify invalid file types and malformed upload requests fail safely.
+- [ ] Verify direct deletion of a file still referenced by one or more voice notes is refused with a clear explanation; detach it from all notes first, then delete it.
 - [ ] Verify deleting a file does not break another note or record that still references its asset.
 
 ## 6. Student Journey privacy and validation
