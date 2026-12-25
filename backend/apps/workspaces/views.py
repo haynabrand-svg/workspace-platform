@@ -97,11 +97,24 @@ class WorkspaceViewSet(ModelViewSet):
                 raise PermissionDenied("The workspace owner role cannot be changed here.")
             target.role = role
             target.save(update_fields=["role"])
+            if role == WorkspaceMembership.MEMBER:
+                WorkspaceInvitation.objects.filter(
+                    workspace=workspace,
+                    created_by=target.user,
+                    accepted_at__isnull=True,
+                    revoked_at__isnull=True,
+                ).update(revoked_at=timezone.now())
             return Response({"id": target.id, "user_id": target.user_id, "username": target.user.get_username(), "role": target.role})
         if target.role == WorkspaceMembership.OWNER:
             raise PermissionDenied("The workspace owner cannot be removed.")
         if actor.role == WorkspaceMembership.ADMIN and target.role == WorkspaceMembership.ADMIN:
             raise PermissionDenied("Admins cannot remove another admin.")
+        WorkspaceInvitation.objects.filter(
+            workspace=workspace,
+            created_by=target.user,
+            accepted_at__isnull=True,
+            revoked_at__isnull=True,
+        ).update(revoked_at=timezone.now())
         target.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -206,7 +219,7 @@ class StudioBoardListCreateView(APIView):
         from .models import StudioBoard
         from django.db.models import Q
         boards = StudioBoard.objects.filter(
-            Q(owner=request.user) | Q(workspace__memberships__user=request.user)
+            Q(owner=request.user, workspace__isnull=True) | Q(workspace__memberships__user=request.user)
         ).select_related("owner", "workspace").distinct()
         return Response([self.serialize(board) for board in boards])
 
@@ -238,7 +251,7 @@ class StudioBoardDetailView(APIView):
         from .models import StudioBoard
         from django.db.models import Q
         queryset = StudioBoard.objects.filter(
-            Q(owner=request.user) | Q(workspace__memberships__user=request.user)
+            Q(owner=request.user, workspace__isnull=True) | Q(workspace__memberships__user=request.user)
         ).distinct()
         if for_update:
             queryset = queryset.select_for_update()
@@ -249,6 +262,8 @@ class StudioBoardDetailView(APIView):
 
     @transaction.atomic
     def patch(self, request, pk):
+        if not isinstance(request.data, dict):
+            return Response({"detail": "Board updates must be sent as a JSON object."}, status=400)
         board = self.get_board(request, pk, for_update=True)
         expected_version = request.data.get("expected_version")
         if expected_version is not None and expected_version != board.version:
@@ -256,7 +271,7 @@ class StudioBoardDetailView(APIView):
                 {"detail": "This board was updated by another member. Reload the latest version before saving.", "current_version": board.version},
                 status=status.HTTP_409_CONFLICT,
             )
-        # get_board() already restricts access to the owner or a workspace member.
+        # get_board() already restricts access to the personal-board owner or a current workspace member.
         # All members may contribute; only the owner may delete the board.
         data = request.data if isinstance(request.data, dict) else {}
         if "title" in data:

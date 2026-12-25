@@ -14,10 +14,35 @@ class FilesAPITests(APITestCase):
         self.other = User.objects.create_user(username="files-other", password="test-pass-123")
         self.client.force_authenticate(self.user)
 
+
+    def test_cannot_delete_file_still_referenced_by_voice_note(self):
+        from apps.notes.models import Note
+
+        asset = FileAsset.objects.create(
+            owner=self.user,
+            original_name="voice-note.webm",
+            content_type="audio/webm",
+            size=1,
+            data=b"x",
+        )
+        note = Note.objects.create(
+            owner=self.user,
+            title="Meeting note",
+            content="Keep this recording",
+            audio_file=asset,
+        )
+
+        response = self.client.delete(f"/api/v1/files/{asset.id}/")
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(FileAsset.objects.filter(pk=asset.id).exists())
+        note.refresh_from_db()
+        self.assertEqual(note.audio_file_id, asset.id)
+
     def test_upload_and_download_file(self):
         upload = SimpleUploadedFile("brief.txt", b"hello workspace", content_type="text/plain")
         created = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
         self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.data["download_url"], f"http://testserver/api/v1/files/{created.data['id']}/download/")
         asset = FileAsset.objects.get(id=created.data["id"])
         self.assertEqual(asset.owner, self.user)
         downloaded = self.client.get(f"/api/v1/files/{asset.id}/download/")
@@ -71,6 +96,88 @@ class FilesAPITests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual([item["id"] for item in response.data], [own_file.id])
         self.assertEqual(self.client.get(f"/api/v1/files/?project={foreign_project.id}").data, [])
+
+    def test_shared_file_cannot_be_hidden_in_member_personal_folder(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared library", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Team documents")
+        folder = FileFolder.objects.create(owner=self.other, name="Private folder")
+        self.client.force_authenticate(self.other)
+
+        upload = SimpleUploadedFile("shared.txt", b"team content", content_type="text/plain")
+        response = self.client.post(
+            "/api/v1/files/",
+            {"upload": upload, "box": box.id, "folder": folder.id},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("personal folder", str(response.data["folder"][0]))
+        self.assertFalse(FileAsset.objects.filter(original_name="shared.txt").exists())
+
+    def test_shared_file_can_be_uploaded_to_shared_library_root(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared library root", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Team documents")
+        upload = SimpleUploadedFile("shared.txt", b"team content", content_type="text/plain")
+        response = self.client.post(
+            "/api/v1/files/",
+            {"upload": upload, "box": box.id},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(FileAsset.objects.get(pk=response.data["id"]).folder_id)
+
+    def test_file_owner_can_explicitly_share_a_personal_file_to_a_workspace(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Explicit file sharing", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared library")
+        asset = FileAsset.objects.create(
+            owner=self.user, original_name="share-me.txt", size=1, data=b"x",
+        )
+
+        response = self.client.patch(
+            f"/api/v1/files/{asset.id}/",
+            {"box": box.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        asset.refresh_from_db()
+        self.assertEqual(asset.box_id, box.id)
+
+    def test_workspace_admin_cannot_move_file_into_another_workspace(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        source = Workspace.objects.create(name="File source", created_by=self.user)
+        destination_owner = get_user_model().objects.create_user(username="file-destination-owner", password="test-pass-123")
+        destination = Workspace.objects.create(name="File destination", created_by=destination_owner)
+        WorkspaceMembership.objects.create(workspace=source, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=destination, user=destination_owner, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=destination, user=self.user, role=WorkspaceMembership.MEMBER)
+        source_box = Box.objects.create(owner=self.user, workspace=source, name="Source library")
+        destination_box = Box.objects.create(owner=destination_owner, workspace=destination, name="Destination library")
+        asset = FileAsset.objects.create(
+            owner=self.user, box=source_box, original_name="sensitive.txt", size=1, data=b"x",
+        )
+
+        response = self.client.patch(
+            f"/api/v1/files/{asset.id}/",
+            {"box": destination_box.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        asset.refresh_from_db()
+        self.assertEqual(asset.box_id, source_box.id)
 
     def test_file_can_be_linked_to_an_owned_project(self):
         project = Project.objects.create(owner=self.user, name="Research")
@@ -140,3 +247,64 @@ class FilesAPITests(APITestCase):
         upload = SimpleUploadedFile("large.bin", b"x" * (FileAsset.MAX_FILE_SIZE + 1))
         response = self.client.post("/api/v1/files/", {"upload": upload}, format="multipart")
         self.assertEqual(response.status_code, 400)
+
+
+    def test_file_listing_exposes_can_manage_for_personal_and_shared_files(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        personal = FileAsset.objects.create(
+            owner=self.user, original_name="personal.txt", size=1, data=b"x",
+        )
+        workspace = Workspace.objects.create(name="File permissions", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared box")
+        shared = FileAsset.objects.create(
+            owner=self.user, box=box, original_name="shared.txt", size=1, data=b"x",
+        )
+
+        owner_listing = self.client.get("/api/v1/files/")
+        owner_permissions = {item["id"]: item["can_manage"] for item in owner_listing.data}
+        self.assertTrue(owner_permissions[personal.id])
+        self.assertTrue(owner_permissions[shared.id])
+
+        self.client.force_authenticate(self.other)
+        member_listing = self.client.get("/api/v1/files/")
+        member_permissions = {item["id"]: item["can_manage"] for item in member_listing.data}
+        self.assertFalse(member_permissions[shared.id])
+
+    def test_shared_file_creator_cannot_manage_without_admin_role(self):
+        from apps.boxes.models import Box
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared files", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Team box")
+        asset = FileAsset.objects.create(
+            owner=self.other, box=box, original_name="team.txt", size=1, data=b"x",
+        )
+
+        self.client.force_authenticate(self.other)
+        denied = self.client.patch(f"/api/v1/files/{asset.id}/", {"box": box.id}, format="json")
+        self.assertEqual(denied.status_code, 403)
+        denied_delete = self.client.delete(f"/api/v1/files/{asset.id}/")
+        self.assertEqual(denied_delete.status_code, 403)
+        self.assertTrue(FileAsset.objects.filter(pk=asset.pk).exists())
+
+        self.client.force_authenticate(self.user)
+        allowed = self.client.patch(f"/api/v1/files/{asset.id}/", {"box": box.id}, format="json")
+        self.assertEqual(allowed.status_code, 200)
+
+
+    def test_file_owner_can_manage_their_personal_file(self):
+        asset = FileAsset.objects.create(
+            owner=self.user, original_name="personal.txt", size=1, data=b"x",
+        )
+        response = self.client.patch(
+            f"/api/v1/files/{asset.id}/", {"original_name": "renamed.txt"}, format="json"
+        )
+        self.assertEqual(response.status_code, 200)
+
+

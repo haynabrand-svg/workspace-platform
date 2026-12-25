@@ -13,12 +13,71 @@ class JourneyApiTests(APITestCase):
         self.user=User.objects.create_user(username="journey-student",password="Test-password-2026!")
         self.other=User.objects.create_user(username="journey-other",password="Test-password-2026!")
         self.client.force_authenticate(self.user)
-        self.op=Opportunity.objects.create(category="scholarship",title="Future Scholarship",organization="Example Foundation",summary="Funding for high school students",official_url="https://example.org/apply",eligible_countries=["Senegal"],education_levels=["high_school"],fields_of_study=["business"],languages=["English"],min_age=16,max_age=20,funding="full",deadline=date.today()+timedelta(days=30),status="published",verified_at=timezone.now())
+        self.op=Opportunity.objects.create(category="scholarship",title="Future Scholarship",organization="Example Foundation",summary="Funding for high school students",official_url="https://example.org/apply",eligible_countries=["Senegal"],education_levels=["high_school"],fields_of_study=["business"],languages=["English"],min_age=16,max_age=20,funding="full",deadline=date.today()+timedelta(days=30),status="published",verification_status="public_source",verified_at=timezone.now())
     def test_profile_is_private_and_persists(self):
         r=self.client.patch("/api/v1/journey/profile/",{"nationality":"Senegal","education_level":"high_school","age":18},format="json")
         self.assertEqual(r.status_code,200)
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.get("/api/v1/journey/profile/").data["nationality"],"")
+    def test_profile_rejects_non_text_or_oversized_list_items(self):
+        non_text = self.client.patch(
+            "/api/v1/journey/profile/",
+            {"languages": [{"language": "English"}]},
+            format="json",
+        )
+        self.assertEqual(non_text.status_code, 400)
+        oversized = self.client.patch(
+            "/api/v1/journey/profile/",
+            {"experiences": ["x" * 2001]},
+            format="json",
+        )
+        self.assertEqual(oversized.status_code, 400)
+        too_many = self.client.patch(
+            "/api/v1/journey/profile/",
+            {"skills": ["skill"] * 51},
+            format="json",
+        )
+        self.assertEqual(too_many.status_code, 400)
+
+    def test_student_document_content_is_bounded(self):
+        response = self.client.post(
+            "/api/v1/journey/documents/",
+            {"kind": "essay", "title": "Oversized draft", "content": "x" * 100001},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(StudentDocument.objects.filter(title="Oversized draft").exists())
+
+    def test_profile_combined_list_text_is_bounded(self):
+        response = self.client.patch(
+            "/api/v1/journey/profile/",
+            {"experiences": ["x" * 2000] * 26},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        profile = StudentProfile.objects.get(owner=self.user)
+        self.assertEqual(profile.experiences, [])
+
+    def test_profile_rejects_invalid_grade_scale_and_negative_budget(self):
+        invalid_scale = self.client.patch(
+            "/api/v1/journey/profile/",
+            {"overall_grade": "18", "grade_scale": "0"},
+            format="json",
+        )
+        self.assertEqual(invalid_scale.status_code, 400)
+        grade_above_scale = self.client.patch(
+            "/api/v1/journey/profile/",
+            {"overall_grade": "21", "grade_scale": "20"},
+            format="json",
+        )
+        self.assertEqual(grade_above_scale.status_code, 400)
+        negative_budget = self.client.patch(
+            "/api/v1/journey/profile/",
+            {"annual_budget": "-1"},
+            format="json",
+        )
+        self.assertEqual(negative_budget.status_code, 400)
+
     def test_opportunity_search_filters_by_destination_field_year_duration_and_format(self):
         StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="undergraduate",age=20)
         target=Opportunity.objects.create(category="internship",title="Summer Research Internship",organization="Research Institute",country="Singapore",city="Singapore",delivery_mode="in_person",duration_min_months=2,duration_max_months=6,summary="Research placement in climate science",official_url="https://example.org/research",fields_of_study=["climate science"],funding="partial",program_year=2027,award_basis="merit_based",status="published")
@@ -83,6 +142,30 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(response.status_code,400)
         self.assertIn("verification_notes",response.data)
 
+    def test_unverified_or_stale_opportunity_cannot_be_labeled_likely_eligible(self):
+        profile = StudentProfile.objects.create(
+            owner=self.user,
+            nationality="Senegal",
+            education_level="high_school",
+            age=18,
+            fields_of_interest=["business"],
+            languages=["English"],
+            funding_needed=True,
+        )
+        self.op.verification_status = "unverified"
+        self.op.verified_at = None
+        self.op.save(update_fields=["verification_status", "verified_at"])
+        result = match_opportunity(profile, self.op)
+        self.assertEqual(result["eligibility"], "needs_review")
+        self.assertTrue(any("has not been verified recently" in item for item in result["missing_information"]))
+
+        self.op.verification_status = "public_source"
+        self.op.verified_at = timezone.now() - timedelta(days=31)
+        self.op.save(update_fields=["verification_status", "verified_at"])
+        result = match_opportunity(profile, self.op)
+        self.assertEqual(result["eligibility"], "needs_review")
+        self.assertTrue(any("older than 30 days" in item for item in result["missing_information"]))
+
     def test_public_source_verification_expires_after_30_days(self):
         self.op.verified_at=timezone.now()-timedelta(days=31); self.op.verification_status="public_source"; self.op.save(update_fields=["verified_at","verification_status"])
         data=OpportunitySerializer(self.op).data
@@ -95,6 +178,80 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(r.status_code,200)
         self.assertEqual(r.data["matches"][0]["match"]["eligibility"],"likely_eligible")
         self.assertTrue(r.data["matches"][0]["match"]["reasons"])
+    def test_international_eligibility_compares_nationality_with_host_country(self):
+        profile = StudentProfile.objects.create(
+            owner=self.user,
+            nationality="United Kingdom",
+            country_of_residence="France",
+            education_level="undergraduate",
+            age=20,
+        )
+        programme_in_france = Opportunity.objects.create(
+            category="university",
+            title="International programme in France",
+            organization="French University",
+            country="France",
+            summary="International admissions",
+            official_url="https://example.org/france",
+            eligible_countries=["international"],
+            status="published",
+        )
+        result = match_opportunity(profile, programme_in_france)
+        self.assertNotIn("Published country eligibility does not include your country.", result["blockers"])
+        self.assertIn("Your country is included in the published eligibility.", result["reasons"])
+
+        programme_in_uk = Opportunity.objects.create(
+            category="university",
+            title="International programme in the UK",
+            organization="UK University",
+            country="United Kingdom",
+            summary="International admissions",
+            official_url="https://example.org/uk",
+            eligible_countries=["international"],
+            status="published",
+        )
+        result = match_opportunity(profile, programme_in_uk)
+        self.assertIn("Published country eligibility does not include your country.", result["blockers"])
+
+    def test_international_eligibility_with_missing_destination_requires_review(self):
+        profile = StudentProfile.objects.create(
+            owner=self.user,
+            nationality="Senegal",
+            education_level="undergraduate",
+        )
+        opportunity = Opportunity.objects.create(
+            category="university",
+            title="International programme with unspecified location",
+            organization="Example University",
+            summary="International admissions",
+            official_url="https://example.org/international",
+            eligible_countries=["international"],
+            status="published",
+        )
+        result = match_opportunity(profile, opportunity)
+        self.assertEqual(result["eligibility"], "needs_review")
+        self.assertTrue(any("Confirm international-applicant eligibility" in item for item in result["missing_information"]))
+
+    def test_international_eligibility_needs_nationality_not_only_residence(self):
+        profile = StudentProfile.objects.create(
+            owner=self.user,
+            country_of_residence="France",
+            education_level="undergraduate",
+        )
+        opportunity = Opportunity.objects.create(
+            category="university",
+            title="International programme in France",
+            organization="French University",
+            country="France",
+            summary="International admissions",
+            official_url="https://example.org/france",
+            eligible_countries=["international"],
+            status="published",
+        )
+        result = match_opportunity(profile, opportunity)
+        self.assertEqual(result["eligibility"], "needs_review")
+        self.assertTrue(any("Confirm international-applicant eligibility" in item for item in result["missing_information"]))
+
     def test_country_age_and_expired_deadline_are_blockers(self):
         p=StudentProfile.objects.create(owner=self.user,nationality="Senegal",education_level="high_school",age=18)
         self.op.eligible_countries=["Canada"]; self.op.deadline=date.today()-timedelta(days=1); self.op.save()
@@ -126,6 +283,54 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(pdf["Content-Type"],"application/pdf")
         self.assertTrue(pdf.content.startswith(b"%PDF"))
 
+    def test_student_cannot_read_update_or_delete_another_users_application_or_document(self):
+        other_application = Application.objects.create(
+            user=self.other,
+            opportunity=self.op,
+            status="preparing",
+            notes="Private application notes",
+        )
+        other_document = StudentDocument.objects.create(
+            user=self.other,
+            application=other_application,
+            kind="personal_statement",
+            title="Private statement",
+            content="Private student information",
+        )
+
+        application_url = f"/api/v1/journey/applications/{other_application.id}/"
+        document_url = f"/api/v1/journey/documents/{other_document.id}/"
+        self.assertEqual(self.client.get(application_url).status_code, 404)
+        self.assertEqual(self.client.patch(application_url, {"notes": "Intrusion"}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete(application_url).status_code, 404)
+        self.assertEqual(self.client.get(document_url).status_code, 404)
+        self.assertEqual(self.client.patch(document_url, {"content": "Intrusion"}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete(document_url).status_code, 404)
+
+        other_application.refresh_from_db()
+        other_document.refresh_from_db()
+        self.assertEqual(other_application.notes, "Private application notes")
+        self.assertEqual(other_document.content, "Private student information")
+
+    def test_student_cannot_attach_document_to_another_users_application(self):
+        other_application = Application.objects.create(
+            user=self.other,
+            opportunity=self.op,
+            status="preparing",
+        )
+        response = self.client.post(
+            "/api/v1/journey/documents/",
+            {
+                "application": other_application.id,
+                "kind": "essay",
+                "title": "Attempted cross-account document",
+                "content": "Should not be saved.",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(StudentDocument.objects.filter(title="Attempted cross-account document").exists())
+
     def test_student_cannot_export_another_users_document(self):
         document=StudentDocument.objects.create(user=self.other,kind="cv",title="Private CV",content="Private information")
         response=self.client.get(f"/api/v1/journey/documents/{document.id}/export/?file_format=pdf")
@@ -135,6 +340,16 @@ class JourneyApiTests(APITestCase):
         r=self.client.post("/api/v1/journey/saved-opportunities/",{"opportunity":self.op.id},format="json"); self.assertEqual(r.status_code,201)
         a=self.client.post("/api/v1/journey/applications/",{"opportunity":self.op.id,"status":"preparing"},format="json"); self.assertEqual(a.status_code,201)
         self.client.force_authenticate(self.other); self.assertEqual(self.client.get("/api/v1/journey/applications/").data,[])
+    def test_generate_template_rejects_non_object_payload(self):
+        response = self.client.post(
+            "/api/v1/journey/documents/generate_template/",
+            ["unexpected", "payload"],
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data, {"detail": "Choose cv, personal_statement or essay."})
+        self.assertFalse(StudentDocument.objects.filter(user=self.user).exists())
+
     def test_cv_and_statement_templates_use_only_profile_facts_and_prompts(self):
         self.client.patch("/api/v1/journey/profile/",{"display_name":"A Student","skills":["Research"],"experiences":["Sourcea project"]},format="json")
         cv=self.client.post("/api/v1/journey/documents/generate_template/",{"kind":"cv"},format="json")
@@ -226,6 +441,32 @@ class JourneyApiTests(APITestCase):
         self.assertEqual(document.title, "Updated CV")
         self.assertIn("updated@example.org", document.content)
 
+
+    def test_oversized_final_cv_draft_does_not_leave_an_orphaned_file(self):
+        StudentProfile.objects.create(
+            owner=self.user,
+            display_name="A" * 120,
+            school_name="B" * 180,
+            contact_email="student@example.org",
+            phone="1" * 40,
+            portfolio_url="https://example.org/" + "p" * 450,
+            nationality="Senegal",
+            country_of_residence="Senegal",
+            qualification_name="C" * 120,
+        )
+        upload = SimpleUploadedFile(
+            "large-cv.txt",
+            b"X" * 99999,
+            content_type="text/plain",
+        )
+        response = self.client.post(
+            "/api/v1/journey/documents/import_cv/",
+            {"upload": upload},
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(FileAsset.objects.filter(owner=self.user, original_name="large-cv.txt").exists())
+        self.assertFalse(StudentDocument.objects.filter(user=self.user, title="Imported CV draft").exists())
 
     def test_student_can_import_a_text_cv_into_an_editable_draft_and_files(self):
         upload = SimpleUploadedFile(

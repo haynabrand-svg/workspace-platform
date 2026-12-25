@@ -52,6 +52,12 @@ class MeetingRoomApiTests(APITestCase):
         grants = self.mock_token.return_value.with_identity.return_value.with_name.return_value.with_ttl.return_value.with_grants.call_args.args[0]
         self.assertTrue(grants.room_admin)
 
+    def test_meeting_token_rejects_non_object_payload(self):
+        self.client.force_authenticate(user=self.other)
+        response = self.client.post(f"/api/v1/meetings/{self.room.id}/token/", ["bad"], format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(self.mock_token.call_count, 0)
+
     def test_guest_cannot_join_using_room_uuid_alone(self):
         self.client.force_authenticate(user=self.other)
         response = self.client.post(f"/api/v1/meetings/{self.room.id}/token/")

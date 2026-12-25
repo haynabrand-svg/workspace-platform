@@ -39,6 +39,7 @@ class SharedBoxPermissionTests(APITestCase):
         self.client.force_authenticate(self.member)
         response = self.client.post("/api/v1/boxes/", {"name": "Member resources", "workspace": self.workspace.id}, format="json")
         self.assertEqual(response.status_code, 201)
+        self.assertFalse(response.data["can_manage"])
         created = Box.objects.get(pk=response.data["id"])
         self.assertEqual(created.owner, self.member)
         self.assertEqual(created.workspace, self.workspace)

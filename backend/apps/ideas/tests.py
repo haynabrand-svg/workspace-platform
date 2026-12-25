@@ -54,6 +54,22 @@ class WorkspaceIdeaApiTests(APITestCase):
         response = self.client.post(f"{self.url}{idea_id}/decide/", {"status": Idea.ACCEPTED}, format="json")
         self.assertEqual(response.status_code, 403)
 
+
+    def test_member_can_convert_accepted_idea_only_when_admin_allows_task_management(self):
+        idea_id = self.create_idea()
+        self.client.force_authenticate(self.owner)
+        self.client.post(f"{self.url}{idea_id}/decide/", {"status": Idea.ACCEPTED}, format="json")
+        self.client.force_authenticate(self.member)
+        denied = self.client.post(f"{self.url}{idea_id}/convert/", {"project": self.project.id}, format="json")
+        self.assertEqual(denied.status_code, 403)
+        self.assertFalse(Task.objects.filter(title="Start a campus garden").exists())
+
+        self.workspace.members_can_manage_tasks = True
+        self.workspace.save(update_fields=["members_can_manage_tasks"])
+        allowed = self.client.post(f"{self.url}{idea_id}/convert/", {"project": self.project.id}, format="json")
+        self.assertEqual(allowed.status_code, 201)
+        self.assertTrue(Task.objects.filter(pk=allowed.data["task_id"]).exists())
+
     def test_only_accepted_ideas_can_be_converted(self):
         idea_id = self.create_idea()
         response = self.client.post(f"{self.url}{idea_id}/convert/", {"project": self.project.id}, format="json")

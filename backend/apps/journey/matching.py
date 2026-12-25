@@ -1,4 +1,5 @@
-from datetime import date
+from datetime import date, timedelta
+from django.utils import timezone
 import unicodedata
 
 def _n(v):
@@ -7,23 +8,38 @@ def _n(v):
 
 AFRICAN_COUNTRIES = {"algeria","angola","benin","botswana","burkina faso","burundi","cabo verde","cape verde","cameroon","central african republic","chad","comoros","congo","democratic republic of the congo","djibouti","egypt","equatorial guinea","eritrea","eswatini","ethiopia","gabon","gambia","ghana","guinea","guinea-bissau","ivory coast","cote d'ivoire","kenya","lesotho","liberia","libya","madagascar","malawi","mali","mauritania","mauritius","morocco","mozambique","namibia","niger","nigeria","rwanda","sao tome and principe","senegal","seychelles","sierra leone","somalia","south africa","south sudan","sudan","tanzania","togo","tunisia","uganda","zambia","zimbabwe"}
 
-def _country_match(eligible, student):
+def _country_match(eligible, student, destination, primary_country):
     if "worldwide" in eligible or "all" in eligible:
         return True
+    if student.intersection(eligible):
+        return True
+    if "africa" in eligible and student.intersection(AFRICAN_COUNTRIES):
+        return True
     if "international" in eligible:
-        return bool(student) and not student.intersection({"united kingdom","uk","great britain"})
-    if "africa" in eligible:
-        return bool(student.intersection(AFRICAN_COUNTRIES))
-    return bool(student.intersection(eligible))
+        # "International" is a nationality-based condition. Residence alone
+        # cannot establish it. If nationality or host country is missing,
+        # do not guess: ask the student to confirm with the provider.
+        if not primary_country or not destination:
+            return None
+        return primary_country != destination
+    return False
 
 def match_opportunity(profile,opportunity):
     score=0; reasons=[]; missing=[]; blockers=[]
     countries=[_n(v) for v in opportunity.eligible_countries]
-    student={_n(profile.nationality),_n(profile.country_of_residence)}-{""}
+    nationality=_n(profile.nationality)
+    residence=_n(profile.country_of_residence)
+    student={nationality,residence}-{""}
     if countries:
         if not student: missing.append("Add your nationality or residence to check country eligibility.")
-        elif not _country_match(countries,student): blockers.append("Published country eligibility does not include your country.")
-        else: score+=25; reasons.append("Your country is included in the published eligibility.")
+        else:
+            country_result=_country_match(countries,student,_n(opportunity.country),nationality)
+            if country_result is None:
+                missing.append("Confirm international-applicant eligibility with the provider; the applicant's nationality or programme destination is missing.")
+            elif not country_result:
+                blockers.append("Published country eligibility does not include your country.")
+            else:
+                score+=25; reasons.append("Your country is included in the published eligibility.")
     else: score+=10; reasons.append("No country restriction is listed; confirm this with the provider.")
     levels=[_n(v) for v in opportunity.education_levels]
     if levels:
@@ -94,4 +110,8 @@ def match_opportunity(profile,opportunity):
     else: score+=5
     if opportunity.deadline and opportunity.deadline<date.today(): blockers.append("The listed application deadline has passed.")
     elif opportunity.deadline: reasons.append("Published deadline: "+opportunity.deadline.isoformat()+".")
+    if opportunity.verification_status=="unverified" or not opportunity.verified_at:
+        missing.append("This listing has not been verified recently; check the provider's official page before relying on it.")
+    elif opportunity.verified_at < timezone.now()-timedelta(days=30):
+        missing.append("The source check is older than 30 days; recheck the provider's official page.")
     return {"score":min(score,100),"score_meaning":"Profile fit against recorded opportunity attributes only; not an admission, selection or funding probability.","eligibility":"ineligible" if blockers else ("needs_review" if missing else "likely_eligible"),"reasons":reasons,"blockers":blockers,"missing_information":missing,"disclaimer":"This score is not an admission, selection or scholarship probability. Eligibility labels are preliminary checks against recorded information, not an institutional decision. Confirm all current requirements with the official provider."}

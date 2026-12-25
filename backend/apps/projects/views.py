@@ -24,8 +24,6 @@ class ProjectViewSet(ModelViewSet):
         serializer.save(owner=self.request.user)
 
     def _ensure_can_manage(self, project):
-        if project.owner_id == self.request.user.id:
-            return
         if project.workspace_id is None:
             if project.owner_id != self.request.user.id:
                 raise PermissionDenied("You cannot manage this project.")
@@ -48,6 +46,33 @@ class ProjectViewSet(ModelViewSet):
 class TaskViewSet(ModelViewSet):
     serializer_class = TaskSerializer
     permission_classes = [IsAuthenticated]
+
+    def _ensure_can_manage_task(self, project):
+        if project.workspace_id is None:
+            if project.owner_id == self.request.user.id:
+                return
+            raise PermissionDenied("You cannot manage this task.")
+        membership = WorkspaceMembership.objects.filter(
+            workspace_id=project.workspace_id, user=self.request.user
+        ).select_related("workspace").first()
+        if not membership:
+            raise PermissionDenied("You are not a member of this Workspace.")
+        if membership.role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
+            return
+        if not membership.workspace.members_can_manage_tasks:
+            raise PermissionDenied("The Workspace owner or admin has disabled task management for members.")
+
+    def perform_create(self, serializer):
+        self._ensure_can_manage_task(serializer.validated_data["project"])
+        serializer.save()
+
+    def perform_update(self, serializer):
+        self._ensure_can_manage_task(serializer.instance.project)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._ensure_can_manage_task(instance.project)
+        instance.delete()
 
     def get_queryset(self):
         return Task.objects.filter(

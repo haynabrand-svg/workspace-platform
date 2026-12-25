@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
 
-type Workspace = { id: number; name: string; description: string; role: "owner" | "admin" | "member"; member_count: number; created_at: string };
+type Workspace = { id: number; name: string; description: string; members_can_manage_tasks: boolean; role: "owner" | "admin" | "member"; member_count: number; created_at: string };
 type Member = { id: number; user_id: number; username: string; role: string; joined_at: string };
 type Invitation = { id: number; token: string; join_path: string; expires_at: string; detail: string };
 type SharedBox = { id: number; name: string; description: string; workspace: number | null; color: string };
@@ -179,6 +179,26 @@ export default function WorkspacesWorkspace() {
     } finally { setSaving(false); }
   }
 
+  async function toggleMemberTaskPermissions(workspace: Workspace) {
+    if (!selected || workspace.role === "member") return;
+    const nextValue = !workspace.members_can_manage_tasks;
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/workspaces/${selected}`, {
+        method: "PATCH", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ members_can_manage_tasks: nextValue }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.detail || "Le réglage des tâches n’a pas pu être modifié.");
+      setItems(current => current.map(item => item.id === selected ? { ...item, members_can_manage_tasks: nextValue } : item));
+      setNotice(nextValue
+        ? "Les membres peuvent maintenant créer, modifier, attribuer et supprimer les tâches partagées."
+        : "La gestion des tâches partagées est désormais réservée aux propriétaires et administrateurs.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Le réglage des tâches n’a pas pu être modifié.");
+    } finally { setSaving(false); }
+  }
+
   async function createSharedBox(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selected) return;
@@ -258,6 +278,16 @@ export default function WorkspacesWorkspace() {
         return <section className="box-content-panel">
           <div className="boxes-section-title"><div><p className="eyebrow">MEMBRES ET ACCÈS</p><h2>{current.name}</h2></div><button className="box-cancel-button" type="button" onClick={() => setSelected(null)}>Close</button></div>
           <p className="files-limit-note">Your role: <strong>{current.role}</strong>. Only owners and admins can create invitations. Members can view the group member list.</p>
+          {current.role !== "member" && <section className="box-content-panel">
+            <div className="note-editor">
+              <h3>Permissions des tâches partagées</h3>
+              <p className="files-limit-note">Choisis si les membres ordinaires peuvent gérer les tâches de cet espace. Les propriétaires et administrateurs conservent toujours ces droits.</p>
+              <p><strong>{current.members_can_manage_tasks ? "Autorisé pour les membres" : "Réservé aux propriétaires et administrateurs"}</strong></p>
+              <button className="note-save-button" type="button" disabled={saving} onClick={() => void toggleMemberTaskPermissions(current)}>
+                {saving ? "Enregistrement…" : current.members_can_manage_tasks ? "Désactiver les actions des membres" : "Autoriser les membres à gérer les tâches"}
+              </button>
+            </div>
+          </section>}
           {current.role !== "member" && <button className="note-save-button" type="button" disabled={saving} onClick={() => void createInvite()}>＋ Create 7-day invitation link</button>}
           <div className="boxes-section-title"><div><p className="eyebrow">SHARED RESOURCES</p><h3>Boxes ({sharedBoxes.length})</h3></div></div>
           <form className="note-editor" onSubmit={createSharedBox}>

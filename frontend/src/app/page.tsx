@@ -4,6 +4,7 @@ import WorkspaceShell from "./workspace-shell";
 import CampusFlowOnboarding from "./campusflow-onboarding";
 import CampusFlowProfileSetup from "./campusflow-profile-setup";
 import { backendFetch } from "@/lib/backend";
+import SessionRefresh from "./session-refresh";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
 type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
@@ -15,16 +16,19 @@ type OverviewData = {
   activity: ActivityItem[];
   is_staff: boolean;
   connected: boolean;
+  authExpired: boolean;
 };
 
 async function getWorkspaceData(): Promise<OverviewData> {
   try {
-    const response = await backendFetch("/api/v1/overview/");
-    if (!response.ok) throw new Error("Workspace data unavailable");
+    const response = await backendFetch("/api/v1/overview/", {}, { refreshOnUnauthorized: false });
+    if (!response.ok) {
+      return { counts: { boxes: 0, notes: 0 }, boxes: [], notes: [], activity: [], is_staff: false, connected: false, authExpired: response.status === 401 };
+    }
     const overview = await response.json();
-    return { ...overview, connected: true } as OverviewData;
+    return { ...overview, connected: true, authExpired: false } as OverviewData;
   } catch {
-    return { counts: { boxes: 0, notes: 0 }, boxes: [], notes: [], activity: [], is_staff: false, connected: false };
+    return { counts: { boxes: 0, notes: 0 }, boxes: [], notes: [], activity: [], is_staff: false, connected: false, authExpired: false };
   }
 }
 
@@ -48,6 +52,7 @@ export default async function HomePage() {
 
   return (
     <WorkspaceShell activeSection="home" pageTitle="Tableau de bord" isStaff={data.is_staff}>
+      {data.authExpired ? <SessionRefresh /> : null}
       <CampusFlowOnboarding />
       <CampusFlowProfileSetup />
       <div className="dashboard-content hub-content">
@@ -71,6 +76,7 @@ export default async function HomePage() {
               <Link href="/projects" className="hub-quick-card"><span className="hub-quick-icon">◇</span><span><strong>Mes projets</strong><small>Planifier mes objectifs et suivre leur avancement</small></span><b>↗</b></Link>
               <Link href="/school-life" className="hub-quick-card"><span className="hub-quick-icon">▤</span><span><strong>Vie scolaire</strong><small>Organiser mes cours, devoirs et examens</small></span><b>↗</b></Link>
               <Link href="/journey?tab=dashboard" className="hub-quick-card"><span className="hub-quick-icon">✦</span><span><strong>Mon parcours étudiant</strong><small>Explorer les opportunités et préparer mes candidatures</small></span><b>↗</b></Link>
+              <Link href="/account/data-export" className="hub-quick-card"><span className="hub-quick-icon">⇩</span><span><strong>Mes données</strong><small>Télécharger une copie de mes informations</small></span><b>↗</b></Link>
             </div>
           </section>
 
