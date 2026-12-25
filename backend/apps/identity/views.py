@@ -63,12 +63,8 @@ class PasswordResetRequestView(APIView):
                 send_mail(
                     subject="Réinitialisation de ton mot de passe CampusFlow",
                     message=(
-                        "Tu as demandé à réinitialiser ton mot de passe CampusFlow.
-
-"
-                        f"Choisis un nouveau mot de passe en ouvrant ce lien : {reset_url}
-
-"
+                        "Tu as demandé à réinitialiser ton mot de passe CampusFlow.\\n\\n"
+                        f"Choisis un nouveau mot de passe en ouvrant ce lien : {reset_url}\\n\\n"
                         "Si tu n'es pas à l'origine de cette demande, ignore ce message."
                     ),
                     from_email=settings.DEFAULT_FROM_EMAIL,
