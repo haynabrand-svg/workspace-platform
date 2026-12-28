@@ -120,7 +120,7 @@ export default function CampusFlowProfileSetup() {
         )}
         {error && <p className="auth-error" role="alert">{error}</p>}
         <button className="cf-profile-skip" type="button" onClick={skipProfile}>Passer cette étape pour le moment</button>
-        <button className="cf-profile-submit" type="button" disabled={saving || !answers.study_level || !answers.starting_priority || (answers.starting_priority === "other" && !answers.priority_detail.trim())} onClick={saveProfile}>{saving ? "Enregistrement…" : "Enregistrer et continuer →"}</button>
+        <button className="cf-profile-submit" type="button" disabled={saving} onClick={saveProfile}>{saving ? "Enregistrement…" : "Enregistrer et continuer →"}</button>
       </section>
     </div>
   );
