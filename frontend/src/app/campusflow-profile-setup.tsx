@@ -75,7 +75,7 @@ export default function CampusFlowProfileSetup() {
       if (!response.ok) throw new Error(t("La sauvegarde n’a pas abouti. Réessaie.", "Could not save your answers. Please try again.", "No se pudieron guardar tus respuestas. Inténtalo de nuevo."));
       setVisible(false);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Une erreur est survenue.");
+      setError(cause instanceof Error ? cause.message : t("Une erreur est survenue.", "Something went wrong.", "Se ha producido un error."));
     } finally {
       setSaving(false);
     }
