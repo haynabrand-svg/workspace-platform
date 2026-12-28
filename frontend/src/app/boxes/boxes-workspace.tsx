@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import WorkspaceShell from "../workspace-shell";
+import { useCampusLanguage } from "../use-campus-language";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
@@ -16,6 +17,7 @@ type BoxItem = {
 };
 
 export default function BoxesWorkspace() {
+  const { t } = useCampusLanguage();
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -106,8 +108,8 @@ export default function BoxesWorkspace() {
         <p className="eyebrow">TON ESPACE PERSONNEL</p>
         <div className="boxes-heading">
           <div>
-            <h1>Mes Boxes<span>.</span></h1>
-            <p className="boxes-intro">Crée un espace pour organiser tes cours, tes idées ou tes projets.</p>
+            <h1>{t("Mes Boxes", "My Boxes", "Mis Boxes")}<span>.</span></h1>
+            <p className="boxes-intro">{t("Crée un espace pour organiser tes cours, tes idées ou tes projets.", "Create a space to organize your classes, ideas, or projects.", "Crea un espacio para organizar tus clases, ideas o proyectos.")}</p>
           </div>
           <span className="boxes-count">{boxes.length} {boxes.length === 1 ? "BOX" : "BOXES"}</span>
         </div>
@@ -115,7 +117,7 @@ export default function BoxesWorkspace() {
           <div className="create-box-heading">
             <div>
               <p className="eyebrow">{editingId === null ? "COMMENCER PAR UN ESPACE" : "MODIFIER TON ESPACE"}</p>
-              <h2>{editingId === null ? "Créer une nouvelle Box" : "Modifier ta Box"}</h2>
+              <h2>{editingId === null ? t("Créer une nouvelle Box", "Create a new Box", "Crear una nueva Box") : t("Modifier ta Box", "Edit your Box", "Editar tu Box")}</h2>
             </div>
             <span className="create-box-icon">{editingId === null ? "＋" : "✎"}</span>
           </div>
