@@ -31,9 +31,21 @@ export default function WorkspaceShell({ activeSection, pageTitle, backHref, isS
       if (next === "fr" || next === "en" || next === "es") setLanguage(next);
     };
     apply();
+    let active = true;
+    fetch("/api/preferences/language", { cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!active) return;
+        const saved = data?.value?.language;
+        if (saved === "fr" || saved === "en" || saved === "es" || saved === "auto") {
+          window.localStorage.setItem("campusflow-language", saved);
+          apply(saved);
+        }
+      })
+      .catch(() => undefined);
     const listener = (event: Event) => apply((event as CustomEvent<string>).detail);
     window.addEventListener("campusflow-language-change", listener);
-    return () => window.removeEventListener("campusflow-language-change", listener);
+    return () => { active = false; window.removeEventListener("campusflow-language-change", listener); };
   }, []);
 
   const t = (fr: string, en: string, es: string) => language === "en" ? en : language === "es" ? es : fr;
