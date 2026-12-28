@@ -40,6 +40,7 @@ export default function WorkspaceShell({ activeSection, pageTitle, backHref, isS
         if (saved === "fr" || saved === "en" || saved === "es" || saved === "auto") {
           window.localStorage.setItem("campusflow-language", saved);
           apply(saved);
+          window.dispatchEvent(new CustomEvent("campusflow-language-change", { detail: saved }));
         }
       })
       .catch(() => undefined);
