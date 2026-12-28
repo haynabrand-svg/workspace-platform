@@ -86,7 +86,7 @@ export default function SettingsPage() {
                 <label key={choice.value} className={language === choice.value ? "settings-language-option is-selected" : "settings-language-option"}>
                   <input type="radio" name="campusflow-language" value={choice.value} checked={language === choice.value} onChange={() => { setLanguage(choice.value); setSaved(false); }} />
                   <span className="settings-language-check">{choice.value === "fr" ? "🇫🇷" : choice.value === "en" ? "🇬🇧" : choice.value === "es" ? "🇪🇸" : "🌐"}</span>
-                  <span><strong>{choice.label}</strong><small>{choice.detail}</small></span>
+                  <span><strong>{choice.value === "auto" ? t("Automatique", "Automatic", "Automático") : choice.label}</strong><small>{choice.value === "auto" ? t("Détecter la langue du navigateur parmi les langues disponibles.", "Detect your browser language among available languages.", "Detectar el idioma del navegador entre los idiomas disponibles.") : choice.detail}</small></span>
                 </label>
               ))}
             </div>
