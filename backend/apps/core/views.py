@@ -210,6 +210,7 @@ class UserPreferenceView(APIView):
         "page-themes",
         "focus-mode",
         "profile-onboarding",
+        "language",
     }
     max_payload_bytes = 32 * 1024
 
