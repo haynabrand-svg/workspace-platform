@@ -67,14 +67,14 @@ export default async function HomePage() {
       <CampusFlowProfileSetup />
       <div className="dashboard-content hub-content">
           <section className="hub-welcome">
-            <div><p className="eyebrow">{t("BIENVENUE DANS TON ESPACE", "WELCOME TO YOUR SPACE", "BIENVENIDO A TU ESPACIO")}</p><h1>Bonjour,<br/><span>{t("prête à avancer ?", "ready to move forward?", "¿lista para avanzar?")}</span></h1><p>{t("Tout ce que tu organises ici reste à portée de main. Choisis simplement par où commencer.", "Everything you organize here stays within reach. Just choose where to begin.", "Todo lo que organizas aquí está al alcance. Solo tienes que elegir por dónde empezar.")}</p></div>
+            <div><p className="eyebrow">{t("BIENVENUE DANS TON ESPACE", "WELCOME TO YOUR SPACE", "BIENVENIDO A TU ESPACIO")}</p><h1>{t("Bonjour,", "Hello,", "Hola,")}<br/><span>{t("prête à avancer ?", "ready to move forward?", "¿lista para avanzar?")}</span></h1><p>{t("Tout ce que tu organises ici reste à portée de main. Choisis simplement par où commencer.", "Everything you organize here stays within reach. Just choose where to begin.", "Todo lo que organizas aquí está al alcance. Solo tienes que elegir por dónde empezar.")}</p></div>
             <div className="hub-welcome-art" aria-hidden="true"><span>c.</span><small>YOUR SPACE<br/>YOUR PACE</small></div>
           </section>
 
           <section className="hub-stats" aria-label="Résumé de ton espace">
-            <article><span>{t("MES BOXES", "MY BOXES", "MIS BOXES")}</span><strong>{data.counts.boxes}</strong><Link href="/boxes">Voir mes espaces <span>→</span></Link></article>
-            <article><span>{t("MES NOTES", "MY NOTES", "MIS NOTAS")}</span><strong>{data.counts.notes}</strong><Link href="/notes">Retrouver mes notes <span>→</span></Link></article>
-            <article className="hub-stat-tip"><span>{t("UN PETIT CONSEIL", "A QUICK TIP", "UN PEQUEÑO CONSEJO")}</span><strong>{t("Une chose à la fois.", "One thing at a time.", "Una cosa a la vez.")}</strong><p>Crée une Box pour donner un point de départ à ton prochain projet.</p></article>
+            <article><span>{t("MES BOXES", "MY BOXES", "MIS BOXES")}</span><strong>{data.counts.boxes}</strong><Link href="/boxes">{t("Voir mes espaces", "View my spaces", "Ver mis espacios")} <span>→</span></Link></article>
+            <article><span>{t("MES NOTES", "MY NOTES", "MIS NOTAS")}</span><strong>{data.counts.notes}</strong><Link href="/notes">{t("Retrouver mes notes", "Find my notes", "Encontrar mis notas")} <span>→</span></Link></article>
+            <article className="hub-stat-tip"><span>{t("UN PETIT CONSEIL", "A QUICK TIP", "UN PEQUEÑO CONSEJO")}</span><strong>{t("Une chose à la fois.", "One thing at a time.", "Una cosa a la vez.")}</strong><p>{t("Crée une Box pour donner un point de départ à ton prochain projet.", "Create a Box to give your next project a starting point.", "Crea una Box para dar un punto de partida a tu próximo proyecto.")}</p></article>
           </section>
 
           <section className="hub-quick">
@@ -92,17 +92,17 @@ export default async function HomePage() {
 
           <div className="hub-columns">
             <section className="dashboard-panel hub-panel">
-              <div className="panel-heading"><div><p className="eyebrow">{t("ESPACES RÉCENTS", "RECENT SPACES", "ESPACIOS RECIENTES")}</p><h2>Mes Boxes</h2></div><Link className="panel-link" href="/boxes">{t("Tout voir →", "View all →", "Ver todo →")}</Link></div>
-              {recentBoxes.length ? <div className="dashboard-list">{recentBoxes.map(box => <Link className="dashboard-list-item" href={`/boxes/${box.id}`} key={box.id}><span className={`box-item-icon box-color-${box.color || "sage"}`}>▦</span><span className="dashboard-list-copy"><strong>{box.name}</strong><small>{box.description || "Ton espace personnel"}</small></span><span className="list-arrow">→</span></Link>)}</div> : <div className="dashboard-empty"><p>Ton premier espace t’attend.</p><Link href="/boxes">Créer ma première Box →</Link></div>}
+              <div className="panel-heading"><div><p className="eyebrow">{t("ESPACES RÉCENTS", "RECENT SPACES", "ESPACIOS RECIENTES")}</p><h2>{t("Mes Boxes", "My Boxes", "Mis Boxes")}</h2></div><Link className="panel-link" href="/boxes">{t("Tout voir →", "View all →", "Ver todo →")}</Link></div>
+              {recentBoxes.length ? <div className="dashboard-list">{recentBoxes.map(box => <Link className="dashboard-list-item" href={`/boxes/${box.id}`} key={box.id}><span className={`box-item-icon box-color-${box.color || "sage"}`}>▦</span><span className="dashboard-list-copy"><strong>{box.name}</strong><small>{box.description || "{t("Ton espace personnel", "Your personal space", "Tu espacio personal")}"}</small></span><span className="list-arrow">→</span></Link>)}</div> : <div className="dashboard-empty"><p>{t("Ton premier espace t’attend.", "Your first space is waiting.", "Tu primer espacio te espera.")}</p><Link href="/boxes">{t("Créer ma première Box →", "Create my first Box →", "Crear mi primera Box →")}</Link></div>}
             </section>
             <section className="dashboard-panel hub-panel">
               <div className="panel-heading"><div><p className="eyebrow">{t("DERNIÈRES NOTES", "LATEST NOTES", "ÚLTIMAS NOTAS")}</p><h2>{t("Mon carnet", "My notebook", "Mi cuaderno")}</h2></div><Link className="panel-link" href="/notes">{t("Tout voir →", "View all →", "Ver todo →")}</Link></div>
-              {recentNotes.length ? <div className="dashboard-list">{recentNotes.map(note => <Link className="dashboard-note-item" href={note.box ? `/boxes/${note.box}` : "/notes"} key={note.id}><strong>{note.title}</strong><small>{note.content ? note.content.slice(0, 100) : "Aucun contenu pour le moment."}</small></Link>)}</div> : <div className="dashboard-empty"><p>Tes idées trouveront leur place ici.</p><Link href="/notes">Écrire une première note →</Link></div>}
+              {recentNotes.length ? <div className="dashboard-list">{recentNotes.map(note => <Link className="dashboard-note-item" href={note.box ? `/boxes/${note.box}` : "/notes"} key={note.id}><strong>{note.title}</strong><small>{note.content ? note.content.slice(0, 100) : "{t("Aucun contenu pour le moment.", "No content yet.", "Aún no hay contenido.")}"}</small></Link>)}</div> : <div className="dashboard-empty"><p>{t("Tes idées trouveront leur place ici.", "Your ideas will find a home here.", "Tus ideas encontrarán su lugar aquí.")}</p><Link href="/notes">{t("Écrire une première note →", "Write your first note →", "Escribe tu primera nota →")}</Link></div>}
             </section>
           </div>
 
           <section className="dashboard-panel hub-activity">
-            <div className="panel-heading"><div><p className="eyebrow">{t("TON ESPACE EN MOUVEMENT", "YOUR SPACE IN MOTION", "TU ESPACIO EN MOVIMIENTO")}</p><h2>{t("Activité récente", "Recent activity", "Actividad reciente")}</h2></div></div>
+            <div className="panel-heading"><div><p className="eyebrow">{t("TON ESPACE EN MOUVEMENT", "YOUR SPACE IN MOTION", "TU ESPACIO EN MOVIMIENTO")}</p><h2>{t("{t("Activité récente", "Recent activity", "Actividad reciente")}", "Recent activity", "Actividad reciente")}</h2></div></div>
             {recentActivity.length ? <div className="activity-list">{recentActivity.map(event => {
               const action = event.event_type === "created" ? "Créé" : event.event_type === "updated" ? "Modifié" : "Supprimé";
               const content = <><span className={`activity-marker activity-${event.event_type}`} /><span className="activity-copy"><strong>{event.title}</strong><small>{action} · {event.object_type}</small></span><time dateTime={event.created_at}>{new Date(event.created_at).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })}</time></>;
