@@ -52,7 +52,16 @@ export default function CampusFlowProfileSetup() {
     return () => { active = false; };
   }, []);
 
-  async function skipProfile() {\n    setError("");\n    try {\n      const response = await fetch("/api/preferences/profile-onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: { skipped: true } }) });\n      if (!response.ok) throw new Error("Impossible d’enregistrer ce choix pour le moment.");\n      setVisible(false);\n    } catch (cause) { setError(cause instanceof Error ? cause.message : "Une erreur est survenue."); }\n  }\n\n  async function saveProfile() {
+  async function skipProfile() {
+    setError("");
+    try {
+      const response = await fetch("/api/preferences/profile-onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: { skipped: true } }) });
+      if (!response.ok) throw new Error("Impossible d’enregistrer ce choix pour le moment.");
+      setVisible(false);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Une erreur est survenue."); }
+  }
+
+  async function saveProfile() {
     setSaving(true);
     setError("");
     try {
@@ -110,7 +119,8 @@ export default function CampusFlowProfileSetup() {
           </div>
         )}
         {error && <p className="auth-error" role="alert">{error}</p>}
-        <button className="cf-profile-skip" type="button" onClick={skipProfile}>Passer cette étape pour le moment</button>\n        <button className="cf-profile-submit" type="button" disabled={saving || !answers.study_level || !answers.starting_priority || (answers.starting_priority === "other" && !answers.priority_detail.trim())} onClick={saveProfile}>{saving ? "Enregistrement…" : "Enregistrer et continuer →"}</button>
+        <button className="cf-profile-skip" type="button" onClick={skipProfile}>Passer cette étape pour le moment</button>
+        <button className="cf-profile-submit" type="button" disabled={saving || !answers.study_level || !answers.starting_priority || (answers.starting_priority === "other" && !answers.priority_detail.trim())} onClick={saveProfile}>{saving ? "Enregistrement…" : "Enregistrer et continuer →"}</button>
       </section>
     </div>
   );
