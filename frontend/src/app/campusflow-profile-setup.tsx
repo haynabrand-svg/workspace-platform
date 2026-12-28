@@ -33,9 +33,9 @@ export default function CampusFlowProfileSetup() {
       })
       .then(data => {
         if (!active) return;
-        const value = data.value as Partial<ProfileAnswers> | null;
+        const value = data.value as (Partial<ProfileAnswers> & { skipped?: boolean }) | null;
         if (value?.skipped === true || (value?.study_level && value?.starting_priority)) {
-          setAnswers({ study_level: value.study_level, starting_priority: value.starting_priority, priority_detail: value.priority_detail ?? "" });
+          setAnswers({ study_level: value.study_level ?? "", starting_priority: value.starting_priority ?? "", priority_detail: value.priority_detail ?? "" });
         } else {
           setVisible(true);
         }
