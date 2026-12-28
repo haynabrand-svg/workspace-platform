@@ -80,7 +80,7 @@ export default function WorkspaceShell({
             <Link className={pathname.startsWith("/guide") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/guide"><span className="workspace-nav-icon">◉</span><span>Guide &amp; assistance</span></Link>
             <Link className={pathname === "/privacy" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/privacy"><span className="workspace-nav-icon">◇</span><span>Confidentialité</span></Link>
             <Link className={pathname === "/terms" || pathname === "/legal" ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/terms"><span className="workspace-nav-icon">§</span><span>Conditions &amp; mentions</span></Link>
-            <Link className={pathname.startsWith("/feedback") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/feedback"><span className="workspace-nav-icon">↗</span><span>Donner un avis</span></Link>
+            <Link className={pathname.startsWith("/feedback") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/feedback"><span className="workspace-nav-icon">↗</span><span>Donner un avis</span></Link>\n            <Link className={pathname.startsWith("/settings") ? "workspace-nav-link is-active" : "workspace-nav-link"} href="/settings"><span className="workspace-nav-icon">⚙</span><span>Paramètres</span></Link>
           </div>
           {isStaff ? <div className="workspace-nav-group workspace-staff-nav">
             <p className="workspace-nav-heading">ÉQUIPE</p>
