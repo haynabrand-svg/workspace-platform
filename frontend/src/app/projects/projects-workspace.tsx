@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
+import { useCampusLanguage } from "../use-campus-language";
 
 type Task = { id: number; can_manage: boolean; title: string; status: "todo" | "in_progress" | "done"; priority: string; due_date: string | null; parent: number | null; assignee: number | null; assignee_username: string | null };
 type Project = { id: number; can_manage: boolean; can_manage_tasks: boolean; owner: number; workspace: number | null; name: string; description: string; status: string; priority: string; due_date: string | null; box: number | null; tasks: Task[]; task_count: number; completed_task_count: number };
@@ -16,6 +17,7 @@ const projectStatusLabel = (status: string) => ({ planning: "Planification", act
 const priorityLabel = (priority: string) => ({ low: "Basse", medium: "Moyenne", high: "Haute" }[priority] ?? priority);
 
 export default function ProjectsWorkspace() {
+  const { t } = useCampusLanguage();
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
   const [boxes, setBoxes] = useState<Box[]>([]);
@@ -176,9 +178,9 @@ export default function ProjectsWorkspace() {
     <div className="boxes-content" id="projects-layout-container">
       <WorkspaceLayoutCustomizer storageKey="workspace-projects-layout" pageLabel="PAGE PROJETS" containerId="projects-layout-container" sections={[{ id: "project-form", label: "Éditeur de projet" }, { id: "task-form", label: "Ajout rapide d’une tâche" }, { id: "project-overview", label: "Vue d’ensemble des projets" }]} />
       <p className="eyebrow">ORGANISE TES PROJETS ET SUIS LEUR AVANCEMENT</p>
-      <div className="boxes-heading"><div><h1>Mes projets<span>.</span></h1><p className="boxes-intro">Transforme tes objectifs en projets organisés, étapes et tâches concrètes.</p></div><span className="boxes-count">{projects.length} PROJETS</span></div>
+      <div className="boxes-heading"><div><h1>{t("Mes projets", "My projects", "Mis proyectos")}<span>.</span></h1><p className="boxes-intro">{t("Transforme tes objectifs en projets organisés, étapes et tâches concrètes.", "Turn your goals into organized projects, milestones, and actionable tasks.", "Convierte tus objetivos en proyectos organizados, etapas y tareas concretas.")}</p></div><span className="boxes-count">{projects.length} PROJETS</span></div>
       <div className="box-content-panel" data-workspace-layout-section="project-form"><form className="note-editor" onSubmit={createProject}>
-        <div className="note-editor-heading"><h3>{editingProjectId ? "Modifier le projet" : "Créer un projet"}</h3>{editingProjectId && <button className="note-text-button" type="button" onClick={resetProjectForm}>Annuler</button>}</div>
+        <div className="note-editor-heading"><h3>{editingProjectId ? t("Modifier le projet", "Edit project", "Editar proyecto") : t("Créer un projet", "Create a project", "Crear proyecto")}</h3>{editingProjectId && <button className="note-text-button" type="button" onClick={resetProjectForm}>Annuler</button>}</div>
         <label><span>Nom du projet</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="ex. Lancement de Sourcea" maxLength={160} required /></label>
         <label><span>Description</span><textarea value={description} onChange={e=>setDescription(e.target.value)} placeholder="Quel résultat souhaites-tu atteindre ?" rows={3}/></label>
         <div className="projects-fields">
