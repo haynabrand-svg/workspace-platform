@@ -2530,3 +2530,16 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
 .settings-profile-fields select,.settings-profile-fields textarea{width:100%;min-height:44px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit;font-weight:400}
 .settings-profile-fields textarea{resize:vertical}
 @media(max-width:620px){.settings-profile-fields{grid-template-columns:1fr}}
+
+/* Visual direction: calm editorial workspace, soft botanical palette, generous rhythm */
+.hub-welcome{position:relative;min-height:270px;padding:clamp(28px,4vw,48px);border-radius:24px;border-color:#e2e9df;background:radial-gradient(circle at 82% 22%,rgba(183,198,169,.35),transparent 26%),linear-gradient(118deg,#fff 0%,#fbfcf8 54%,#edf3eb 100%);box-shadow:0 16px 44px rgba(36,48,35,.045)}
+.hub-welcome-art{position:relative;width:168px;height:168px;flex-basis:168px;border:1px solid rgba(125,151,112,.28);background:linear-gradient(145deg,#fff,#eaf0e6);box-shadow:0 14px 34px rgba(67,88,59,.09)}
+.hub-welcome-art:before,.hub-welcome-art:after{position:absolute;content:"";border:1px solid rgba(124,145,113,.25);border-radius:50%}
+.hub-welcome-art:before{inset:12px}.hub-welcome-art:after{inset:-10px;border-style:dashed;opacity:.55}
+.hub-stats article,.hub-quick-card,.hub-panel,.hub-activity{border-radius:17px;box-shadow:0 8px 26px rgba(34,44,31,.025);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.hub-stats article:hover,.hub-panel:hover{border-color:#d9e3d4;box-shadow:0 12px 32px rgba(34,44,31,.05)}
+.hub-quick-card{min-height:92px;padding:16px}
+.hub-quick-card strong{font-size:12px}.hub-quick-card small{font-size:10px}
+.hub-stats .hub-stat-tip{background:linear-gradient(135deg,#eef3ea,#f8faf5)}
+@media(max-width:760px){.hub-welcome{min-height:unset}.hub-welcome-art{width:112px;height:112px;flex-basis:112px}.hub-welcome-art span{font-size:43px}}
+@media(max-width:520px){.hub-welcome-art{display:none}.hub-quick-grid{grid-template-columns:1fr}.hub-stats{grid-template-columns:1fr 1fr}.hub-stats .hub-stat-tip{grid-column:1/-1}}
