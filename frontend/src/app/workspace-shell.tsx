@@ -51,6 +51,7 @@ export default function WorkspaceShell({ activeSection, pageTitle, backHref, isS
   const t = (fr: string, en: string, es: string) => language === "en" ? en : language === "es" ? es : fr;
   const journeyTab = searchParams.get("tab") || "dashboard";
   const effectiveBackHref = backHref ?? (activeSection === "home" ? undefined : "/");
+  const localizedPageTitle = pageTitle === "Tableau de bord" ? t("Tableau de bord", "Dashboard", "Panel") : pageTitle === "Paramètres" ? t("Paramètres", "Settings", "Ajustes") : pageTitle;
 
   return (
     <div className="workspace-shell">
@@ -95,7 +96,7 @@ export default function WorkspaceShell({ activeSection, pageTitle, backHref, isS
       </aside>
       <div className="workspace-main">
         <header className="workspace-topbar">
-          <div className="workspace-page-context"><span>{t("ESPACE PERSONNEL", "PERSONAL SPACE", "ESPACIO PERSONAL")}</span><strong>{pageTitle}</strong></div>
+          <div className="workspace-page-context"><span>{t("ESPACE PERSONNEL", "PERSONAL SPACE", "ESPACIO PERSONAL")}</span><strong>{localizedPageTitle}</strong></div>
           <form className="workspace-global-search" action="/search" method="get" role="search"><span aria-hidden="true">⌕</span><input type="search" name="q" placeholder={t("Rechercher dans mon espace…", "Search my space…", "Buscar en mi espacio…")} aria-label={t("Recherche globale", "Global search", "Búsqueda global")} /><kbd>↵</kbd></form>
           <div className="workspace-topbar-actions">{effectiveBackHref ? <Link className="workspace-back-link" href={effectiveBackHref}>{t("← Retour", "← Back", "← Volver")}</Link> : null}<LogoutButton /></div>
         </header>
