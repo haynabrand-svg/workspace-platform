@@ -6,11 +6,13 @@ import WorkspaceShell from "../workspace-shell";
 import RichTextEditor from "../boxes/[id]/rich-text-editor";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 import VoiceNoteRecorder from "./voice-note-recorder";
+import { useCampusLanguage } from "../use-campus-language";
 
 type BoxItem = { id: number; name: string; workspace: number | null };
 type NoteItem = { id: number; box: number | null; audio_file: number | null; audio_visibility: "private" | "shared"; can_manage_audio: boolean; can_manage_location: boolean; can_delete: boolean; title: string; content: string; created_at: string; updated_at: string };
 
 export default function NotesPage() {
+  const { t } = useCampusLanguage();
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [title, setTitle] = useState("");
@@ -140,11 +142,11 @@ export default function NotesPage() {
       <div className="boxes-content" id="notes-layout-container">
         <div style={editing !== null ? {display:"none"} : undefined}><WorkspaceLayoutCustomizer storageKey="workspace-notes-layout" pageLabel="PAGE NOTES" containerId="notes-layout-container" sections={[{ id: "note-editor", label: "Éditeur de note" }, { id: "note-filters", label: "Recherche et filtres" }, { id: "notes-library", label: "Bibliothèque de notes" }]} /></div>
         <p className="eyebrow" style={editing !== null ? {display:"none"} : undefined}>TA BIBLIOTHÈQUE DE NOTES</p>
-        <div className="boxes-heading" style={editing !== null ? {display:"none"} : undefined}><div><h1>Notes<span>.</span></h1><p className="boxes-intro">Note rapidement tes idées, tes rappels et tes réflexions. Garde une note indépendante ou associe-la à une Box.</p></div><span className="boxes-count">{notes.length} {notes.length === 1 ? "NOTE" : "NOTES"}</span></div>
+        <div className="boxes-heading" style={editing !== null ? {display:"none"} : undefined}><div><h1>{t("Notes", "Notes", "Notas")}<span>.</span></h1><p className="boxes-intro">{t("Note rapidement tes idées, tes rappels et tes réflexions. Garde une note indépendante ou associe-la à une Box.", "Quickly capture ideas, reminders, and thoughts. Keep a note on its own or link it to a Box.", "Anota rápidamente tus ideas, recordatorios y reflexiones. Mantén una nota independiente o vincúlala a una Box.")}</p></div><span className="boxes-count">{notes.length} {notes.length === 1 ? "NOTE" : "NOTES"}</span></div>
 
         <section className="box-content-panel pages-editor-panel" data-workspace-layout-section="note-editor">
           <form className="note-editor" onSubmit={save}>
-            <div className="note-editor-heading"><h3>{editing ? "Modifier la note" : "Écrire une note"}</h3>{editing !== null && <button className="note-text-button" type="button" onClick={reset}>Annuler</button>}</div>
+            <div className="note-editor-heading"><h3>{editing ? t("Modifier la note", "Edit note", "Editar nota") : t("Écrire une note", "Write a note", "Escribir una nota")}</h3>{editing !== null && <button className="note-text-button" type="button" onClick={reset}>Annuler</button>}</div>
             <label><span>Titre de la note</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Que veux-tu retenir ?" maxLength={160} required /></label>
             <label><span>Associer à une Box (facultatif)</span><select value={box} disabled={editing !== null && !notes.find((note) => note.id === editing)?.can_manage_location} onChange={(event) => { const nextBox = event.target.value; setBox(nextBox); if (!boxes.find(item => String(item.id) === nextBox)?.workspace) setAudioVisibility("private"); }}><option value="">Garder séparée</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
             <div className="note-editor-field"><span>Ta note</span><RichTextEditor key={editing ?? "new-note"} value={content} onChange={setContent} placeholder="Écris une idée, un rappel ou une note rapide…" /></div>
