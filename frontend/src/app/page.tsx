@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import WorkspaceShell from "./workspace-shell";
 import CampusFlowOnboarding from "./campusflow-onboarding";
 import CampusFlowProfileSetup from "./campusflow-profile-setup";
@@ -47,12 +47,14 @@ export default async function HomePage() {
 
   const data = await getWorkspaceData();
   let language: "fr" | "en" | "es" = "fr";
+  const browserLanguages = (await headers()).get("accept-language") || "";
+  const browserLanguage: "fr" | "en" | "es" = browserLanguages.startsWith("es") ? "es" : browserLanguages.startsWith("en") ? "en" : "fr";
   try {
     const preferenceResponse = await backendFetch("/api/v1/preferences/language/");
     if (preferenceResponse.ok) {
       const preference = await preferenceResponse.json();
       const saved = preference?.value?.language;
-      language = saved === "en" || saved === "es" ? saved : saved === "auto" ? ("fr") : "fr";
+      language = saved === "en" || saved === "es" ? saved : saved === "auto" ? browserLanguage : "fr";
     }
   } catch { /* Keep French as the safe default if the preference service is unavailable. */ }
   const t = (fr: string, en: string, es: string) => language === "en" ? en : language === "es" ? es : fr;
