@@ -62,7 +62,7 @@ export default function FeedbackPage() {
       setNotice(t("Merci. Ton retour a été envoyé de manière confidentielle.", "Thank you. Your feedback has been submitted privately.", "Gracias. Tus comentarios se han enviado de forma privada."));
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Your feedback could not be sent.");
+      setError(cause instanceof Error ? cause.message : t("Ton retour n’a pas pu être envoyé.", "Your feedback could not be sent.", "No se pudieron enviar tus comentarios."));
     } finally {
       setSaving(false);
     }
@@ -96,10 +96,10 @@ export default function FeedbackPage() {
         {notice && <p className="feedback-success" role="status">{notice}</p>}
         <section className="feedback-history">
           <div className="boxes-section-title"><div><p className="eyebrow">{t("TES MESSAGES", "YOUR MESSAGES", "TUS MENSAJES")}</p><h2>{t("Historique des envois", "Submission history", "Historial de envíos")}</h2></div></div>
-          {loading ? <p className="boxes-empty">Chargement de tes messages…</p> : items.length === 0 ? <div className="boxes-empty"><h3>{t("Tu n’as pas encore envoyé de retour.", "You haven’t sent any feedback yet.", "Todavía no has enviado comentarios.")}</h3><p>{t("Tes messages apparaîtront ici après leur envoi.", "Your messages will appear here after you send them.", "Tus mensajes aparecerán aquí después de enviarlos.")}</p></div> : <div className="feedback-list">{items.map((item) => (
+          {loading ? <p className="boxes-empty">{t("Chargement de tes messages…", "Loading your messages…", "Cargando tus mensajes…")}</p> : items.length === 0 ? <div className="boxes-empty"><h3>{t("Tu n’as pas encore envoyé de retour.", "You haven’t sent any feedback yet.", "Todavía no has enviado comentarios.")}</h3><p>{t("Tes messages apparaîtront ici après leur envoi.", "Your messages will appear here after you send them.", "Tus mensajes aparecerán aquí después de enviarlos.")}</p></div> : <div className="feedback-list">{items.map((item) => (
             <article className="feedback-item" key={item.id}>
               <div className="feedback-item-top"><span>{item.category_label}</span><span className="feedback-status">{item.status_label}</span></div>
-              <h3>{item.title}</h3><p>{item.message}</p><small>Envoyé le {new Date(item.created_at).toLocaleString()}</small>{item.replies?.length > 0 && <div className="feedback-user-replies"><strong>Équipe CampusFlow</strong>{item.replies.map((reply) => <p key={reply.id}>{reply.message}<small>{new Date(reply.created_at).toLocaleString()}</small></p>)}</div>}
+              <h3>{item.title}</h3><p>{item.message}</p><small>{t("Envoyé le", "Sent on", "Enviado el")} {new Date(item.created_at).toLocaleString()}</small>{item.replies?.length > 0 && <div className="feedback-user-replies"><strong>{t("Équipe Campus Flow", "Campus Flow team", "Equipo de Campus Flow")}</strong>{item.replies.map((reply) => <p key={reply.id}>{reply.message}<small>{new Date(reply.created_at).toLocaleString()}</small></p>)}</div>}
             </article>
           ))}</div>}
         </section>
