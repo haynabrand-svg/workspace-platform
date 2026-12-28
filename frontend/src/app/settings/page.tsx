@@ -41,7 +41,7 @@ export default function SettingsPage() {
   async function saveProfile() {
     setProfileSaved(false);
     try {
-      const response = await fetch("/api/preferences/profile-onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: { study_level: studyLevel, starting_priority: startingPriority, priority_detail: priorityDetail, skipped: false } }) });
+      const response = await fetch("/api/preferences/profile-onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: { study_level: studyLevel, starting_priority: startingPriority, priority_detail: priorityDetail, skipped: !studyLevel && !startingPriority } }) });
       if (!response.ok) throw new Error("Impossible d’enregistrer ton profil.");
       setProfileSaved(true);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Une erreur est survenue."); }
