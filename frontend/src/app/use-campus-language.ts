@@ -15,7 +15,7 @@ export function useCampusLanguage() {
     apply();
     const listener = (event: Event) => apply((event as CustomEvent<string>).detail);
     window.addEventListener("campusflow-language-change", listener);
-    return () => { active = false; window.removeEventListener("campusflow-language-change", listener); };
+    return () => { window.removeEventListener("campusflow-language-change", listener); };
   }, []);
   return {
     language,
