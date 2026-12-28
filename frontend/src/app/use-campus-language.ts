@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type CampusLanguage = "fr" | "en" | "es";
 
@@ -17,8 +17,6 @@ export function useCampusLanguage() {
     window.addEventListener("campusflow-language-change", listener);
     return () => { window.removeEventListener("campusflow-language-change", listener); };
   }, []);
-  return {
-    language,
-    t: (fr: string, en: string, es: string) => language === "en" ? en : language === "es" ? es : fr,
-  };
+  const t = useCallback((fr: string, en: string, es: string) => language === "en" ? en : language === "es" ? es : fr, [language]);
+  return { language, t };
 }
