@@ -12,15 +12,21 @@ const choices: { value: Language; label: string; detail: string }[] = [
   { value: "auto", label: "Automatique", detail: "Détecter la langue du navigateur parmi les langues actuellement disponibles." },
 ];
 
-export default function SettingsPage() {\n  const { t } = useCampusLanguage();
+export default function SettingsPage() {
+  const { t } = useCampusLanguage();
   const [language, setLanguage] = useState<Language>("fr");
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");\n  const [studyLevel, setStudyLevel] = useState("");\n  const [startingPriority, setStartingPriority] = useState("");\n  const [priorityDetail, setPriorityDetail] = useState("");\n  const [profileSaved, setProfileSaved] = useState(false);
+  const [error, setError] = useState("");
+  const [studyLevel, setStudyLevel] = useState("");
+  const [startingPriority, setStartingPriority] = useState("");
+  const [priorityDetail, setPriorityDetail] = useState("");
+  const [profileSaved, setProfileSaved] = useState(false);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/preferences/profile-onboarding").then(async response => response.ok ? response.json() : null).then(data => { if (!active) return; const value = data?.value; setStudyLevel(value?.study_level ?? ""); setStartingPriority(value?.starting_priority ?? ""); setPriorityDetail(value?.priority_detail ?? ""); }).catch(() => undefined);\n    fetch("/api/preferences/language")
+    fetch("/api/preferences/profile-onboarding").then(async response => response.ok ? response.json() : null).then(data => { if (!active) return; const value = data?.value; setStudyLevel(value?.study_level ?? ""); setStartingPriority(value?.starting_priority ?? ""); setPriorityDetail(value?.priority_detail ?? ""); }).catch(() => undefined);
+    fetch("/api/preferences/language")
       .then(async response => response.ok ? response.json() : null)
       .then(data => {
         if (!active) return;
@@ -32,7 +38,16 @@ export default function SettingsPage() {\n  const { t } = useCampusLanguage();
     return () => { active = false; };
   }, []);
 
-  async function saveProfile() {\n    setProfileSaved(false);\n    try {\n      const response = await fetch("/api/preferences/profile-onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: { study_level: studyLevel, starting_priority: startingPriority, priority_detail: priorityDetail, skipped: false } }) });\n      if (!response.ok) throw new Error("Impossible d’enregistrer ton profil.");\n      setProfileSaved(true);\n    } catch (cause) { setError(cause instanceof Error ? cause.message : "Une erreur est survenue."); }\n  }\n\n  async function saveLanguage() {
+  async function saveProfile() {
+    setProfileSaved(false);
+    try {
+      const response = await fetch("/api/preferences/profile-onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: { study_level: studyLevel, starting_priority: startingPriority, priority_detail: priorityDetail, skipped: false } }) });
+      if (!response.ok) throw new Error("Impossible d’enregistrer ton profil.");
+      setProfileSaved(true);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Une erreur est survenue."); }
+  }
+
+  async function saveLanguage() {
     setSaved(false);
     setError("");
     try {
@@ -80,9 +95,20 @@ export default function SettingsPage() {\n  const { t } = useCampusLanguage();
             <button className="settings-save" type="button" onClick={saveLanguage} disabled={loading}>{loading ? t("Chargement…", "Loading…", "Cargando…") : t("Enregistrer la préférence →", "Save preference →", "Guardar preferencia →")}</button>
           </div>
         </section>
-        <section className="settings-card settings-note">
+        <section className="settings-card settings-profile" aria-labelledby="profile-heading">
           <div className="settings-card-icon" aria-hidden="true">✦</div>
-          <div className="settings-card-copy"><p className="eyebrow">PERSONNALISATION</p><h2>Tes choix restent facultatifs</h2><p>Tu peux utiliser Campus Flow sans indiquer ton niveau d’études, tes objectifs ou tes centres d’intérêt. Tu pourras compléter ton profil plus tard.</p></div>
+          <div className="settings-card-copy">
+            <p className="eyebrow">{t("PERSONNALISATION", "PERSONALIZATION", "PERSONALIZACIÓN")}</p>
+            <h2 id="profile-heading">{t("Ton profil, à ton rythme", "Your profile, at your pace", "Tu perfil, a tu ritmo")}</h2>
+            <p>{t("Ces informations sont facultatives. Elles servent uniquement à adapter certaines suggestions et ne conditionnent jamais l’accès à l’application.", "These details are optional. They only help tailor some suggestions and never determine access to the app.", "Estos datos son opcionales. Solo ayudan a adaptar algunas sugerencias y nunca condicionan el acceso a la aplicación.")}</p>
+            <div className="settings-profile-fields">
+              <label><span>{t("Ta situation", "Your situation", "Tu situación")}</span><select value={studyLevel} onChange={event => setStudyLevel(event.target.value)}><option value="">{t("Je préfère ne pas préciser", "Prefer not to say", "Prefiero no indicarlo")}</option><option value="secondary">{t("Lycée / secondaire", "Secondary school", "Educación secundaria")}</option><option value="undergraduate">{t("Études supérieures", "Undergraduate", "Estudios superiores")}</option><option value="postgraduate">{t("Master / études avancées", "Postgraduate", "Posgrado")}</option><option value="other">{t("Autre situation", "Other", "Otra situación")}</option></select></label>
+              <label><span>{t("Pourquoi utilises-tu Campus Flow ?", "Why are you using Campus Flow?", "¿Por qué utilizas Campus Flow?")}</span><select value={startingPriority} onChange={event => setStartingPriority(event.target.value)}><option value="">{t("Je préfère ne pas préciser", "Prefer not to say", "Prefiero no indicarlo")}</option><option value="studies">{t("Organiser mes cours et mes études", "Organize my classes and studies", "Organizar mis clases y estudios")}</option><option value="opportunities">{t("Trouver des opportunités", "Find opportunities", "Encontrar oportunidades")}</option><option value="applications">{t("Préparer mes candidatures", "Prepare applications", "Preparar mis solicitudes")}</option><option value="organization">{t("Classer mes notes et mes fichiers", "Organize notes and files", "Organizar mis notas y archivos")}</option><option value="other">{t("Autre", "Other", "Otro")}</option></select></label>
+              {startingPriority === "other" ? <label><span>{t("Précise ton objectif (facultatif)", "Tell us more (optional)", "Cuéntanos más (opcional)")}</span><textarea rows={3} maxLength={500} value={priorityDetail} onChange={event => setPriorityDetail(event.target.value)} /></label> : null}
+            </div>
+            {profileSaved ? <p className="settings-feedback" role="status">{t("Profil enregistré.", "Profile saved.", "Perfil guardado.")}</p> : null}
+            <button className="settings-save" type="button" onClick={saveProfile}>{t("Enregistrer mon profil →", "Save my profile →", "Guardar mi perfil →")}</button>
+          </div>
         </section>
       </main>
     </WorkspaceShell>
