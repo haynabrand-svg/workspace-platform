@@ -46,7 +46,7 @@ export default function NotesPage() {
         window.history.replaceState({}, "", "/notes");
       }
     } catch {
-      setError("Impossible de charger tes notes. Actualise la page et réessaie.");
+      setError(t("Impossible de charger tes notes. Actualise la page et réessaie.", "Could not load your notes. Refresh the page and try again.", "No se pudieron cargar tus notas. Actualiza la página e inténtalo de nuevo."));
     } finally {
       setLoading(false);
     }
@@ -109,7 +109,7 @@ export default function NotesPage() {
       reset();
       await load();
     } catch {
-      setError("Ta note n’a pas pu être enregistrée. Réessaie.");
+      setError(t("Ta note n’a pas pu être enregistrée. Réessaie.", "Your note could not be saved. Try again.", "No se pudo guardar tu nota. Inténtalo de nuevo."));
     } finally {
       setSaving(false);
     }
@@ -168,7 +168,7 @@ export default function NotesPage() {
           {loading ? <p className="boxes-empty">Chargement de tes notes…</p> : visibleNotes.length === 0 ? <div className="boxes-empty"><span className="empty-box-symbol">✎</span><h3>{notes.length === 0 ? t("Ta première note commence ici.", "Your first note starts here.", "Tu primera nota empieza aquí.") : t("Aucune note ne correspond à cette vue.", "No notes match this view.", "Ninguna nota coincide con esta vista.")}</h3><p>{notes.length === 0 ? t("Écris une note ci-dessus. Elle peut rester indépendante ou être associée à une Box.", "Write a note above. It can stand alone or be linked to a Box.", "Escribe una nota arriba. Puede ser independiente o estar vinculada a una Box.") : t("Essaie une autre recherche ou un autre filtre.", "Try another search or filter.", "Prueba otra búsqueda o filtro.")}</p></div> : <div className="notes-list">{visibleNotes.map((note) => {
             const boxName = boxes.find((item) => item.id === note.box)?.name;
             return <article className="note-card" key={note.id}>
-              <div className="note-card-copy"><div className="library-note-meta"><span>{note.box ? boxName ?? "Box" : t("Indépendante", "Standalone", "Independiente")}{note.audio_file ? " · Note vocale" : ""}</span><small>Modifiée le {new Date(note.updated_at).toLocaleDateString()}</small></div><h3>{note.title}</h3><p>{plainText(note.content) || t("Pas encore de contenu.", "No content yet.", "Aún no hay contenido.")}</p>{note.audio_file && <audio className="note-card-audio" controls preload="none" src={`/api/files/${note.audio_file}/preview`} />}</div>
+              <div className="note-card-copy"><div className="library-note-meta"><span>{note.box ? boxName ?? "Box" : t("Indépendante", "Standalone", "Independiente")}{note.audio_file ? ` · ${t("Note vocale", "Voice note", "Nota de voz")}` : ""}</span><small>{t("Modifiée le", "Updated", "Modificada el")} {new Date(note.updated_at).toLocaleDateString()}</small></div><h3>{note.title}</h3><p>{plainText(note.content) || t("Pas encore de contenu.", "No content yet.", "Aún no hay contenido.")}</p>{note.audio_file && <audio className="note-card-audio" controls preload="none" src={`/api/files/${note.audio_file}/preview`} />}</div>
               <div className="note-card-actions">{note.box && <Link className="box-open-button" href={`/boxes/${note.box}`}>{t("Ouvrir la Box", "Open Box", "Abrir Box")}</Link>}<button className="box-edit-button" type="button" onClick={() => editNote(note)}>{t("Modifier", "Edit", "Editar")}</button>{note.can_delete && <button className="box-delete-button" type="button" onClick={() => void remove(note.id)}>{t("Supprimer", "Delete", "Eliminar")}</button>}</div>
             </article>;
           })}</div>}
