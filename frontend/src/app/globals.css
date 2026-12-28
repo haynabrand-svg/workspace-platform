@@ -2524,3 +2524,9 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
 .cf-profile-skip{width:100%;margin:0 0 10px;padding:12px;border:1px solid #dedfd5;border-radius:999px;background:transparent;color:#526056;font-weight:650;cursor:pointer}
 .cf-profile-skip:hover{background:#f3f5f0}
 @media(max-width:620px){.settings-page{padding-top:24px}.settings-card{grid-template-columns:1fr;padding:20px}.settings-language-options{grid-template-columns:1fr}.settings-hero{padding:24px}}
+
+.settings-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.settings-profile-fields label{display:grid;gap:7px;color:var(--ink);font-size:12px;font-weight:650}
+.settings-profile-fields select,.settings-profile-fields textarea{width:100%;min-height:44px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit;font-weight:400}
+.settings-profile-fields textarea{resize:vertical}
+@media(max-width:620px){.settings-profile-fields{grid-template-columns:1fr}}
