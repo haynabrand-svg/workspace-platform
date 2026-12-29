@@ -2543,3 +2543,63 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
 .hub-stats .hub-stat-tip{background:linear-gradient(135deg,#eef3ea,#f8faf5)}
 @media(max-width:760px){.hub-welcome{min-height:unset}.hub-welcome-art{width:112px;height:112px;flex-basis:112px}.hub-welcome-art span{font-size:43px}}
 @media(max-width:520px){.hub-welcome-art{display:none}.hub-quick-grid{grid-template-columns:1fr}.hub-stats{grid-template-columns:1fr 1fr}.hub-stats .hub-stat-tip{grid-column:1/-1}}
+
+
+/* Public first-visit language and welcome screens */
+.public-entry-screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: radial-gradient(circle at 15% 12%, rgba(210, 220, 198, .48), transparent 34%), radial-gradient(circle at 88% 82%, rgba(221, 216, 239, .42), transparent 30%), #fbfcf9;
+}
+.public-entry-card, .public-welcome-card {
+  width: min(100%, 520px);
+  text-align: center;
+  padding: clamp(30px, 7vw, 62px);
+  border: 1px solid #e8ebe4;
+  border-radius: 28px;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 24px 70px rgba(42, 54, 39, .08);
+}
+.public-entry-mark {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 24px;
+  border-radius: 18px;
+  background: #e8eee3;
+  color: #596a50;
+  font-family: Georgia, serif;
+  font-size: 30px;
+}
+.public-entry-card .eyebrow { margin: 0 0 12px; letter-spacing: .16em; font-size: 11px; }
+.public-entry-card h1 { margin: 0; color: #20251f; font-size: clamp(28px, 5vw, 38px); letter-spacing: -.04em; }
+.public-entry-hint { margin: 12px 0 28px; color: #747b71; font-size: 14px; line-height: 1.6; }
+.public-language-options { display: grid; gap: 10px; text-align: left; }
+.public-language-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border: 1px solid #e5e9e1;
+  border-radius: 14px;
+  background: #fff;
+  color: #20251f;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.public-language-option:hover { border-color: #9eae91; background: #f8faf6; transform: translateY(-1px); }
+.public-language-option span:last-child { color: #7c8c70; font-size: 19px; }
+.public-welcome-card { padding-top: clamp(44px, 9vw, 78px); padding-bottom: clamp(44px, 9vw, 78px); }
+.public-welcome-word { margin: 10px 0 8px; font-size: clamp(38px, 8vw, 58px); line-height: 1.1; letter-spacing: -.055em; color: #20251f; font-weight: 600; }
+.public-welcome-brand { margin: 0; font-family: Georgia, serif; font-size: clamp(27px, 5vw, 38px); font-weight: 500; letter-spacing: -.04em; color: #596a50; }
+.public-welcome-brand span { color: #a5b49a; }
+.public-welcome-tagline { margin: 18px 0 30px; color: #747b71; font-size: 11px; letter-spacing: .15em; }
+.public-welcome-continue { border: 0; cursor: pointer; font: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .public-language-option { transition: none; }
+}
