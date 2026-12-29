@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import WorkspaceShell from "./workspace-shell";
 import CampusFlowOnboarding from "./campusflow-onboarding";
 import CampusFlowProfileSetup from "./campusflow-profile-setup";
+import PublicWelcome from "./public-welcome";
 import { backendFetch } from "@/lib/backend";
 import SessionRefresh from "./session-refresh";
 
@@ -35,14 +36,7 @@ async function getWorkspaceData(): Promise<OverviewData> {
 export default async function HomePage() {
   const cookieStore = await cookies();
   if (!cookieStore.get("workspace_access") && !cookieStore.get("workspace_refresh")) {
-    return (
-      <main className="public-home">
-        <nav className="public-nav"><Link className="brand" href="/">Campus Flow<span>.</span></Link><div><Link href="/login">Se connecter</Link><Link className="public-cta" href="/register">Créer un compte</Link></div></nav>
-        <section className="public-hero"><p className="eyebrow">TON ESPACE ÉTUDIANT, À TON RYTHME</p><h1>Un espace clair<br/><span>pour avancer.</span></h1><p className="public-lead">Campus Flow réunit tes espaces, tes notes et tes fichiers dans un environnement simple, personnel et facile à retrouver.</p><div className="public-actions"><Link className="public-cta" href="/register">Commencer gratuitement →</Link><Link href="/login">J’ai déjà un compte</Link></div></section>
-        <section className="public-benefits"><article><span>01</span><h2>Boxes</h2><p>Crée des espaces pour organiser tes cours, tes idées ou tes ressources.</p></article><article><span>02</span><h2>Notes</h2><p>Capture tes idées et retrouve tes écrits au même endroit.</p></article><article><span>03</span><h2>Fichiers</h2><p>Rassemble tes documents et ressources dans une bibliothèque personnelle.</p></article></section>
-        <footer className="public-footer"><b>Campus Flow.</b><span>Un espace pour apprendre, organiser et construire.</span><div><Link href="/terms">Conditions</Link><Link href="/privacy">Confidentialité</Link><Link href="/legal">Mentions légales</Link></div></footer>
-      </main>
-    );
+    return <PublicWelcome />;
   }
 
   const data = await getWorkspaceData();
