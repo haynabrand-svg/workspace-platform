@@ -1,115 +1,56 @@
-# Workspace Platform — Project Overview
+# CampusFlow — Project Overview
 
-## 1. Product summary
+## 1. Product decision
 
-Workspace Platform is a digital work environment that brings together file organization, notes, projects, tasks, planning and collaboration. Users organize their work in customizable spaces called **Boxes** and can work in a personal space or in one or more shared Workspaces.
+**Product name:** CampusFlow  
+**Initial audience:** individual students  
+**Core promise:** one calm, private place to organize study materials and personal academic work.
 
-The platform is not intended to physically copy every resource into one storage system. It should also be able to organize references to files stored by supported external providers.
+The first release is designed for students, not SMEs, companies, associations or enterprise teams. Those audiences are explicitly deferred.
 
-## 2. Vision
+## 2. MVP scope
 
-Provide a flexible, understandable and reliable environment in which individuals, teams and organizations can organize information and get work done from one interface.
+The MVP contains exactly four user-facing capabilities:
 
-## 3. Intended users
+1. Account and authentication.
+2. Personal Boxes to organize materials.
+3. Notes, optionally linked to a Box.
+4. Private file storage and retrieval.
 
-- Individuals.
-- Students and professionals.
-- Small and medium-sized teams.
-- Companies and organizations.
-- Associations, classes and other groups.
+Projects, tasks, calendars, collaboration, sharing, notifications, AI, opportunity discovery, portfolio, Design Studio and enterprise administration are outside the MVP. Existing code for later experiments may remain in the repository, but it is not a launch promise.
 
-The first release uses one core product model for individuals and teams. A user may have a private Personal Space and belong to multiple Workspaces.
+## 3. Product principles
+
+- Student-first language and workflows.
+- Privacy by default; each resource belongs to one student.
+- Simple enough to use on a phone.
+- Resilient on slow or unstable connections: small payloads, clear loading/error states, retryable operations and no unnecessary background requests.
+- Useful without AI or paid third-party integrations.
+- No feature is considered complete until its server behavior, ownership checks, validation, tests and empty/error states work.
 
 ## 4. Core concepts
 
-### Personal Space
-A private environment belonging to one user. Its content is not automatically visible to any Workspace.
+- **Account:** one student's identity and authentication.
+- **Box:** a personal container for organizing study materials.
+- **Note:** text content owned by a student and optionally attached to one of that student's Boxes.
+- **File:** a private uploaded object with metadata, owned by a student and optionally organized in a folder or Box.
 
-### Workspace
-A shared environment for a team, class, association or company. Membership and permissions determine access.
+## 5. Data model and API
 
-### Organization
-An optional higher-level structure for managing multiple Workspaces and organization-wide policies. Advanced organization management is not required for the first MVP release.
+The MVP target is a small logical schema documented in [MVP Data Model](MVP_DATA_MODEL.md), with API routes documented in [MVP API Routes](MVP_API_ROUTES.md). Framework-managed authentication tables are infrastructure. Legacy tables are not to be dropped without a reviewed, reversible migration and data backup.
 
-### Box
-A customizable workspace within a Personal Space or Workspace. A Box can contain folders, file references, pages, tasks, project views and configurable blocks.
+## 6. Technology and hosting
 
-### Folder
-A conventional hierarchical container for organizing files and folders.
+The accepted decision is recorded in [ADR-0001](decisions/ADR-0001-campusflow-mvp-stack.md): Next.js + TypeScript, Django REST Framework, PostgreSQL and Railway for the initial deployment.
 
-### Page
-A content space for notes and structured information.
+## 7. Privacy and launch boundaries
 
-### File
-A resource with a stable identity and metadata. It may be stored internally or represented by an external provider reference.
+Before public launch, assess Senegal Law No. 2008-12 and applicable implementing texts with qualified local counsel, and confirm any CDP formalities, data-controller details, retention, processors and international transfers. See [Security and Data Governance](SECURITY_AND_DATA_GOVERNANCE.md).
 
-### Block
-A visual or functional component placed inside a Box. In the MVP, only a controlled set of predefined block types is required.
+## 8. Success criteria
 
-## 5. Product modules
+A student can create an account, sign in, create and manage personal Boxes, write and manage Notes, and upload/list/download/delete their own Files. Automated tests demonstrate that one student cannot access another student's resources.
 
-- Home / My Space.
-- File Manager.
-- Boxes.
-- Pages and Notes.
-- Projects and Tasks.
-- Basic Collaboration: invitations, sharing, permissions and comments.
-- Classic Global Search.
-- Account and Settings.
-- Basic Calendar, Notifications and Activity Center.
+## 9. Repository naming
 
-## 6. File storage model
-
-The platform supports three modes:
-
-1. **Internal** — files uploaded to platform-managed storage.
-2. **External reference** — metadata and a secure reference to a file held by a connected provider.
-3. **Hybrid** — internal files and external references appear together.
-
-Removing a reference must not delete the original external file. Provider permissions and revocation must be respected.
-
-## 7. MVP boundaries
-
-The MVP should deliver a coherent and usable workflow, not every planned capability.
-
-Included:
-- Authentication and account settings.
-- Personal Space and Workspaces.
-- Server-enforced permissions.
-- Boxes, folders, files and pages.
-- Projects, tasks and basic planning.
-- Basic sharing, invitations and comments.
-- Classic keyword search.
-- Basic notifications and activity history.
-- Responsive web interface.
-
-Deferred:
-- AI Assistant, AI Studio, agents and semantic AI search.
-- Full Messenger with channels and threaded conversations.
-- Advanced real-time collaborative editing.
-- Advanced offline-first synchronization.
-- External cloud-drive synchronization.
-- Advanced automation and custom block creator.
-- Native mobile applications.
-- Complex billing and enterprise administration.
-
-## 8. Product principles
-
-- Privacy by default.
-- Clear ownership and permission boundaries.
-- Stable identity for resources.
-- No silent destructive actions.
-- Progressive disclosure rather than overwhelming interfaces.
-- Accessible and responsive design.
-- Modular implementation without premature distributed-system complexity.
-- No AI dependency in the core product.
-
-## 9. Success criteria for the MVP
-
-A user should be able to create an account, organize personal resources, create a Box, add folders and pages, manage a project and its tasks, search their accessible content, and share selected resources with another authorized user.
-
-A team should be able to create a Workspace, invite members, assign roles, collaborate on shared resources and keep personal data separate.
-
-## 10. Development strategy
-
-Define the data model and access rules before implementing dependent interfaces. Build one vertical slice at a time, test it, document the decisions and then proceed to the next module.
+CampusFlow is the sole product name. The repository currently retains the GitHub slug `workspace-platform` as a technical URL; this is not a second brand. Rename the repository slug separately when the owner is ready to update external links and integrations.
