@@ -41,12 +41,14 @@ export default function PublicWelcome() {
     const complete = window.localStorage.getItem("campusflow-intro-complete") === "true";
     if (saved === "fr" || saved === "en" || saved === "es") {
       setLanguage(saved);
+      document.documentElement.lang = saved;
       setScreen(complete ? "home" : "welcome");
     }
   }, []);
 
   function chooseLanguage(next: Language) {
     setLanguage(next);
+    document.documentElement.lang = next;
     window.localStorage.setItem("campusflow-language", next);
     window.dispatchEvent(new CustomEvent("campusflow-language-change", { detail: next }));
     setScreen("welcome");
