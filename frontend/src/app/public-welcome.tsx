@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 type Language = "fr" | "en" | "es";
 type Screen = "language" | "welcome" | "home";
 
-type WelcomeCopy = { choose: string; languageHint: string; welcome: string; continue: string; eyebrow: string; headline: string; description: string; start: string; login: string; benefits: string[]; footer: string; terms: string; privacy: string; legal: string; };\n\nconst copy: Record<Language, WelcomeCopy> = {
+type WelcomeCopy = { choose: string; languageHint: string; welcome: string; continue: string; eyebrow: string; headline: string; description: string; start: string; login: string; benefits: string[]; footer: string; terms: string; privacy: string; legal: string; };
+
+const copy: Record<Language, WelcomeCopy> = {
   fr: {
     choose: "Choisis ta langue", languageHint: "Tu pourras la modifier à tout moment dans les paramètres.",
     welcome: "Bienvenue", continue: "Continuer", eyebrow: "TON ESPACE ÉTUDIANT, À TON RYTHME",
