@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import LogoutButton from "../logout-button";
 import { backendFetch } from "@/lib/backend";
+import SessionRefresh from "../session-refresh";
 
 type AdminData = {
   generated_at: string;
@@ -23,24 +24,25 @@ type AdminData = {
   staff_accounts: { id: number; username: string; email: string; is_superuser: boolean; last_login: string | null }[];
 };
 
-async function getAdminData(): Promise<AdminData | null> {
+async function getAdminData(): Promise<{ data: AdminData | null; authExpired: boolean }> {
   try {
-    const response = await backendFetch("/api/v1/admin/overview/");
-    if (!response.ok) return null;
-    return await response.json() as AdminData;
-  } catch { return null; }
+    const response = await backendFetch("/api/v1/admin/overview/", {}, { refreshOnUnauthorized: false });
+    if (!response.ok) return { data: null, authExpired: response.status === 401 };
+    return { data: await response.json() as AdminData, authExpired: false };
+  } catch { return { data: null, authExpired: false }; }
 }
 
 export default async function CampusFlowAdminPage() {
   const cookieStore = await cookies();
   if (!cookieStore.get("workspace_access") && !cookieStore.get("workspace_refresh")) redirect("/login");
-  const data = await getAdminData();
+  const { data, authExpired } = await getAdminData();
   return <main className="boxes-page">
     <header className="boxes-topbar">
       <Link className="brand" href="/">CampusFlow<span>.</span></Link>
       <div className="topbar-actions"><Link className="back-link" href="/">← Dashboard</Link><LogoutButton /></div>
     </header>
     <div className="boxes-content admin-content">
+      {authExpired ? <SessionRefresh /> : null}
       <p className="eyebrow">PRIVATE · STAFF ONLY</p>
       <div className="boxes-heading"><div><h1>CampusFlow control room<span>.</span></h1><p className="boxes-intro">A central overview of the platform, its users, feedback and recent activity.</p></div></div>
       {!data ? <section className="admin-panel"><h2>Access unavailable</h2><p>This area is restricted to authorised staff accounts. If you believe you should have access, ask the platform owner to verify your administrator role.</p></section> : <>

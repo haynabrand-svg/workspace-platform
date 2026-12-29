@@ -95,6 +95,8 @@ class MeetingTokenView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, room_id):
+        if not isinstance(request.data, dict):
+            return Response({"detail": "Meeting access must be requested with a JSON object."}, status=400)
         room = MeetingRoom.objects.filter(pk=room_id).first()
         if room is None:
             return Response({"detail": "Meeting room not found."}, status=status.HTTP_404_NOT_FOUND)

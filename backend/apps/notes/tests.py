@@ -126,6 +126,15 @@ class NoteApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["audio_file"], audio.id)
 
+    def test_note_content_is_limited_to_100000_characters(self):
+        response = self.client.post(
+            "/api/v1/notes/",
+            {"title": "Oversized note", "content": "x" * 100001},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Note.objects.filter(title="Oversized note").exists())
+
     def test_cannot_attach_another_users_audio_recording(self):
         from apps.files.models import FileAsset
 
@@ -144,6 +153,151 @@ class NoteApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(Note.objects.filter(title="Intrusion").exists())
 
+
+    def test_shared_box_audio_can_be_private_or_shared_by_note_owner(self):
+        from apps.files.models import FileAsset
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Voice sharing", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Team Box")
+        private_audio = FileAsset.objects.create(
+            owner=self.other_user, original_name="private.webm", content_type="audio/webm", size=5, data=b"priv!"
+        )
+        shared_audio = FileAsset.objects.create(
+            owner=self.other_user, original_name="shared.webm", content_type="audio/webm", size=6, data=b"share!"
+        )
+        private_note = Note.objects.create(
+            owner=self.other_user, box=shared_box, audio_file=private_audio, title="Private audio"
+        )
+        shared_note = Note.objects.create(
+            owner=self.other_user, box=shared_box, audio_file=shared_audio,
+            audio_visibility=Note.AUDIO_SHARED, title="Shared audio",
+        )
+
+        private_detail = self.client.get(f"/api/v1/notes/{private_note.id}/")
+        self.assertEqual(private_detail.status_code, status.HTTP_200_OK)
+        self.assertIsNone(private_detail.data["audio_file"])
+        self.assertEqual(
+            self.client.get(f"/api/v1/files/{private_audio.id}/preview/").status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+        shared_detail = self.client.get(f"/api/v1/notes/{shared_note.id}/")
+        self.assertEqual(shared_detail.status_code, status.HTTP_200_OK)
+        self.assertEqual(shared_detail.data["audio_file"], shared_audio.id)
+        preview = self.client.get(f"/api/v1/files/{shared_audio.id}/preview/")
+        self.assertEqual(preview.status_code, status.HTTP_200_OK)
+        self.assertEqual(b"".join(preview.streaming_content), b"share!")
+
+    def test_workspace_collaborator_cannot_move_another_authors_note(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared note location", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Shared")
+        private_box = Box.objects.create(owner=self.user, name="My private box")
+        note = Note.objects.create(owner=self.other_user, box=shared_box, title="Team note")
+
+        response = self.client.patch(
+            f"/api/v1/notes/{note.id}/",
+            {"box": private_box.id, "content": "Updated collaborative content"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        note.refresh_from_db()
+        self.assertEqual(note.box_id, shared_box.id)
+        self.assertEqual(note.content, "Updated collaborative content")
+        self.assertEqual(
+            self.client.get(f"/api/v1/notes/{note.id}/").status_code,
+            status.HTTP_200_OK,
+        )
+
+    def test_collaborator_cannot_delete_another_authors_shared_note(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared note deletion", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Shared")
+        note = Note.objects.create(owner=self.other_user, box=shared_box, title="Author's note")
+
+        detail = self.client.get(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertFalse(detail.data["can_manage_audio"])
+        self.assertFalse(detail.data["can_manage_location"])
+        self.assertFalse(detail.data["can_delete"])
+        denied = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(denied.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(Note.objects.filter(pk=note.pk).exists())
+
+        self.client.force_authenticate(self.other_user)
+        author_detail = self.client.get(f"/api/v1/notes/{note.id}/")
+        self.assertTrue(author_detail.data["can_manage_audio"])
+        self.assertTrue(author_detail.data["can_manage_location"])
+        self.assertTrue(author_detail.data["can_delete"])
+        allowed = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(allowed.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Note.objects.filter(pk=note.pk).exists())
+
+    def test_workspace_admin_can_delete_another_members_shared_note(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        admin = User.objects.create_user(username="note-admin", password="Test-password-2026!")
+        workspace = Workspace.objects.create(name="Admin note moderation", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=admin, role=WorkspaceMembership.ADMIN)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Shared")
+        note = Note.objects.create(owner=self.other_user, box=shared_box, title="Moderated note")
+
+        self.client.force_authenticate(admin)
+        detail = self.client.get(f"/api/v1/notes/{note.id}/")
+        self.assertTrue(detail.data["can_delete"])
+        response = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_audio_sharing_requires_shared_box_and_note_owner(self):
+        from apps.files.models import FileAsset
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        audio = FileAsset.objects.create(
+            owner=self.user, original_name="voice.webm", content_type="audio/webm", size=5, data=b"audio"
+        )
+        invalid = self.client.post(
+            "/api/v1/notes/",
+            {"title": "Private note", "audio_file": audio.id, "audio_visibility": "shared"},
+            format="json",
+        )
+        self.assertEqual(invalid.status_code, status.HTTP_400_BAD_REQUEST)
+
+        workspace = Workspace.objects.create(name="Owner-only audio setting", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.MEMBER)
+        shared_box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared Box")
+        note = Note.objects.create(owner=self.user, box=shared_box, audio_file=audio)
+        owner_update = self.client.patch(
+            f"/api/v1/notes/{note.id}/",
+            {"audio_visibility": "shared"},
+            format="json",
+        )
+        self.assertEqual(owner_update.status_code, status.HTTP_200_OK)
+        self.assertEqual(owner_update.data["audio_visibility"], Note.AUDIO_SHARED)
+
+        self.client.force_authenticate(self.other_user)
+        denied = self.client.patch(
+            f"/api/v1/notes/{note.id}/",
+            {"audio_visibility": "private"},
+            format="json",
+        )
+        self.assertEqual(denied.status_code, status.HTTP_200_OK)
+        self.assertFalse(denied.data["can_manage_audio"])
+        note.refresh_from_db()
+        self.assertEqual(note.audio_visibility, Note.AUDIO_SHARED)
+        self.assertEqual(note.audio_file_id, audio.id)
+
     def test_deleting_voice_note_also_deletes_its_recording(self):
         from apps.files.models import FileAsset
 
@@ -158,3 +312,72 @@ class NoteApiTests(APITestCase):
         response = self.client.delete(f"/api/v1/notes/{note.id}/")
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(FileAsset.objects.filter(pk=audio.pk).exists())
+
+
+
+    def test_removing_note_preserves_audio_also_linked_to_a_box(self):
+        from apps.boxes.models import Box
+        from apps.files.models import FileAsset
+
+        box = Box.objects.create(owner=self.user, name="Audio archive")
+        audio = FileAsset.objects.create(
+            owner=self.user,
+            box=box,
+            original_name="archived.webm",
+            content_type="audio/webm",
+            size=5,
+            data=b"audio",
+        )
+        note = Note.objects.create(
+            owner=self.user,
+            title="Archived recording",
+            box=box,
+            audio_file=audio,
+        )
+
+        response = self.client.delete(f"/api/v1/notes/{note.id}/")
+        self.assertEqual(response.status_code, 204)
+        self.assertTrue(FileAsset.objects.filter(pk=audio.pk).exists())
+        self.assertEqual(FileAsset.objects.get(pk=audio.pk).box_id, box.id)
+
+    def test_deleting_one_note_preserves_audio_used_by_another_note(self):
+        from apps.files.models import FileAsset
+
+        audio = FileAsset.objects.create(
+            owner=self.user,
+            original_name="shared-recording.webm",
+            content_type="audio/webm",
+            size=4,
+            data=b"audio",
+        )
+        first = Note.objects.create(owner=self.user, title="First note", audio_file=audio)
+        second = Note.objects.create(owner=self.user, title="Second note", audio_file=audio)
+
+        response = self.client.delete(f"/api/v1/notes/{first.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertTrue(FileAsset.objects.filter(pk=audio.pk).exists())
+        second.refresh_from_db()
+        self.assertEqual(second.audio_file_id, audio.id)
+
+
+    def test_replacing_one_note_audio_preserves_audio_used_by_another_note(self):
+        from apps.files.models import FileAsset
+
+        original = FileAsset.objects.create(
+            owner=self.user, original_name="original.webm", content_type="audio/webm",
+            size=4, data=b"orig",
+        )
+        replacement = FileAsset.objects.create(
+            owner=self.user, original_name="replacement.webm", content_type="audio/webm",
+            size=4, data=b"new!",
+        )
+        first = Note.objects.create(owner=self.user, title="First note", audio_file=original)
+        second = Note.objects.create(owner=self.user, title="Second note", audio_file=original)
+
+        response = self.client.patch(
+            f"/api/v1/notes/{first.id}/", {"audio_file": replacement.id}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(FileAsset.objects.filter(pk=original.pk).exists())
+        second.refresh_from_db()
+        self.assertEqual(second.audio_file_id, original.id)

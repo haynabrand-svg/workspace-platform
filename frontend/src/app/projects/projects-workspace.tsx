@@ -4,9 +4,10 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import LogoutButton from "../logout-button";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
+import { useCampusLanguage } from "../use-campus-language";
 
-type Task = { id: number; title: string; status: "todo" | "in_progress" | "done"; priority: string; due_date: string | null; parent: number | null; assignee: number | null; assignee_username: string | null };
-type Project = { id: number; owner: number; workspace: number | null; name: string; description: string; status: string; priority: string; due_date: string | null; box: number | null; tasks: Task[]; task_count: number; completed_task_count: number };
+type Task = { id: number; can_manage: boolean; title: string; status: "todo" | "in_progress" | "done"; priority: string; due_date: string | null; parent: number | null; assignee: number | null; assignee_username: string | null };
+type Project = { id: number; can_manage: boolean; can_manage_tasks: boolean; owner: number; workspace: number | null; name: string; description: string; status: string; priority: string; due_date: string | null; box: number | null; tasks: Task[]; task_count: number; completed_task_count: number };
 type Box = { id: number; name: string };
 type ProjectFile = { id: number; project: number | null; original_name: string; content_type: string; size: number; created_at: string };
 type LinkedNote = { id: number; box: number | null; title: string; content: string; updated_at: string };
@@ -16,6 +17,7 @@ const projectStatusLabel = (status: string) => ({ planning: "Planification", act
 const priorityLabel = (priority: string) => ({ low: "Basse", medium: "Moyenne", high: "Haute" }[priority] ?? priority);
 
 export default function ProjectsWorkspace() {
+  const { t } = useCampusLanguage();
   const [projects, setProjects] = useState<Project[]>([]);
   const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
   const [boxes, setBoxes] = useState<Box[]>([]);
@@ -176,9 +178,9 @@ export default function ProjectsWorkspace() {
     <div className="boxes-content" id="projects-layout-container">
       <WorkspaceLayoutCustomizer storageKey="workspace-projects-layout" pageLabel="PAGE PROJETS" containerId="projects-layout-container" sections={[{ id: "project-form", label: "Éditeur de projet" }, { id: "task-form", label: "Ajout rapide d’une tâche" }, { id: "project-overview", label: "Vue d’ensemble des projets" }]} />
       <p className="eyebrow">ORGANISE TES PROJETS ET SUIS LEUR AVANCEMENT</p>
-      <div className="boxes-heading"><div><h1>Mes projets<span>.</span></h1><p className="boxes-intro">Transforme tes objectifs en projets organisés, étapes et tâches concrètes.</p></div><span className="boxes-count">{projects.length} PROJETS</span></div>
+      <div className="boxes-heading"><div><h1>{t("Mes projets", "My projects", "Mis proyectos")}<span>.</span></h1><p className="boxes-intro">{t("Transforme tes objectifs en projets organisés, étapes et tâches concrètes.", "Turn your goals into organized projects, milestones, and actionable tasks.", "Convierte tus objetivos en proyectos organizados, etapas y tareas concretas.")}</p></div><span className="boxes-count">{projects.length} PROJETS</span></div>
       <div className="box-content-panel" data-workspace-layout-section="project-form"><form className="note-editor" onSubmit={createProject}>
-        <div className="note-editor-heading"><h3>{editingProjectId ? "Modifier le projet" : "Créer un projet"}</h3>{editingProjectId && <button className="note-text-button" type="button" onClick={resetProjectForm}>Annuler</button>}</div>
+        <div className="note-editor-heading"><h3>{editingProjectId ? t("Modifier le projet", "Edit project", "Editar proyecto") : t("Créer un projet", "Create a project", "Crear proyecto")}</h3>{editingProjectId && <button className="note-text-button" type="button" onClick={resetProjectForm}>Annuler</button>}</div>
         <label><span>Nom du projet</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="ex. Lancement de Sourcea" maxLength={160} required /></label>
         <label><span>Description</span><textarea value={description} onChange={e=>setDescription(e.target.value)} placeholder="Quel résultat souhaites-tu atteindre ?" rows={3}/></label>
         <div className="projects-fields">
@@ -198,7 +200,8 @@ export default function ProjectsWorkspace() {
           <label><span>Priorité</span><select value={taskPriority} onChange={e=>setTaskPriority(e.target.value)}><option value="low">Basse</option><option value="medium">Moyenne</option><option value="high">Haute</option></select></label>
           <label><span>Date limite</span><input type="date" value={taskDueDate} onChange={e=>setTaskDueDate(e.target.value)}/></label>
         </div>
-        <button className="note-save-button" disabled={saving || !taskTitle.trim() || !taskProject}>Ajouter la tâche <span>→</span></button>
+        {taskProject && !projects.find(p => String(p.id) === taskProject)?.can_manage_tasks && <p className="files-limit-note">Le propriétaire ou l’administrateur de cet espace n’a pas autorisé les membres à gérer les tâches.</p>}
+        <button className="note-save-button" disabled={saving || !taskTitle.trim() || !taskProject || !projects.find(p => String(p.id) === taskProject)?.can_manage_tasks}>Ajouter la tâche <span>→</span></button>
       </form></div>
       {error && <p className="boxes-error" role="alert">{error}</p>}
       <section className="notes-list-section project-file-organizer" aria-label="Organiser les fichiers par projet">
@@ -236,8 +239,8 @@ export default function ProjectsWorkspace() {
           <div className="project-linked-files"><div className="library-note-meta"><strong>Fichiers du projet</strong><span>{files.filter(file=>file.project===project.id).length} associés</span></div>
             {files.filter(file=>file.project===project.id).length > 0 ? files.filter(file=>file.project===project.id).map(file=><div className="project-task" key={file.id}><span>▤ {file.original_name}</span><small>{file.size < 1024 ? `${file.size} B` : `${(file.size/1024).toFixed(1)} KB`}</small><div className="note-card-actions"><Link className="box-open-button" href={`/files?file=${file.id}`}>Prévisualiser</Link><a className="box-open-button" href={`/api/files/${file.id}/download`}>Télécharger</a></div></div>) : <p className="files-limit-note">Aucun fichier associé pour le moment. Ajoute un fichier dans Fichiers et sélectionne ce projet.</p>}
           </div>
-          {project.tasks.map(task=><div className="project-task" id={`task-${task.id}`} key={task.id}><span>{task.title}</span><small>{task.assignee_username ? `Attribuée à ${task.assignee_username}` : "Non attribuée"}</small><select aria-label={`Statut de ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">À faire</option><option value="in_progress">En cours</option><option value="done">Terminé</option></select><small>{priorityLabel(task.priority)}</small><button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Supprimer ${task.title}`}>×</button></div>)}
-          </div><div className="note-card-actions"><Link className="box-open-button" href={"/projects/"+project.id}>Ouvrir l’espace du projet →</Link><button className="box-edit-button" type="button" onClick={()=>editProject(project)}>Modifier</button><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Supprimer</button></div>
+          {project.tasks.map(task=><div className="project-task" id={`task-${task.id}`} key={task.id}><span>{task.title}</span><small>{task.assignee_username ? `Attribuée à ${task.assignee_username}` : "Non attribuée"}</small>{task.can_manage ? <select aria-label={`Statut de ${task.title}`} value={task.status} onChange={e=>void updateTask(task,e.target.value as Task["status"])}><option value="todo">À faire</option><option value="in_progress">En cours</option><option value="done">Terminé</option></select> : <small>{task.status === "done" ? "Terminée" : task.status === "in_progress" ? "En cours" : "À faire"}</small>}<small>{priorityLabel(task.priority)}</small>{task.can_manage && <button className="box-delete-button" type="button" onClick={()=>void deleteTask(task.id)} aria-label={`Supprimer ${task.title}`}>×</button>}</div>)}
+          </div><div className="note-card-actions"><Link className="box-open-button" href={"/projects/"+project.id}>Ouvrir l’espace du projet →</Link>{project.can_manage && <><button className="box-edit-button" type="button" onClick={()=>editProject(project)}>Modifier</button><button className="box-delete-button" type="button" onClick={()=>void deleteProject(project.id)}>Supprimer</button></>}</div>
         </article>)}</div>}
       </section>
     </div>

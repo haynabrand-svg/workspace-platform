@@ -93,7 +93,11 @@ class PasswordResetApiTests(APITestCase):
         import re
         from urllib.parse import parse_qs, urlparse
 
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+        from rest_framework_simplejwt.tokens import RefreshToken
+
         user = User.objects.create_user(username="member", email="member@example.com", password="A-strong-password-2026!")
+        existing_refresh = RefreshToken.for_user(user)
         self.client.post(self.request_url, {"email": user.email}, format="json")
         link = re.search(r"https://campusflow\.example\.com/reset-password\?[^\s]+", mail.outbox[0].body)
         self.assertIsNotNone(link)
@@ -103,8 +107,21 @@ class PasswordResetApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         user.refresh_from_db()
         self.assertTrue(user.check_password(payload["new_password"]))
+        outstanding = OutstandingToken.objects.get(jti=existing_refresh["jti"])
+        self.assertTrue(BlacklistedToken.objects.filter(token=outstanding).exists())
+        refresh_response = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": str(existing_refresh)},
+            format="json",
+        )
+        self.assertEqual(refresh_response.status_code, status.HTTP_401_UNAUTHORIZED)
         replay = self.client.post(self.confirm_url, payload, format="json")
         self.assertEqual(replay.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_non_object_confirmation_payload_is_rejected(self):
+        response = self.client.post(self.confirm_url, ["unexpected", "payload"], format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data, {"detail": "Ce lien de réinitialisation est invalide ou a expiré."})
 
     def test_invalid_token_is_rejected(self):
         from django.utils.encoding import force_bytes
@@ -140,3 +157,225 @@ class AuthenticationThrottleTests(APITestCase):
         payload = {"username": "unknown", "password": "not-the-password"}
         responses = [self.client.post("/api/v1/auth/token/", payload, format="json") for _ in range(11)]
         self.assertEqual(responses[-1].status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+class SessionTokenLifecycleTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="session-member",
+            email="session-member@example.com",
+            password="A-strong-password-2026!",
+        )
+
+    def test_refresh_rotates_token_and_blacklists_previous_refresh(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        login = self.client.post(
+            "/api/v1/auth/token/",
+            {"username": self.user.username, "password": "A-strong-password-2026!"},
+            format="json",
+        )
+        self.assertEqual(login.status_code, status.HTTP_200_OK)
+        original_refresh = login.data["refresh"]
+
+        refreshed = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": original_refresh},
+            format="json",
+        )
+        self.assertEqual(refreshed.status_code, status.HTTP_200_OK)
+        self.assertIn("access", refreshed.data)
+        self.assertIn("refresh", refreshed.data)
+        self.assertNotEqual(refreshed.data["refresh"], original_refresh)
+
+        replay = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": original_refresh},
+            format="json",
+        )
+        self.assertEqual(replay.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        next_refresh = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": refreshed.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(next_refresh.status_code, status.HTTP_200_OK)
+
+    def test_explicit_blacklist_revokes_refresh_token(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        refresh = str(RefreshToken.for_user(self.user))
+        blacklist = self.client.post(
+            "/api/v1/auth/token/blacklist/",
+            {"refresh": refresh},
+            format="json",
+        )
+        self.assertEqual(blacklist.status_code, status.HTTP_200_OK)
+
+        replay = self.client.post(
+            "/api/v1/auth/token/refresh/",
+            {"refresh": refresh},
+            format="json",
+        )
+        self.assertEqual(replay.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_inactive_account_cannot_log_in(self):
+        self.user.is_active = False
+        self.user.save(update_fields=["is_active"])
+
+        response = self.client.post(
+            "/api/v1/auth/token/",
+            {"username": self.user.username, "password": "A-strong-password-2026!"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+
+class AccountDataExportTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="export-owner",
+            email="export-owner@example.com",
+            password="A-strong-password-2026!",
+        )
+        self.other = User.objects.create_user(
+            username="export-other",
+            email="export-other@example.com",
+            password="A-strong-password-2026!",
+        )
+        self.client.force_authenticate(self.user)
+
+    def test_export_requires_recent_password_confirmation(self):
+        response = self.client.post("/api/v1/auth/export/", {"password": "wrong-password"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["detail"], "Le mot de passe est incorrect. Aucune donnée n'a été exportée.")
+
+    def test_export_contains_owned_records_and_file_bytes_but_not_other_users_data(self):
+        import json
+        import zipfile
+        from io import BytesIO
+
+        from apps.boxes.models import Box
+        from apps.files.models import FileAsset
+        from apps.notes.models import Note
+        from apps.ai.models import ProviderCredential
+        from apps.core.models import UserPreference
+
+        UserPreference.objects.create(owner=self.user, key="legal-consent", value={"terms_version": "v1", "privacy_version": "v1", "accepted_at": "2026-12-25", "source": "registration", "private_secret": "do-not-export"})
+        own_box = Box.objects.create(owner=self.user, name="My private box")
+        foreign_box = Box.objects.create(owner=self.other, name="Other private box")
+        Note.objects.create(owner=self.user, box=own_box, title="My export note", content="My own content")
+        Note.objects.create(owner=self.other, box=foreign_box, title="Other person's note", content="Do not export")
+        FileAsset.objects.create(
+            owner=self.user, original_name="../../my-file.txt", content_type="text/plain",
+            size=11, data=b"hello world",
+        )
+        ProviderCredential.objects.create(
+            user=self.user, provider="openai", encrypted_api_key="encrypted-secret-value",
+            key_hint="12345678",
+        )
+
+        response = self.client.post(
+            "/api/v1/auth/export/",
+            {"password": "A-strong-password-2026!"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response["Content-Type"], "application/zip")
+        self.assertEqual(response["Cache-Control"], "no-store, private")
+
+        with zipfile.ZipFile(BytesIO(response.content)) as archive:
+            payload = json.loads(archive.read("account-data.json"))
+            self.assertEqual(payload["account"]["email"], self.user.email)
+            notes = payload["records"]["notes"]
+            self.assertEqual([note["title"] for note in notes], ["My export note"])
+            self.assertNotIn("Other person's note", str(payload))
+            self.assertNotIn("encrypted-secret-value", str(payload))
+            self.assertNotIn("12345678", str(payload))
+            self.assertNotIn("do-not-export", str(payload))
+            self.assertEqual(len(payload["files"]), 1)
+            archive_path = payload["files"][0]["archive_path"]
+            self.assertTrue(archive_path.startswith("files/"))
+            self.assertNotIn("../", archive_path)
+            self.assertEqual(archive.read(archive_path), b"hello world")
+
+    def test_export_rejects_unauthenticated_request(self):
+        from rest_framework.test import APIClient
+
+        unauthenticated_client = APIClient()
+        response = unauthenticated_client.post("/api/v1/auth/export/", {"password": "anything"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class AccountClosureImpactTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="closure-owner",
+            email="closure-owner@example.com",
+            password="A-strong-password-2026!",
+        )
+        self.other = User.objects.create_user(
+            username="closure-other",
+            email="closure-other@example.com",
+            password="A-strong-password-2026!",
+        )
+        self.client.force_authenticate(self.user)
+
+    def test_preview_counts_shared_content_and_protected_relations_without_mutation(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+        from apps.boxes.models import Box
+        from apps.feedback.models import FeedbackReply, FeedbackSubmission
+        from apps.notes.models import Note
+        from apps.announcements.models import ReleaseAnnouncement
+        from apps.workspaces.models import Workspace, WorkspaceInvitation, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Team workspace", created_by=self.user)
+        WorkspaceMembership.objects.create(
+            workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER,
+        )
+        box = Box.objects.create(owner=self.user, workspace=workspace, name="Shared Box")
+        shared_note = Note.objects.create(owner=self.user, box=box, title="Shared note")
+        personal_note = Note.objects.create(owner=self.user, title="Personal note")
+        invitation = WorkspaceInvitation.objects.create(
+            workspace=workspace,
+            created_by=self.user,
+            token_digest="a" * 64,
+            expires_at=timezone.now() + timedelta(days=1),
+        )
+        submission = FeedbackSubmission.objects.create(
+            owner=self.other, category="suggestion", title="A suggestion", message="Feedback",
+        )
+        reply = FeedbackReply.objects.create(
+            submission=submission, sender=self.user, message="Staff response",
+        )
+        announcement = ReleaseAnnouncement.objects.create(
+            subject="Internal draft", message="Draft only", created_by=self.user,
+        )
+
+        response = self.client.get("/api/v1/auth/closure/impact/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data["closure_available"])
+        self.assertEqual(response.data["status"], "preview_only")
+        self.assertEqual(response.data["personal_record_counts"]["notes"], 1)
+        self.assertEqual(response.data["shared_content_counts"]["shared_boxes_owned"], 1)
+        self.assertEqual(response.data["shared_content_counts"]["shared_notes_authored"], 1)
+        self.assertEqual(response.data["protected_relationship_counts"]["workspaces_created"], 1)
+        self.assertEqual(response.data["protected_relationship_counts"]["invitations_created"], 1)
+        self.assertEqual(response.data["protected_relationship_counts"]["feedback_replies_authored"], 1)
+        self.assertEqual(response.data["protected_relationship_counts"]["release_announcements_created"], 1)
+        self.assertEqual(response.data["protected_relationship_total"], 4)
+        self.assertTrue(Workspace.objects.filter(pk=workspace.pk).exists())
+        self.assertTrue(WorkspaceInvitation.objects.filter(pk=invitation.pk).exists())
+        self.assertTrue(Note.objects.filter(pk=shared_note.pk).exists())
+        self.assertTrue(Note.objects.filter(pk=personal_note.pk).exists())
+        self.assertTrue(FeedbackReply.objects.filter(pk=reply.pk).exists())
+        self.assertTrue(ReleaseAnnouncement.objects.filter(pk=announcement.pk).exists())
+
+    def test_preview_rejects_unauthenticated_request(self):
+        from rest_framework.test import APIClient
+
+        response = APIClient().get("/api/v1/auth/closure/impact/")
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

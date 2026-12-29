@@ -78,6 +78,7 @@ export default function AnnouncementPreferencesPage() {
         </>}
         {error && <p className="boxes-error" role="alert">{error}</p>}
         {notice && <p className="feedback-success" role="status">{notice}</p>}
+        <p className="announcement-back-link"><Link href="/account/data-export">Exporter mes données personnelles →</Link></p>
         <p className="announcement-back-link"><Link href="/">Return to your workspace →</Link></p>
       </div>
     </main>

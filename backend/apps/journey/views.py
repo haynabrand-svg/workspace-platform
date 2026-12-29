@@ -249,6 +249,8 @@ class StudentDocumentViewSet(ModelViewSet):
             return Response({"detail":"The CV file could not be read. Try exporting it as a text-based PDF, DOCX or TXT file."},status=400)
         if not extracted.strip():
             return Response({"detail":"No selectable text could be extracted. Scanned image-only PDFs are not supported for import yet; you can attach the original file in Files instead."},status=400)
+        if len(extracted)>100000:
+            return Response({"detail":"The extracted CV text exceeds the 100,000-character draft limit. Shorten the document and try again; the original file has not been stored."},status=400)
         asset=FileAsset.objects.create(
             owner=request.user,
             original_name=filename[:255],
@@ -264,11 +266,16 @@ class StudentDocumentViewSet(ModelViewSet):
             "## IMPORTED CV CONTENT — REVIEW AND ORGANISE\n"+extracted.strip(),
             "## ATTACHED SOURCE FILE\nFilename: "+filename+"\nFiles library: /files?file="+str(asset.id),
         ])
+        if len(content)>100000:
+            asset.delete()
+            return Response({"detail":"The imported CV and profile details exceed the 100,000-character draft limit. Shorten the CV or profile and try again; the original file was not retained."},status=400)
         document=StudentDocument.objects.create(user=request.user,kind="cv",title="Imported CV draft",content=content)
         return Response(StudentDocumentSerializer(document).data,status=status.HTTP_201_CREATED)
 
     @action(detail=False,methods=["post"])
     def generate_template(self,request):
+        if not isinstance(request.data, dict):
+            return Response({"detail":"Choose cv, personal_statement or essay."},status=400)
         kind=request.data.get("kind")
         if kind not in {"cv","personal_statement","essay"}: return Response({"detail":"Choose cv, personal_statement or essay."},status=400)
         p=StudentProfile.objects.filter(owner=request.user).first()
@@ -311,5 +318,7 @@ class StudentDocumentViewSet(ModelViewSet):
                 "## FINAL REVIEW\nAnswer the exact prompt, respect the word limit, use only truthful personal details and review the final version yourself."
             ])
             title="Application essay draft"
+        if len(content)>100000:
+            return Response({"detail":"Your profile information is too long to fit into one draft. Shorten the profile lists and try again."},status=400)
         doc=StudentDocument.objects.create(user=request.user,kind=kind,title=title,content=content)
         return Response(StudentDocumentSerializer(doc).data,status=status.HTTP_201_CREATED)

@@ -6,6 +6,7 @@ from django.utils import timezone
 class Workspace(models.Model):
     name = models.CharField(max_length=120)
     description = models.CharField(max_length=1000, blank=True)
+    members_can_manage_tasks = models.BooleanField(default=False)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_workspaces")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

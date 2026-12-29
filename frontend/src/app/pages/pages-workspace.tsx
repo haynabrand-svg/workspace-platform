@@ -6,7 +6,7 @@ import LogoutButton from "../logout-button";
 import RichTextEditor from "../boxes/[id]/rich-text-editor";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 
-type PageItem = { id: number; box: number | null; title: string; content: string; created_at: string; updated_at: string };
+type PageItem = { id: number; box: number | null; title: string; content: string; can_delete: boolean; can_manage_location: boolean; created_at: string; updated_at: string };
 type BoxItem = { id: number; name: string };
 
 export default function PagesWorkspace() {
@@ -108,7 +108,7 @@ export default function PagesWorkspace() {
           <form className="note-editor" onSubmit={save}>
             <div className="note-editor-heading"><h3>{editing ? "Modifier la page" : "Créer une page"}</h3>{editing && <button className="note-text-button" type="button" onClick={reset}>Annuler</button>}</div>
             <label><span>Titre du document</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Donne un titre à ta page" maxLength={200} required /></label>
-            <label><span>Associer à une Box (facultatif)</span><select value={box} onChange={(event) => setBox(event.target.value)}><option value="">Page indépendante</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
+            <label><span>Associer à une Box (facultatif)</span><select value={box} onChange={(event) => setBox(event.target.value)} disabled={editing !== null && !pages.find((page) => page.id === editing)?.can_manage_location}><option value="">Page indépendante</option>{boxes.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
             <div className="note-editor-field"><span>Document</span><RichTextEditor key={editing ?? "new-page"} value={content} onChange={setContent} placeholder="Commence à rédiger ton document…" /></div>
             <button className="note-save-button" type="submit" disabled={saving || !title.trim()}>{saving ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Créer la page"} <span>→</span></button>
           </form>
@@ -120,7 +120,7 @@ export default function PagesWorkspace() {
         </section>
         <section className="notes-list-section pages-list-section" data-workspace-layout-section="pages-library" style={editing !== null ? {display:"none"} : undefined}>
           <div className="boxes-section-title"><div><p className="eyebrow">TES DOCUMENTS</p><h2>{visiblePages.length} {visiblePages.length === 1 ? "Page" : "Pages"}</h2></div></div>
-          {loading ? <p className="boxes-empty">Chargement de tes pages…</p> : pages.length === 0 ? <div className="boxes-empty"><span className="empty-box-symbol">▤</span><h3>Ta première page commence ici.</h3><p>Crée un document ci-dessus. Tu peux le conserver seul ou l’associer à l’une de tes Boxes.</p></div> : visiblePages.length === 0 ? <div className="boxes-empty"><h3>Aucune page ne correspond à cette recherche.</h3><p>Essaie une autre recherche ou un autre filtre.</p></div> : <div className="notes-list">{visiblePages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><div className="library-note-meta"><span>{page.box ? boxes.find((item) => item.id === page.box)?.name ?? "Box" : "Sans Box"}</span><small>Modifié le {new Date(page.updated_at).toLocaleDateString()}</small></div><h3>{page.title}</h3><p>{plainText(page.content) || "Aucun contenu pour le moment."}</p></div><div className="note-card-actions">{page.box && <Link className="box-open-button" href={`/boxes/${page.box}`}>Ouvrir la Box</Link>}<button className="box-edit-button" type="button" onClick={() => editPage(page)}>Modifier</button><button className="box-delete-button" type="button" onClick={() => void remove(page.id)}>Supprimer</button></div></article>)}</div>}
+          {loading ? <p className="boxes-empty">Chargement de tes pages…</p> : pages.length === 0 ? <div className="boxes-empty"><span className="empty-box-symbol">▤</span><h3>Ta première page commence ici.</h3><p>Crée un document ci-dessus. Tu peux le conserver seul ou l’associer à l’une de tes Boxes.</p></div> : visiblePages.length === 0 ? <div className="boxes-empty"><h3>Aucune page ne correspond à cette recherche.</h3><p>Essaie une autre recherche ou un autre filtre.</p></div> : <div className="notes-list">{visiblePages.map((page) => <article className="note-card" key={page.id}><div className="note-card-copy"><div className="library-note-meta"><span>{page.box ? boxes.find((item) => item.id === page.box)?.name ?? "Box" : "Sans Box"}</span><small>Modifié le {new Date(page.updated_at).toLocaleDateString()}</small></div><h3>{page.title}</h3><p>{plainText(page.content) || "Aucun contenu pour le moment."}</p></div><div className="note-card-actions">{page.box && <Link className="box-open-button" href={`/boxes/${page.box}`}>Ouvrir la Box</Link>}<button className="box-edit-button" type="button" onClick={() => editPage(page)}>Modifier</button>{page.can_delete && <button className="box-delete-button" type="button" onClick={() => void remove(page.id)}>Supprimer</button>}</div></article>)}</div>}
         </section>
       </div>
     </main>

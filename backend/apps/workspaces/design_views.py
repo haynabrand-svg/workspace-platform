@@ -82,7 +82,7 @@ class DesignDocumentListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        documents = DesignDocument.objects.filter(Q(owner=request.user) | Q(workspace__memberships__user=request.user)).select_related("workspace").distinct()
+        documents = DesignDocument.objects.filter(Q(owner=request.user, workspace__isnull=True) | Q(workspace__memberships__user=request.user)).select_related("workspace").distinct()
         return Response([serialize(item) for item in documents])
 
     def post(self, request):
@@ -109,7 +109,7 @@ class DesignDocumentDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get_document(self, request, pk, for_update=False):
-        queryset = DesignDocument.objects.filter(Q(owner=request.user) | Q(workspace__memberships__user=request.user)).distinct()
+        queryset = DesignDocument.objects.filter(Q(owner=request.user, workspace__isnull=True) | Q(workspace__memberships__user=request.user)).distinct()
         if for_update:
             queryset = queryset.select_for_update()
         return get_object_or_404(queryset, pk=pk)
@@ -119,6 +119,8 @@ class DesignDocumentDetailView(APIView):
 
     @transaction.atomic
     def patch(self, request, pk):
+        if not isinstance(request.data, dict):
+            return Response({"detail": "Design updates must be sent as a JSON object."}, status=400)
         document = self.get_document(request, pk, for_update=True)
         expected = request.data.get("expected_version")
         if expected is not None and expected != document.version:

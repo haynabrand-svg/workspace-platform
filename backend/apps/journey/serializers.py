@@ -12,9 +12,42 @@ class StudentProfileSerializer(serializers.ModelSerializer):
         if value is not None and not 13 <= value <= 100: raise serializers.ValidationError("Enter an age between 13 and 100.")
         return value
     def validate(self,attrs):
-        for f in ["fields_of_interest","preferred_countries","languages","skills","experiences","achievements","academic_results","test_scores"]:
-            v=attrs.get(f,getattr(self.instance,f,[]) if self.instance else [])
-            if not isinstance(v,list) or len(v)>50: raise serializers.ValidationError({f:"Provide a list of up to 50 items."})
+        limits={
+            "fields_of_interest":200,
+            "preferred_countries":120,
+            "languages":200,
+            "skills":300,
+            "experiences":2000,
+            "achievements":2000,
+            "academic_results":1000,
+            "test_scores":1000,
+        }
+        total_list_chars=0
+        for field,max_length in limits.items():
+            value=attrs.get(field,getattr(self.instance,field,[]) if self.instance else [])
+            if field in attrs:
+                if not isinstance(value,list) or len(value)>50:
+                    raise serializers.ValidationError({field:"Provide a list of up to 50 items."})
+                for index,item in enumerate(value):
+                    if not isinstance(item,str):
+                        raise serializers.ValidationError({field:f"Item {index+1} must be text."})
+                    if len(item)>max_length:
+                        raise serializers.ValidationError({field:f"Each item must be {max_length} characters or fewer."})
+            if isinstance(value,list):
+                total_list_chars+=sum(len(item) for item in value if isinstance(item,str))
+        if any(field in attrs for field in limits) and total_list_chars>50000:
+            raise serializers.ValidationError("The combined text in your profile lists must not exceed 50,000 characters.")
+        overall=attrs.get("overall_grade",getattr(self.instance,"overall_grade",None) if self.instance else None)
+        scale=attrs.get("grade_scale",getattr(self.instance,"grade_scale",None) if self.instance else None)
+        budget=attrs.get("annual_budget",getattr(self.instance,"annual_budget",None) if self.instance else None)
+        if overall is not None and overall<0:
+            raise serializers.ValidationError({"overall_grade":"The overall grade cannot be negative."})
+        if scale is not None and scale<=0:
+            raise serializers.ValidationError({"grade_scale":"The grading scale must be greater than zero."})
+        if overall is not None and scale is not None and overall>scale:
+            raise serializers.ValidationError({"overall_grade":"The overall grade cannot exceed its grading scale."})
+        if budget is not None and budget<0:
+            raise serializers.ValidationError({"annual_budget":"The annual budget cannot be negative."})
         return attrs
 
 class OpportunitySerializer(serializers.ModelSerializer):
@@ -92,6 +125,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         read_only_fields=["id","created_at","updated_at"]
 
 class StudentDocumentSerializer(serializers.ModelSerializer):
+    content=serializers.CharField(allow_blank=True,required=False,max_length=100000)
     class Meta:
         model=StudentDocument
         fields=["id","application","kind","title","content","created_at","updated_at"]

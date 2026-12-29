@@ -39,7 +39,9 @@ class SharedProjectPermissionTests(APITestCase):
         response = self.client.patch(f"/api/v1/projects/{self.project.id}/", {"name": "Hijacked"}, format="json")
         self.assertEqual(response.status_code, 403)
 
-    def test_member_can_create_task_in_shared_project(self):
+    def test_member_can_create_task_in_shared_project_when_owner_allows_it(self):
+        self.workspace.members_can_manage_tasks = True
+        self.workspace.save(update_fields=["members_can_manage_tasks"])
         self.client.force_authenticate(self.member)
         response = self.client.post("/api/v1/projects/tasks/", {"project": self.project.id, "title": "Prepare presentation"}, format="json")
         self.assertEqual(response.status_code, 201)

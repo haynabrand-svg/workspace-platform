@@ -21,6 +21,7 @@ class BoxApiTests(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["name"], "Study")
+        self.assertTrue(response.data["can_manage"])
         self.assertEqual(Box.objects.count(), 1)
         self.assertEqual(Box.objects.get().owner, self.user)
 
@@ -55,6 +56,59 @@ class BoxApiTests(APITestCase):
         unauthenticated_client = APIClient()
         response = unauthenticated_client.get("/api/v1/boxes/")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+    def test_shared_box_creator_cannot_manage_without_admin_role(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        workspace = Workspace.objects.create(name="Shared study", created_by=self.user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.other_user, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.other_user, workspace=workspace, name="Team box")
+
+        self.client.force_authenticate(self.other_user)
+        detail = self.client.get(f"/api/v1/boxes/{box.id}/")
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertFalse(detail.data["can_manage"])
+        listing = self.client.get("/api/v1/boxes/")
+        self.assertFalse(next(item for item in listing.data if item["id"] == box.id)["can_manage"])
+        self.assertEqual(
+            self.client.patch(f"/api/v1/boxes/{box.id}/", {"name": "Changed"}, format="json").status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+        self.assertEqual(self.client.delete(f"/api/v1/boxes/{box.id}/").status_code, status.HTTP_403_FORBIDDEN)
+        box.refresh_from_db()
+        self.assertEqual(box.name, "Team box")
+
+        self.client.force_authenticate(self.user)
+        detail = self.client.get(f"/api/v1/boxes/{box.id}/")
+        self.assertTrue(detail.data["can_manage"])
+        self.assertEqual(
+            self.client.patch(f"/api/v1/boxes/{box.id}/", {"name": "Admin update"}, format="json").status_code,
+            status.HTTP_200_OK,
+        )
+
+
+    def test_workspace_admin_cannot_move_box_into_another_workspace(self):
+        from apps.workspaces.models import Workspace, WorkspaceMembership
+
+        source = Workspace.objects.create(name="Source", created_by=self.user)
+        destination_owner = User.objects.create_user(username="destination-owner", password="Test-password-2026!")
+        destination = Workspace.objects.create(name="Destination", created_by=destination_owner)
+        WorkspaceMembership.objects.create(workspace=source, user=self.user, role=WorkspaceMembership.ADMIN)
+        WorkspaceMembership.objects.create(workspace=destination, user=destination_owner, role=WorkspaceMembership.OWNER)
+        WorkspaceMembership.objects.create(workspace=destination, user=self.user, role=WorkspaceMembership.MEMBER)
+        box = Box.objects.create(owner=self.user, workspace=source, name="Source box")
+
+        response = self.client.patch(
+            f"/api/v1/boxes/{box.id}/",
+            {"workspace": destination.id},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        box.refresh_from_db()
+        self.assertEqual(box.workspace_id, source.id)
+
 
     def test_create_box_rejects_unsupported_color(self):
         response = self.client.post(

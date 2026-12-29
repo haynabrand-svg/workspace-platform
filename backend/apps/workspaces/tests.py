@@ -129,6 +129,56 @@ class WorkspaceApiTests(APITestCase):
         membership.refresh_from_db()
         self.assertEqual(membership.role, WorkspaceMembership.ADMIN)
 
+    def test_removing_admin_revokes_their_pending_invitations(self):
+        workspace_id = self.create_workspace()
+        workspace = Workspace.objects.get(pk=workspace_id)
+        admin = User.objects.create_user(username="revoked-admin", password="Test-password-2026!")
+        membership = WorkspaceMembership.objects.create(
+            workspace=workspace, user=admin, role=WorkspaceMembership.ADMIN
+        )
+        self.client.force_authenticate(admin)
+        invitation = self.client.post(f"/api/v1/workspaces/{workspace_id}/invitations/", {}, format="json")
+        self.assertEqual(invitation.status_code, 201)
+
+        self.client.force_authenticate(self.owner)
+        removed = self.client.delete(f"/api/v1/workspaces/{workspace_id}/members/{membership.id}/")
+        self.assertEqual(removed.status_code, 204)
+
+        self.client.force_authenticate(self.member)
+        rejected = self.client.post(
+            "/api/v1/workspaces/invitations/accept/",
+            {"token": invitation.data["token"]},
+            format="json",
+        )
+        self.assertEqual(rejected.status_code, 410)
+
+    def test_demoting_admin_revokes_their_pending_invitations(self):
+        workspace_id = self.create_workspace()
+        workspace = Workspace.objects.get(pk=workspace_id)
+        admin = User.objects.create_user(username="demoted-admin", password="Test-password-2026!")
+        membership = WorkspaceMembership.objects.create(
+            workspace=workspace, user=admin, role=WorkspaceMembership.ADMIN
+        )
+        self.client.force_authenticate(admin)
+        invitation = self.client.post(f"/api/v1/workspaces/{workspace_id}/invitations/", {}, format="json")
+        self.assertEqual(invitation.status_code, 201)
+
+        self.client.force_authenticate(self.owner)
+        demoted = self.client.patch(
+            f"/api/v1/workspaces/{workspace_id}/members/{membership.id}/",
+            {"role": WorkspaceMembership.MEMBER},
+            format="json",
+        )
+        self.assertEqual(demoted.status_code, 200)
+
+        self.client.force_authenticate(self.member)
+        rejected = self.client.post(
+            "/api/v1/workspaces/invitations/accept/",
+            {"token": invitation.data["token"]},
+            format="json",
+        )
+        self.assertEqual(rejected.status_code, 410)
+
     def test_admin_cannot_change_member_roles(self):
         workspace_id = self.create_workspace()
         workspace = Workspace.objects.get(pk=workspace_id)
@@ -146,6 +196,59 @@ class WorkspaceApiTests(APITestCase):
     def test_unauthenticated_users_cannot_list_workspaces(self):
         response = APIClient().get("/api/v1/workspaces/")
         self.assertEqual(response.status_code, 401)
+
+
+class DesignDocumentApiTests(APITestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="design-owner", password="Test-password-2026!")
+        self.member = User.objects.create_user(username="design-member", password="Test-password-2026!")
+        self.workspace = Workspace.objects.create(name="Design workspace", created_by=self.owner)
+        WorkspaceMembership.objects.create(workspace=self.workspace, user=self.owner, role=WorkspaceMembership.OWNER)
+        self.membership = WorkspaceMembership.objects.create(workspace=self.workspace, user=self.member)
+        self.client.force_authenticate(self.owner)
+
+    def test_design_patch_rejects_non_object_payload(self):
+        from .models import DesignDocument
+
+        document = DesignDocument.objects.create(
+            owner=self.owner,
+            title="Valid design",
+            pages=[{"id": "page-1", "background": "#ffffff", "elements": []}],
+        )
+        response = self.client.patch(f"/api/v1/designs/{document.id}/", ["bad"], format="json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_removed_creator_loses_access_to_their_shared_design(self):
+        from .models import DesignDocument
+
+        document = DesignDocument.objects.create(
+            owner=self.member,
+            workspace=self.workspace,
+            title="Member's shared design",
+            pages=[{"id": "page-1", "background": "#ffffff", "elements": []}],
+        )
+        removed = self.client.delete(
+            f"/api/v1/workspaces/{self.workspace.id}/members/{self.membership.id}/"
+        )
+        self.assertEqual(removed.status_code, 204)
+
+        self.client.force_authenticate(self.member)
+        listed = self.client.get("/api/v1/designs/")
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.data, [])
+        self.assertEqual(self.client.get(f"/api/v1/designs/{document.id}/").status_code, 404)
+        self.assertEqual(
+            self.client.patch(
+                f"/api/v1/designs/{document.id}/",
+                {"title": "Still mine?"},
+                format="json",
+            ).status_code,
+            404,
+        )
+
+        # The document remains available to current Workspace members.
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.get(f"/api/v1/designs/{document.id}/").status_code, 200)
 
 
 class StudioBoardApiTests(APITestCase):
@@ -180,6 +283,44 @@ class StudioBoardApiTests(APITestCase):
         board.refresh_from_db()
         self.assertEqual(board.content["items"][0]["text"], "Team idea")
 
+
+    def test_removed_member_loses_access_to_their_shared_board(self):
+        membership = WorkspaceMembership.objects.create(workspace=self.workspace, user=self.member)
+        board = StudioBoard.objects.create(
+            owner=self.member,
+            workspace=self.workspace,
+            title="Member's shared board",
+        )
+
+        removed = self.client.delete(
+            f"/api/v1/workspaces/{self.workspace.id}/members/{membership.id}/"
+        )
+        self.assertEqual(removed.status_code, 204)
+
+        self.client.force_authenticate(self.member)
+        listed = self.client.get("/api/v1/workspaces/studio/boards/")
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.data, [])
+        self.assertEqual(
+            self.client.get(f"/api/v1/workspaces/studio/boards/{board.id}/").status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.patch(
+                f"/api/v1/workspaces/studio/boards/{board.id}/",
+                {"title": "Still mine?"},
+                format="json",
+            ).status_code,
+            404,
+        )
+
+        # Removing the creator must not delete the shared work for current members.
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(
+            self.client.get(f"/api/v1/workspaces/studio/boards/{board.id}/").status_code,
+            200,
+        )
+
     def test_outsider_cannot_read_shared_board(self):
         board = StudioBoard.objects.create(owner=self.owner, workspace=self.workspace, title="Private team board")
         self.client.force_authenticate(self.outsider)
@@ -192,6 +333,11 @@ class StudioBoardApiTests(APITestCase):
         self.client.force_authenticate(self.member)
         response = self.client.delete(f"/api/v1/workspaces/studio/boards/{board.id}/")
         self.assertEqual(response.status_code, 403)
+
+    def test_board_patch_rejects_non_object_payload(self):
+        board = StudioBoard.objects.create(owner=self.owner, title="Valid board")
+        response = self.client.patch(f"/api/v1/workspaces/studio/boards/{board.id}/", ["bad"], format="json")
+        self.assertEqual(response.status_code, 400)
 
     def test_board_rejects_unsupported_or_excessive_objects(self):
         board = StudioBoard.objects.create(owner=self.owner, title="Validated board")

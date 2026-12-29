@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import LogoutButton from "../logout-button";
+import { useCampusLanguage } from "../use-campus-language";
 
 type Course = { id:number; name:string; subject:string; instructor:string; term:string; color:string };
 type StudyItem = { id:number; course:number|null; course_name:string; title:string; item_type:string; description:string; due_date:string|null; scheduled_at:string|null; estimated_minutes:number|null; status:string; priority:string };
@@ -22,6 +23,7 @@ function typeLabel(value:string) {
 }
 
 export default function SchoolLifePage() {
+  const { t } = useCampusLanguage();
   const [courses,setCourses] = useState<Course[]>([]);
   const [items,setItems] = useState<StudyItem[]>([]);
   const [summary,setSummary] = useState<Summary>({course_count:0,open_items:0,completed_items:0,overdue_items:0,due_this_week:0,upcoming:[]});
@@ -125,15 +127,15 @@ export default function SchoolLifePage() {
       <div className="sidebar-bottom"><LogoutButton /></div>
     </aside>
     <section className="main-area">
-      <header className="topbar"><div><p className="eyebrow">LEARN · PLAN · MAKE PROGRESS</p><h1>Vie scolaire</h1><p className="page-subtitle">Retrouve tes cours, devoirs, examens et sessions d’étude au même endroit.</p></div><div className="topbar-actions"><Link className="button-secondary" href="/ai">Ouvrir l’assistant IA</Link><Link className="button-secondary" href="/guide">Ouvrir le guide utilisateur</Link></div></header>
+      <header className="topbar"><div><p className="eyebrow">LEARN · PLAN · MAKE PROGRESS</p><h1>{t("Vie scolaire", "School life", "Vida escolar")}</h1><p className="page-subtitle">{t("Retrouve tes cours, devoirs, examens et sessions d’étude au même endroit.", "Keep your classes, assignments, exams, and study sessions in one place.", "Encuentra tus clases, tareas, exámenes y sesiones de estudio en un solo lugar.")}</p></div><div className="topbar-actions"><Link className="button-secondary" href="/ai">Ouvrir l’assistant IA</Link><Link className="button-secondary" href="/guide">Ouvrir le guide utilisateur</Link></div></header>
       <div className="page-content school-life-page">
         {error?<div className="form-error" role="alert">{error}</div>:null}
         {notice?<div className="form-success" role="status">{notice}</div>:null}
         <div className="school-life-stats">
-          <div className="school-life-stat"><strong>{summary.course_count}</strong><span>Cours</span></div>
-          <div className="school-life-stat"><strong>{summary.open_items}</strong><span>Éléments à terminer</span></div>
-          <div className="school-life-stat"><strong>{summary.due_this_week}</strong><span>À rendre cette semaine</span></div>
-          <div className="school-life-stat"><strong>{summary.completed_items}</strong><span>Terminés</span></div>
+          <div className="school-life-stat"><strong>{summary.course_count}</strong><span>{t("Cours", "Courses", "Cursos")}</span></div>
+          <div className="school-life-stat"><strong>{summary.open_items}</strong><span>{t("Éléments à terminer", "To-do items", "Tareas pendientes")}</span></div>
+          <div className="school-life-stat"><strong>{summary.due_this_week}</strong><span>{t("À rendre cette semaine", "Due this week", "Para entregar esta semana")}</span></div>
+          <div className="school-life-stat"><strong>{summary.completed_items}</strong><span>{t("Terminés", "Completed", "Completados")}</span></div>
         </div>
         {summary.overdue_items>0?<div className="school-life-overdue"><strong>{summary.overdue_items} élément(s) en retard</strong><span>Vérifie tes échéances et actualise le statut lorsque tu as terminé une tâche.</span></div>:null}
         <div className="school-life-grid">

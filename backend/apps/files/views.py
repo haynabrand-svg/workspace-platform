@@ -1,6 +1,6 @@
 from django.db.models import Q
 from django.http import FileResponse
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.workspaces.models import WorkspaceMembership
 import mimetypes
 from rest_framework.decorators import action
@@ -27,16 +27,20 @@ class FileAssetViewSet(ModelViewSet):
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def _ensure_can_manage(self, asset):
-        if asset.owner_id == self.request.user.id:
-            return
-        workspace_id = asset.box.workspace_id if asset.box_id and asset.box.workspace_id else (
-            asset.project.workspace_id if asset.project_id else None
+        workspace_id = (
+            asset.box.workspace_id if asset.box_id and asset.box.workspace_id else
+            asset.project.workspace_id if asset.project_id and asset.project.workspace_id else None
         )
-        role = WorkspaceMembership.objects.filter(
-            workspace_id=workspace_id, user=self.request.user
-        ).values_list("role", flat=True).first() if workspace_id else None
-        if role not in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
-            raise PermissionDenied("Only the file owner or a workspace owner/admin can change or delete this file.")
+        if workspace_id is None:
+            if asset.owner_id == self.request.user.id:
+                return
+        else:
+            role = WorkspaceMembership.objects.filter(
+                workspace_id=workspace_id, user=self.request.user
+            ).values_list("role", flat=True).first()
+            if role in {WorkspaceMembership.OWNER, WorkspaceMembership.ADMIN}:
+                return
+        raise PermissionDenied("Only the owner of a personal file or a workspace owner/admin can change or delete this file.")
 
     def perform_update(self, serializer):
         self._ensure_can_manage(self.get_object())
@@ -44,6 +48,10 @@ class FileAssetViewSet(ModelViewSet):
 
     def perform_destroy(self, instance):
         self._ensure_can_manage(instance)
+        if instance.voice_notes.exists():
+            raise ValidationError({
+                "detail": "This file is still attached to one or more notes. Remove it from every note before deleting the file."
+            })
         instance.delete()
 
     def get_queryset(self):
@@ -53,6 +61,7 @@ class FileAssetViewSet(ModelViewSet):
             (Q(owner=self.request.user) & (Q(box__isnull=True) | Q(box__workspace__isnull=True)) & (Q(project__isnull=True) | Q(project__workspace__isnull=True)))
             | Q(box__workspace__memberships__user=self.request.user)
             | Q(project__workspace__memberships__user=self.request.user)
+            | Q(voice_notes__box__workspace__memberships__user=self.request.user, voice_notes__audio_visibility="shared")
         ).select_related("folder", "box", "project").defer("data").distinct()
         folder_id = self.request.query_params.get("folder")
         project_id = self.request.query_params.get("project")

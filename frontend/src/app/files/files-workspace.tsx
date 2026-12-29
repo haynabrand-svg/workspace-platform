@@ -5,12 +5,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import WorkspaceShell from "../workspace-shell";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
+import { useCampusLanguage } from "../use-campus-language";
 
 type Folder = { id: number; name: string; parent: number | null };
 type Box = { id: number; name: string };
-type Asset = { id: number; folder: number | null; box: number | null; original_name: string; content_type: string; size: number; created_at: string; download_url: string };
+type Asset = { id: number; folder: number | null; box: number | null; original_name: string; content_type: string; size: number; created_at: string; download_url: string; can_manage: boolean };
 
 export default function FilesWorkspace() {
+  const { t } = useCampusLanguage();
   const [folders, setFolders] = useState<Folder[]>([]);
   const [boxes, setBoxes] = useState<Box[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -125,10 +127,13 @@ export default function FilesWorkspace() {
     if (!window.confirm("Supprimer définitivement ce fichier ?")) return;
     try {
       const response = await fetch(`/api/files/${id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error();
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        throw new Error(detail?.detail || "Le fichier n’a pas pu être supprimé.");
+      }
       if (preview?.id === id) setPreview(null);
       await load();
-    } catch { setError("Le fichier n’a pas pu être supprimé."); }
+    } catch (err) { setError(err instanceof Error ? err.message : "Le fichier n’a pas pu être supprimé."); }
   }
 
   async function deleteFolder(id: number) {
@@ -149,10 +154,10 @@ export default function FilesWorkspace() {
     <div className="boxes-content" id="files-layout-container">
       <WorkspaceLayoutCustomizer storageKey="workspace-files-layout" pageLabel="PAGE FICHIERS" containerId="files-layout-container" sections={[{ id: "file-upload", label: "Ajouter un fichier" }, { id: "folder-create", label: "Créer un dossier" }, { id: "file-library", label: "Bibliothèque" }]} />
       <p className="eyebrow">BIBLIOTHÈQUE DE FICHIERS</p>
-      <div className="boxes-heading"><div><h1>Fichiers<span>.</span></h1><p className="boxes-intro">Rassemble tes documents et organise-les dans des dossiers ou des Boxes.</p></div><span className="boxes-count">{assets.length} FICHIERS ICI</span></div>
+      <div className="boxes-heading"><div><h1>{t("Fichiers", "Files", "Archivos")}<span>.</span></h1><p className="boxes-intro">{t("Rassemble tes documents et organise-les dans des dossiers ou des Boxes.", "Bring your documents together and organize them into folders or Boxes.", "Reúne tus documentos y organízalos en carpetas o Boxes.")}</p></div><span className="boxes-count">{assets.length} FICHIERS ICI</span></div>
       <div className="box-content-panel" data-workspace-layout-section="file-upload">
         <form className="note-editor" onSubmit={uploadFile}>
-          <div className="note-editor-heading"><h3>Ajouter un fichier</h3></div>
+          <div className="note-editor-heading"><h3>{t("Ajouter un fichier", "Add a file", "Añadir un archivo")}</h3></div>
           <p className="files-limit-note">Limite de stockage : 5 Mo par fichier et 25 Mo au total par compte. Le fichier sera ajouté au dossier actuellement ouvert.</p>
           <label><span>Choisir un fichier</span><input id="workspace-file-input" type="file" onChange={event => setSelectedFile(event.target.files?.[0] ?? null)} required /></label>
           <label><span>Associer à une Box (facultatif)</span><select value={selectedBox} onChange={event => setSelectedBox(event.target.value)}><option value="">Aucune Box</option>{boxes.map(box => <option key={box.id} value={box.id}>{box.name}</option>)}</select></label>
@@ -190,7 +195,7 @@ export default function FilesWorkspace() {
                   {asset.box && <Link href={`/boxes/${asset.box}`}>Box : {boxName ?? "Ouvrir la Box"}</Link>}
                 </div>}
               </div>
-              <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Ouvrir</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Télécharger</a><button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Supprimer</button></div>
+              <div className="note-card-actions"><button className="box-open-button" type="button" onClick={() => setPreview(asset)}>Ouvrir</button><a className="box-open-button" href={`/api/files/${asset.id}/download`}>Télécharger</a>{asset.can_manage && <button className="box-delete-button" type="button" onClick={() => void deleteFile(asset.id)}>Supprimer</button>}</div>
             </article>;
           })}
           {childFolders.length === 0 && assets.length === 0 && <div className="boxes-empty"><h3>{currentFolder === null ? "Ta bibliothèque est vide." : "Ce dossier est vide."}</h3><p>Ajoute un document ou crée un dossier pour commencer.</p></div>}

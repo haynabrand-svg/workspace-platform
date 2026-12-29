@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import WorkspaceShell from "../workspace-shell";
+import { useCampusLanguage } from "../use-campus-language";
 import WorkspaceLayoutCustomizer from "../workspace-layout-customizer";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
@@ -10,11 +11,13 @@ type BoxItem = {
   name: string;
   description: string;
   color: string;
+  can_manage: boolean;
   created_at: string;
   updated_at: string;
 };
 
 export default function BoxesWorkspace() {
+  const { t } = useCampusLanguage();
   const [boxes, setBoxes] = useState<BoxItem[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -50,6 +53,7 @@ export default function BoxesWorkspace() {
   }
 
   function startEditing(box: BoxItem) {
+    if (!box.can_manage) return;
     setEditingId(box.id);
     setName(box.name);
     setDescription(box.description);
@@ -101,62 +105,62 @@ export default function BoxesWorkspace() {
       <main className="boxes-page">
       <div className="boxes-content" id="boxes-layout-container">
         <WorkspaceLayoutCustomizer storageKey="workspace-boxes-layout" pageLabel="PAGE BOXES" containerId="boxes-layout-container" sections={[{ id: "create-box", label: "Créer une Box" }, { id: "box-library", label: "Tes Boxes" }]} />
-        <p className="eyebrow">TON ESPACE PERSONNEL</p>
+        <p className="eyebrow">{t("TON ESPACE PERSONNEL", "YOUR PERSONAL SPACE", "TU ESPACIO PERSONAL")}</p>
         <div className="boxes-heading">
           <div>
-            <h1>Mes Boxes<span>.</span></h1>
-            <p className="boxes-intro">Crée un espace pour organiser tes cours, tes idées ou tes projets.</p>
+            <h1>{t("Mes Boxes", "My Boxes", "Mis Boxes")}<span>.</span></h1>
+            <p className="boxes-intro">{t("Crée un espace pour organiser tes cours, tes idées ou tes projets.", "Create a space to organize your classes, ideas, or projects.", "Crea un espacio para organizar tus clases, ideas o proyectos.")}</p>
           </div>
           <span className="boxes-count">{boxes.length} {boxes.length === 1 ? "BOX" : "BOXES"}</span>
         </div>
         <section className="create-box-panel" data-workspace-layout-section="create-box">
           <div className="create-box-heading">
             <div>
-              <p className="eyebrow">{editingId === null ? "COMMENCER PAR UN ESPACE" : "MODIFIER TON ESPACE"}</p>
-              <h2>{editingId === null ? "Créer une nouvelle Box" : "Modifier ta Box"}</h2>
+              <p className="eyebrow">{editingId === null ? t("COMMENCER PAR UN ESPACE", "START WITH A SPACE", "EMPIEZA CON UN ESPACIO") : t("MODIFIER TON ESPACE", "EDIT YOUR SPACE", "EDITAR TU ESPACIO")}</p>
+              <h2>{editingId === null ? t("Créer une nouvelle Box", "Create a new Box", "Crear una nueva Box") : t("Modifier ta Box", "Edit your Box", "Editar tu Box")}</h2>
             </div>
             <span className="create-box-icon">{editingId === null ? "＋" : "✎"}</span>
           </div>
           <form className="create-box-form" onSubmit={saveBox}>
             <label>
-              <span>Nom de la Box</span>
-              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="ex. Études, projets personnels…" maxLength={100} required />
+              <span>{t("Nom de la Box", "Box name", "Nombre de la Box")}</span>
+              <input value={name} onChange={(event) => setName(event.target.value)} placeholder={t("ex. Études, projets personnels…", "e.g. Studies, personal projects…", "p. ej. Estudios, proyectos personales…")} maxLength={100} required />
             </label>
             <label>
-              <span>Couleur</span>
+              <span>{t("Couleur", "Color", "Color")}</span>
               <select value={color} onChange={(event) => setColor(event.target.value)}>
-                <option value="sage">Vert sauge</option>
-                <option value="blue">Bleu</option>
-                <option value="lavender">Lavande</option>
-                <option value="peach">Pêche</option>
-                <option value="sand">Sable</option>
+                <option value="sage">{t("Vert sauge", "Sage", "Verde salvia")}</option>
+                <option value="blue">{t("Bleu", "Blue", "Azul")}</option>
+                <option value="lavender">{t("Lavande", "Lavender", "Lavanda")}</option>
+                <option value="peach">{t("Pêche", "Peach", "Melocotón")}</option>
+                <option value="sand">{t("Sable", "Sand", "Arena")}</option>
               </select>
             </label>
             <label>
-              <span>Description <small>Facultatif</small></span>
-              <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Que souhaites-tu conserver ici ?" maxLength={500} />
+              <span>{t("Description", "Description", "Descripción")} <small>{t("Facultatif", "Optional", "Opcional")}</small></span>
+              <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t("Que souhaites-tu conserver ici ?", "What would you like to keep here?", "¿Qué te gustaría guardar aquí?")} maxLength={500} />
             </label>
             <div className="box-form-actions">
               <button type="submit" disabled={saving || !name.trim()}>{saving ? "Enregistrement…" : editingId === null ? "Créer la Box" : "Enregistrer les modifications"} <span>→</span></button>
-              {editingId !== null && <button className="box-cancel-button" type="button" onClick={resetForm}>Annuler</button>}
+              {editingId !== null && <button className="box-cancel-button" type="button" onClick={resetForm}>{t("Annuler", "Cancel", "Cancelar")}</button>}
             </div>
           </form>
         </section>
         <section className="your-boxes-section" data-workspace-layout-section="box-library">
           <div className="boxes-section-title">
             <div>
-              <p className="eyebrow">TOUS TES ESPACES</p>
-              <h2>Récemment modifiées</h2>
+              <p className="eyebrow">{t("TOUS TES ESPACES", "ALL YOUR SPACES", "TODOS TUS ESPACIOS")}</p>
+              <h2>{t("Récemment modifiées", "Recently updated", "Actualizadas recientemente")}</h2>
             </div>
           </div>
           {error && <p className="boxes-error" role="alert">{error}</p>}
           {loading ? (
-            <p className="boxes-empty">Chargement de tes Boxes…</p>
+            <p className="boxes-empty">{t("Chargement de tes Boxes…", "Loading your Boxes…", "Cargando tus Boxes…")}</p>
           ) : boxes.length === 0 ? (
             <div className="boxes-empty">
               <span className="empty-box-symbol">▦</span>
-              <h3>Ta première Box commence ici.</h3>
-              <p>Crée un espace ci-dessus pour donner une place à tes idées.</p>
+              <h3>{t("Ta première Box commence ici.", "Your first Box starts here.", "Tu primera Box empieza aquí.")}</h3>
+              <p>{t("Crée un espace ci-dessus pour donner une place à tes idées.", "Create a space above to give your ideas a home.", "Crea un espacio arriba para dar un lugar a tus ideas.")}</p>
             </div>
           ) : (
             <div className="boxes-list">
@@ -169,9 +173,8 @@ export default function BoxesWorkspace() {
                     <small>Modifiée le {new Date(box.updated_at).toLocaleDateString()}</small>
                   </div>
                   <div className="box-item-actions">
-                    <Link className="box-open-button" href={`/boxes/${box.id}`}>Ouvrir</Link>
-                    <button className="box-edit-button" type="button" onClick={() => startEditing(box)}>Modifier</button>
-                    <button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Supprimer ${box.name}`}>Supprimer</button>
+                    <Link className="box-open-button" href={`/boxes/${box.id}`}>{t("Ouvrir", "Open", "Abrir")}</Link>
+                    {box.can_manage ? <><button className="box-edit-button" type="button" onClick={() => startEditing(box)}>{t("Modifier", "Edit", "Editar")}</button><button className="box-delete-button" type="button" onClick={() => void deleteBox(box.id)} aria-label={`Supprimer ${box.name}`}>{t("Supprimer", "Delete", "Eliminar")}</button></> : <small className="files-limit-note">Gestion réservée au propriétaire ou à un administrateur</small>}
                   </div>
                 </article>
               ))}

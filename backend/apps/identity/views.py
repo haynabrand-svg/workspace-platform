@@ -3,6 +3,7 @@ import logging
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
+from django.db import transaction
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -11,8 +12,12 @@ from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
+
+from .account_export import AccountDataExportView
+from .account_lifecycle import AccountClosureImpactView
 
 from .serializers import (
     PasswordResetConfirmSerializer,
@@ -82,7 +87,14 @@ class PasswordResetConfirmView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "password_reset_confirm"
 
+    @transaction.atomic
     def post(self, request):
+        if not isinstance(request.data, dict):
+            return Response(
+                {"detail": "Ce lien de réinitialisation est invalide ou a expiré."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         uid = request.data.get("uid", "")
         token = request.data.get("token", "")
         if not isinstance(uid, str) or not isinstance(token, str) or not uid or not token:
@@ -113,6 +125,11 @@ class PasswordResetConfirmView(APIView):
         serializer.is_valid(raise_exception=True)
         user.set_password(serializer.validated_data["new_password"])
         user.save(update_fields=["password"])
+
+        # A password reset is a security event: revoke every outstanding
+        # refresh token so existing sessions must authenticate again.
+        for outstanding in OutstandingToken.objects.filter(user=user):
+            BlacklistedToken.objects.get_or_create(token=outstanding)
 
         return Response(
             {"detail": "Ton mot de passe a été modifié. Tu peux maintenant te connecter."},
