@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 type Language = "fr" | "en" | "es";
 type Screen = "language" | "welcome" | "home";
 
-const copy = {
+type WelcomeCopy = { choose: string; languageHint: string; welcome: string; continue: string; eyebrow: string; headline: string; description: string; start: string; login: string; benefits: string[]; footer: string; terms: string; privacy: string; legal: string; };\n\nconst copy: Record<Language, WelcomeCopy> = {
   fr: {
     choose: "Choisis ta langue", languageHint: "Tu pourras la modifier à tout moment dans les paramètres.",
     welcome: "Bienvenue", continue: "Continuer", eyebrow: "TON ESPACE ÉTUDIANT, À TON RYTHME",
@@ -28,7 +28,7 @@ const copy = {
     start: "Empezar gratis →", login: "Ya tengo una cuenta", benefits: ["Crea espacios para organizar tus clases, ideas y recursos.", "Guarda tus ideas y encuentra tus textos en un mismo lugar.", "Reúne tus documentos y recursos en una biblioteca personal."],
     footer: "Un espacio para aprender, organizar y construir.", terms: "Condiciones", privacy: "Privacidad", legal: "Aviso legal",
   },
-} satisfies Record<Language, Record<string, string | string[]>>;
+};
 
 const languageNames: Record<Language, string> = { fr: "Français", en: "English", es: "Español" };
 
@@ -58,7 +58,7 @@ export default function PublicWelcome() {
   }
 
   const words = copy[language];
-  const benefits = words.benefits as string[];
+  const benefits = words.benefits;
 
   if (screen === "language") {
     return (
