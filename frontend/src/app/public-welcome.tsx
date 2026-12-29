@@ -42,15 +42,20 @@ export default function PublicWelcome() {
     const saved = window.localStorage.getItem("campusflow-language");
     const complete = window.localStorage.getItem("campusflow-intro-complete") === "true";
     if (saved === "fr" || saved === "en" || saved === "es") {
+      // This one-time hydration sync restores the visitor preference from localStorage.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLanguage(saved);
-      document.documentElement.lang = saved;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setScreen(complete ? "home" : "welcome");
     }
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   function chooseLanguage(next: Language) {
     setLanguage(next);
-    document.documentElement.lang = next;
     window.localStorage.setItem("campusflow-language", next);
     window.dispatchEvent(new CustomEvent("campusflow-language-change", { detail: next }));
     setScreen("welcome");
