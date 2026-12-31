@@ -192,7 +192,7 @@ export default function WorkspaceNotifications() {
             <div className="workspace-notification-settings">
               <label><span>Activité de mon espace</span><input type="checkbox" checked={settings.activity} disabled={saving} onChange={() => toggleCategory("activity")} /></label>
               <label><span>Échéances et rappels</span><input type="checkbox" checked={settings.deadlines} disabled={saving} onChange={() => toggleCategory("deadlines")} /></label>
-              <small>Ces réglages s'appliquent à ton centre de notifications. Aucun email ni notification push n'est envoyé.</small>
+              <small>Ces réglages s’appliquent à ton centre de notifications. Aucun email ni notification push n’est envoyé.</small>
             </div>
           )}
 
