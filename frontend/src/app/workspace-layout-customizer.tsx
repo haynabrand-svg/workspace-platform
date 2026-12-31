@@ -74,7 +74,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
 
   function apply(next: LayoutSnapshot, nextLayouts = layouts, nextActive = activeLayout) {
     const normalized = normalizeSnapshot(next, ids);
-    savePreference({ order: normalized.order, hidden: normalized.hidden, layouts: nextLayouts, activeLayout: nextActive });
+    savePreference({ order: normalized.order, hidden: normalized.hidden, sizes: normalized.sizes || {}, layouts: nextLayouts, activeLayout: nextActive });
     const container = document.getElementById(containerId);
     if (!container) return;
     const nodes = new Map<string, HTMLElement>();
