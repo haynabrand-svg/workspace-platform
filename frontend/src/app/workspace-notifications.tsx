@@ -206,7 +206,7 @@ export default function WorkspaceNotifications() {
                 <article className={isRead ? "workspace-notification-item is-read" : "workspace-notification-item is-unread"} key={item.id}>
                   <span className={item.important ? "workspace-notification-dot is-important" : "workspace-notification-dot"} />
                   <div className="workspace-notification-item-copy">
-                    <Link href={item.href} onClick={() => markRead(item.id)}>{item.title}</Link>
+                    <Link href={item.href}>{item.title}</Link>
                     <p>{item.description}</p>
                     <time>{formatDate(item.date)}</time>
                   </div>
