@@ -34,6 +34,7 @@ export default function DashboardFocusWidgets() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [study, setStudy] = useState<StudySummary>(emptyStudy);
   const [studyItems, setStudyItems] = useState<StudyItem[]>([]);
+  const [studyItemsLoaded, setStudyItemsLoaded] = useState(false);
   const [projectLoaded, setProjectLoaded] = useState(false);
   const [studyLoaded, setStudyLoaded] = useState(false);
 
@@ -50,7 +51,8 @@ export default function DashboardFocusWidgets() {
     fetch("/api/study/items", { cache: "no-store" })
       .then(async response => { if (!response.ok) throw new Error("Study items unavailable"); return response.json(); })
       .then(data => { if (active) setStudyItems(data.results ?? data); })
-      .catch(() => { if (active) setStudyItems([]); });
+      .catch(() => { if (active) setStudyItems([]); })
+      .finally(() => { if (active) setStudyItemsLoaded(true); });
     fetch("/api/study/summary", { cache: "no-store" })
       .then(async response => {
         if (!response.ok) throw new Error("Study summary unavailable");
@@ -76,9 +78,9 @@ export default function DashboardFocusWidgets() {
     return Number.isNaN(parsed.getTime()) ? null : parsed.getTime();
   };
   const attention = [
-    ...studyItems.filter(item => item.status !== "done" && item.due_date).map(item => ({
+    ...studyItems.filter(item => item.status !== "done" && (item.due_date || item.scheduled_at)).map(item => ({
       id: "study-" + item.id, title: item.title, kind: item.item_type.replaceAll("_", " "),
-      date: item.due_date as string, href: "/school-life", stamp: dateValue(item.due_date)
+      date: (item.due_date || item.scheduled_at) as string, href: "/school-life", stamp: dateValue(item.due_date || item.scheduled_at)
     })),
     ...projects.flatMap(project => [
       ...(project.tasks ?? []).filter(task => task.status !== "done" && task.due_date).map(task => ({
@@ -115,8 +117,8 @@ export default function DashboardFocusWidgets() {
         </article>
       </div>
       <section className="dashboard-attention-center" data-workspace-layout-section="attention">
-        <div className="hub-section-heading"><div><p className="eyebrow">À NE PAS OUBLIER</p><h2>Priorités et alertes</h2></div><span className="dashboard-attention-count">{attention.length} à surveiller</span></div>
-        {!projectLoaded || !studyLoaded ? <p className="dashboard-attention-empty">Vérification de tes échéances…</p> : attention.length ? <ul className="dashboard-attention-list">{attention.map(item => {
+        <div className="hub-section-heading"><div><p className="eyebrow">À NE PAS OUBLIER</p><h2>Priorités et alertes</h2></div><span className="dashboard-attention-count">{!projectLoaded || !studyLoaded || !studyItemsLoaded ? "…" : attention.length + " à surveiller"}</span></div>
+        {!projectLoaded || !studyLoaded || !studyItemsLoaded ? <p className="dashboard-attention-empty">Vérification de tes échéances…</p> : attention.length ? <ul className="dashboard-attention-list">{attention.map(item => {
           const overdue = (item.stamp as number) < todayStamp;
           return <li key={item.id} className={overdue ? "is-overdue" : ""}>
             <span className="dashboard-attention-indicator" aria-hidden="true" />
