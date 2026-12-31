@@ -211,6 +211,7 @@ class UserPreferenceView(APIView):
         "focus-mode",
         "profile-onboarding",
         "language",
+        "notification-center",
     }
     max_payload_bytes = 32 * 1024
 
