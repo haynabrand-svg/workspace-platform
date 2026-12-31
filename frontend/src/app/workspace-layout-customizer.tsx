@@ -21,9 +21,19 @@ function subscribe(callback: () => void) {
 }
 
 function normalizeSnapshot(value: Partial<LayoutSnapshot> | null | undefined, ids: string[]): LayoutSnapshot {
-  const order = Array.isArray(value?.order) ? value.order.filter((id) => ids.includes(id)) : [];
-  const hidden = Array.isArray(value?.hidden) ? value.hidden.filter((id) => ids.includes(id)) : [];
-  const sizes = value?.sizes && typeof value.sizes === "object" ? Object.fromEntries(Object.entries(value.sizes).filter(([id, size]) => ids.includes(id) && ["compact", "standard", "wide"].includes(String(size)))) as Record<string, WidgetSize> : {};
+  const order = Array.isArray(value?.order)
+    ? [...new Set(value.order.filter((id) => typeof id === "string" && ids.includes(id)))]
+    : [];
+  const hidden = Array.isArray(value?.hidden)
+    ? [...new Set(value.hidden.filter((id) => typeof id === "string" && ids.includes(id)))]
+    : [];
+  const sizes = value?.sizes && typeof value.sizes === "object" && !Array.isArray(value.sizes)
+    ? Object.fromEntries(
+        Object.entries(value.sizes).filter(([id, size]) =>
+          ids.includes(id) && ["compact", "standard", "wide"].includes(String(size)),
+        ),
+      ) as Record<string, WidgetSize>
+    : {};
   return { order: [...order, ...ids.filter((id) => !order.includes(id))], hidden, sizes };
 }
 
