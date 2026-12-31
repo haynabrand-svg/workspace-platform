@@ -2741,3 +2741,34 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
  .dashboard-tools .overview-customizer-trigger,
  .dashboard-tools .personalization-trigger { width:100%; }
 }
+
+
+/* Saved dashboard views */
+.workspace-saved-layouts {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--paper) 72%, white);
+}
+.workspace-saved-layouts-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.workspace-saved-layouts-heading strong { color: var(--ink); font-size: 12px; }
+.workspace-saved-layouts-heading > span { color: var(--muted); font-size: 10px; }
+.workspace-saved-layout-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.workspace-saved-layout { display: inline-flex; align-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: var(--surface, #fff); }
+.workspace-saved-layout button { min-height: 32px; padding: 0 10px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 11px; cursor: pointer; }
+.workspace-saved-layout button + button { padding: 0 8px; border-left: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.workspace-saved-layout.is-active { border-color: var(--accent); background: var(--soft); }
+.workspace-saved-layout.is-active button:first-child { color: var(--accent-dark); font-weight: 700; }
+.workspace-save-layout-row { display: flex; gap: 8px; }
+.workspace-save-layout-row input { min-width: 0; min-height: 36px; flex: 1; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 11px; }
+.workspace-save-layout-row button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 7px; background: var(--accent-dark); color: #fff; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.workspace-save-layout-row button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 480px) {
+  .workspace-saved-layouts { padding: 12px; }
+  .workspace-saved-layouts-heading { align-items: start; flex-direction: column; gap: 4px; }
+  .workspace-save-layout-row { flex-direction: column; }
+  .workspace-save-layout-row button { justify-self: start; }
+}
