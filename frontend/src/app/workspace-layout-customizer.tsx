@@ -158,8 +158,8 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
         <span aria-hidden="true">☷</span> Arrange {pageLabel.toLowerCase()}
       </button>
       {open && <section className="overview-customizer-panel" aria-label={`Customize ${pageLabel}`}>
-        <header><div><p className="eyebrow">{pageLabel}</p><h2>Arrange sections</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close settings">×</button></header>
-        <p className="overview-customizer-help">Drag sections to reorder them, use the arrows, or hide sections you do not need. Your layout syncs to your account when you are signed in.</p>
+        <header><div><p className="eyebrow">{pageLabel}</p><h2>Customize widgets</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close settings">×</button></header>
+        <p className="overview-customizer-help">Choose which widgets to show, resize them, and drag to change their order. Your layout syncs to your account when you are signed in.</p>
         <div className="workspace-widget-library"><div className="workspace-widget-library-heading"><strong>Widget library</strong><span>Show, hide and resize dashboard cards</span></div>
         <div className="overview-customizer-list">
           {ordered.map((id, index) => {
