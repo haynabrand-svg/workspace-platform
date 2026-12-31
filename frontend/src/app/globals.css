@@ -2827,3 +2827,23 @@ body { background: var(--cf-paper); color: var(--cf-ink); font-family: "Plus Jak
 .dashboard-customizable-sections [data-workspace-widget-size="wide"] { width: 100%; }
 @media (max-width: 800px) { .dashboard-focus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .dashboard-focus-grid { grid-template-columns: 1fr; } .dashboard-customizable-sections [data-workspace-widget-size="compact"], .dashboard-customizable-sections [data-workspace-widget-size="standard"] { width: 100%; } }
+
+
+/* Dashboard priority and deadline alerts */
+.dashboard-attention-center { margin: 0 0 30px; padding: 22px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.dashboard-attention-center .hub-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dashboard-attention-center .hub-section-heading h2 { margin: 0; font-size: 20px; letter-spacing: -.6px; }
+.dashboard-attention-count { color: #8a9186; font-size: 10px; }
+.dashboard-attention-list { display: grid; gap: 0; margin: 17px 0 0; padding: 0; list-style: none; }
+.dashboard-attention-list li { display: flex; min-width: 0; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #f0f1ed; }
+.dashboard-attention-indicator { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #8b9a79; }
+.dashboard-attention-list li.is-overdue .dashboard-attention-indicator { background: #c46b64; }
+.dashboard-attention-copy { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.dashboard-attention-copy strong { overflow: hidden; color: #3d453a; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-attention-copy small, .dashboard-attention-date small { color: #92998e; font-size: 9px; text-transform: capitalize; }
+.dashboard-attention-date { display: grid; flex: 0 0 auto; gap: 4px; text-align: right; }
+.dashboard-attention-date time { color: #596354; font-size: 10px; }
+.dashboard-attention-list li.is-overdue .dashboard-attention-date small { color: #b45f58; font-weight: 700; }
+.dashboard-attention-list li > a { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--accent-dark); }
+.dashboard-attention-empty { margin: 16px 0 0; color: #777f73; font-size: 12px; line-height: 1.6; }
+@media (max-width: 520px) { .dashboard-attention-center { padding: 17px; } .dashboard-attention-list li { gap: 8px; } .dashboard-attention-copy strong { max-width: 150px; } }
