@@ -289,8 +289,15 @@ class UserPreferenceEndpointTests(APITestCase):
             {"value": {"enabled": True}},
             format="json",
         )
+        notifications = self.client.put(
+            "/api/v1/preferences/notification-center/",
+            {"value": {"activity": True, "deadlines": False, "readIds": ["activity-1"]}},
+            format="json",
+        )
         self.assertEqual(theme.status_code, 200)
         self.assertEqual(focus.status_code, 200)
+        self.assertEqual(notifications.status_code, 200)
+        self.assertEqual(notifications.data["value"]["readIds"], ["activity-1"])
 
 
 class CampusFlowAdminOverviewTests(APITestCase):
