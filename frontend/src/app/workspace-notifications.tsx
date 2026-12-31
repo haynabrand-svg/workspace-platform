@@ -76,9 +76,10 @@ function buildNotifications(activity: ActivityEvent[], deadlines: DeadlineAlert[
     important: item.is_overdue,
   }));
 
-  return [...deadlineItems, ...activityItems]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 24);
+  return [
+    ...deadlineItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+    ...activityItems.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+  ].slice(0, 24);
 }
 
 export default function WorkspaceNotifications() {
@@ -147,9 +148,11 @@ export default function WorkspaceNotifications() {
     }
   }
 
-  function markRead(id: string) {
-    if (settings.readIds.includes(id)) return;
-    void persist({ ...settings, readIds: [...settings.readIds, id].slice(-200) });
+  function toggleRead(id: string) {
+    const readIds = settings.readIds.includes(id)
+      ? settings.readIds.filter((savedId) => savedId !== id)
+      : [...settings.readIds, id].slice(-200);
+    void persist({ ...settings, readIds });
   }
 
   function markAllRead() {
@@ -207,7 +210,7 @@ export default function WorkspaceNotifications() {
                     <p>{item.description}</p>
                     <time>{formatDate(item.date)}</time>
                   </div>
-                  {!isRead && <button type="button" aria-label={`Marquer ${item.title} comme lue`} onClick={() => markRead(item.id)} disabled={saving}>✓</button>}
+                  <button type="button" aria-label={isRead ? `Marquer ${item.title} comme non lue` : `Marquer ${item.title} comme lue`} title={isRead ? "Marquer comme non lue" : "Marquer comme lue"} onClick={() => toggleRead(item.id)} disabled={saving}>{isRead ? "○" : "✓"}</button>
                 </article>
               );
             })}
