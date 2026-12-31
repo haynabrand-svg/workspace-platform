@@ -23,7 +23,8 @@ function subscribe(callback: () => void) {
 function normalizeSnapshot(value: Partial<LayoutSnapshot> | null | undefined, ids: string[]): LayoutSnapshot {
   const order = Array.isArray(value?.order) ? value.order.filter((id) => ids.includes(id)) : [];
   const hidden = Array.isArray(value?.hidden) ? value.hidden.filter((id) => ids.includes(id)) : [];
-  const sizes = value?.sizes && typeof value.sizes === "object" ? Object.fromEntries(Object.entries(value.sizes).filter(([id, size]) => ids.includes(id) && ["compact", "standard", "wide"].includes(String(size)))) as Record<string, WidgetSize> : {};\n  return { order: [...order, ...ids.filter((id) => !order.includes(id))], hidden, sizes };
+  const sizes = value?.sizes && typeof value.sizes === "object" ? Object.fromEntries(Object.entries(value.sizes).filter(([id, size]) => ids.includes(id) && ["compact", "standard", "wide"].includes(String(size)))) as Record<string, WidgetSize> : {};
+  return { order: [...order, ...ids.filter((id) => !order.includes(id))], hidden, sizes };
 }
 
 export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, sections, containerId }: {
@@ -46,7 +47,8 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
   const ids = sections.map((section) => section.id);
   const current = normalizeSnapshot(saved, ids);
   const ordered = current.order;
-  const hidden = new Set(current.hidden);\n  const sizes = current.sizes || {};
+  const hidden = new Set(current.hidden);
+  const sizes = current.sizes || {};
   const layouts = saved?.layouts && typeof saved.layouts === "object" ? saved.layouts : {};
   const layoutNames = Object.keys(layouts).sort((a, b) => a.localeCompare(b));
   const activeLayout = saved?.activeLayout || "";
@@ -66,7 +68,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
     });
     ids.forEach((id) => {
       const node = nodes.get(id);
-      if (node) node.hidden = snapshot.hidden.includes(id);
+      if (node) { node.hidden = snapshot.hidden.includes(id); node.dataset.workspaceWidgetSize = snapshot.sizes?.[id] || "standard"; }
     });
   }, [saved, containerId, raw]);
 
@@ -85,7 +87,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
     });
     sections.forEach((section) => {
       const node = nodes.get(section.id);
-      if (node) node.hidden = normalized.hidden.includes(section.id);
+      if (node) { node.hidden = normalized.hidden.includes(section.id); node.dataset.workspaceWidgetSize = normalized.sizes?.[section.id] || "standard"; }
     });
   }
 
@@ -132,7 +134,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
   function deleteNamedLayout(name: string) {
     const nextLayouts = { ...layouts };
     delete nextLayouts[name];
-    apply(current, nextLayouts, activeLayout === name ? "" : activeLayout);
+    apply({ ...current, sizes: { ...sizes } }, nextLayouts, activeLayout === name ? "" : activeLayout);
   }
 
   function reset() {
@@ -158,7 +160,8 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
       {open && <section className="overview-customizer-panel" aria-label={`Customize ${pageLabel}`}>
         <header><div><p className="eyebrow">{pageLabel}</p><h2>Arrange sections</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close settings">×</button></header>
         <p className="overview-customizer-help">Drag sections to reorder them, use the arrows, or hide sections you do not need. Your layout syncs to your account when you are signed in.</p>
-        <div className="workspace-widget-library"><div className="workspace-widget-library-heading"><strong>Widget library</strong><span>Show, hide and resize dashboard cards</span></div>\n        <div className="overview-customizer-list">
+        <div className="workspace-widget-library"><div className="workspace-widget-library-heading"><strong>Widget library</strong><span>Show, hide and resize dashboard cards</span></div>
+        <div className="overview-customizer-list">
           {ordered.map((id, index) => {
             const section = sections.find((item) => item.id === id)!;
             return <div
@@ -174,7 +177,8 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
                 onKeyDown={(event) => { if (event.key === "ArrowUp") { event.preventDefault(); move(id, -1); } if (event.key === "ArrowDown") { event.preventDefault(); move(id, 1); } }}
                 aria-label={"Drag or use arrow keys to move " + section.label} title="Drag to reorder">⠿</span>
               <label><input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} /><span>{section.label}</span></label>
-              <div className="workspace-layout-size-control"><label><span className="sr-only">Size for {section.label}</span><select aria-label={"Size for " + section.label} value={sizes[id] || "standard"} onChange={(event) => apply({ order: ordered, hidden: [...hidden], sizes: { ...sizes, [id]: event.target.value as WidgetSize } })}><option value="compact">S</option><option value="standard">M</option><option value="wide">L</option></select></label></div>\n              <div className="workspace-layout-fallback-controls">
+              <div className="workspace-layout-size-control"><label><span className="sr-only">Size for {section.label}</span><select aria-label={"Size for " + section.label} value={sizes[id] || "standard"} onChange={(event) => apply({ order: ordered, hidden: [...hidden], sizes: { ...sizes, [id]: event.target.value as WidgetSize } })}><option value="compact">S</option><option value="standard">M</option><option value="wide">L</option></select></label></div>
+              <div className="workspace-layout-fallback-controls">
                 <button type="button" onClick={() => move(id, -1)} disabled={index === 0} aria-label={"Move " + section.label + " up"}>↑</button>
                 <button type="button" onClick={() => move(id, 1)} disabled={index === ordered.length - 1} aria-label={"Move " + section.label + " down"}>↓</button>
               </div>
