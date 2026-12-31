@@ -8,6 +8,7 @@ import { backendFetch } from "@/lib/backend";
 import SessionRefresh from "./session-refresh";
 import PagePersonalization from "./page-personalization";
 import WorkspaceLayoutCustomizer from "./workspace-layout-customizer";
+import DashboardFocusWidgets from "./dashboard-focus-widgets";
 
 type BoxItem = { id: number; name: string; description: string; color: string; updated_at: string };
 type NoteItem = { id: number; box: number | null; title: string; content: string; updated_at: string };
@@ -64,7 +65,7 @@ export default async function HomePage() {
       <CampusFlowOnboarding />
       <CampusFlowProfileSetup />
       <div className="dashboard-content hub-content">
-          <div className="dashboard-tools"><div className="dashboard-tools-copy"><span className="eyebrow">{t("TON ESPACE, TES RÈGLES", "YOUR SPACE, YOUR RULES", "TU ESPACIO, TUS REGLAS")}</span><small>{t("Personnalise l’apparence et l’organisation de ton tableau de bord.", "Personalize the look and layout of your dashboard.", "Personaliza el aspecto y la organización de tu panel.")}</small></div><div className="dashboard-tools-actions"><WorkspaceLayoutCustomizer storageKey="campus-flow-dashboard-layout" pageLabel="Dashboard" containerId="campus-flow-dashboard-sections" sections={[{id:"welcome",label:"Welcome"},{id:"stats",label:"Overview cards"},{id:"quick",label:"Quick access"},{id:"content",label:"Recent spaces and notes"},{id:"activity",label:"Recent activity"}]} /><PagePersonalization /></div></div>
+          <div className="dashboard-tools"><div className="dashboard-tools-copy"><span className="eyebrow">{t("TON ESPACE, TES RÈGLES", "YOUR SPACE, YOUR RULES", "TU ESPACIO, TUS REGLAS")}</span><small>{t("Personnalise l’apparence et l’organisation de ton tableau de bord.", "Personalize the look and layout of your dashboard.", "Personaliza el aspecto y la organización de tu panel.")}</small></div><div className="dashboard-tools-actions"><WorkspaceLayoutCustomizer storageKey="campus-flow-dashboard-layout" pageLabel="Dashboard" containerId="campus-flow-dashboard-sections" sections={[{id:"welcome",label:"Welcome"},{id:"stats",label:"Overview cards"},{id:"focus",label:"Projects and upcoming deadlines"},{id:"quick",label:"Quick access"},{id:"content",label:"Recent spaces and notes"},{id:"activity",label:"Recent activity"}]} /><PagePersonalization /></div></div>
           <div id="campus-flow-dashboard-sections" className="dashboard-customizable-sections">
           <section className="hub-welcome" data-workspace-layout-section="welcome">
             <div><p className="eyebrow">{t("BIENVENUE DANS TON ESPACE", "WELCOME TO YOUR SPACE", "BIENVENIDO A TU ESPACIO")}</p><h1>{t("Bonjour,", "Hello,", "Hola,")}<br/><span>{t("prête à avancer ?", "ready to move forward?", "¿lista para avanzar?")}</span></h1><p>{t("Tout ce que tu organises ici reste à portée de main. Choisis simplement par où commencer.", "Everything you organize here stays within reach. Just choose where to begin.", "Todo lo que organizas aquí está al alcance. Solo tienes que elegir por dónde empezar.")}</p></div>
@@ -76,6 +77,8 @@ export default async function HomePage() {
             <article><span>{t("MES NOTES", "MY NOTES", "MIS NOTAS")}</span><strong>{data.counts.notes}</strong><Link href="/notes">{t("Retrouver mes notes", "Find my notes", "Encontrar mis notas")} <span>→</span></Link></article>
             <article className="hub-stat-tip"><span>{t("UN PETIT CONSEIL", "A QUICK TIP", "UN PEQUEÑO CONSEJO")}</span><strong>{t("Une chose à la fois.", "One thing at a time.", "Una cosa a la vez.")}</strong><p>{t("Crée une Box pour donner un point de départ à ton prochain projet.", "Create a Box to give your next project a starting point.", "Crea una Box para dar un punto de partida a tu próximo proyecto.")}</p></article>
           </section>
+
+          <DashboardFocusWidgets />
 
           <section className="hub-quick" data-workspace-layout-section="quick">
             <div className="hub-section-heading"><div><p className="eyebrow">{t("POUR COMMENCER", "GET STARTED", "PARA EMPEZAR")}</p><h2>{t("Accès rapide", "Quick access", "Acceso rápido")}</h2></div></div>
