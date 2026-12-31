@@ -172,7 +172,7 @@ export default function WorkspaceNotifications() {
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        <span aria-hidden="true">♧</span>
+        <span aria-hidden="true">🔔</span>
         {unreadCount > 0 && <span className="workspace-notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
       </button>
 
