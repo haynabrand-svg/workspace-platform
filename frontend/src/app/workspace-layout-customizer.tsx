@@ -145,6 +145,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
     container.querySelectorAll<HTMLElement>("[data-workspace-layout-section]").forEach((node) => {
       nodes.set(node.dataset.workspaceLayoutSection || "", node);
       node.hidden = false;
+      delete node.dataset.workspaceWidgetSize;
     });
     sections.forEach((section) => {
       const node = nodes.get(section.id);
