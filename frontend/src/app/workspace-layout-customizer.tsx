@@ -186,6 +186,7 @@ export default function WorkspaceLayoutCustomizer({ storageKey, pageLabel, secti
             </div>;
           })}
         </div>
+        </div>
         <div className="workspace-saved-layouts">
           <div className="workspace-saved-layouts-heading"><strong>My saved views</strong><span>{activeLayout ? `Active: ${activeLayout}` : "Custom layout"}</span></div>
           {layoutNames.length ? <div className="workspace-saved-layout-list">
