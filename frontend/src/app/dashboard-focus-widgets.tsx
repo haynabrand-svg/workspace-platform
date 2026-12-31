@@ -8,7 +8,7 @@ type Project = {
   name: string;
   status: string;
   due_date: string | null;
-  tasks?: { id: number; status: string; due_date: string | null }[];
+  tasks?: { id: number; title: string; status: string; due_date: string | null }[];
   task_count?: number;
   completed_task_count?: number;
 };
