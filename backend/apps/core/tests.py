@@ -8,6 +8,7 @@ from apps.notes.models import Note
 from apps.pages.models import Page
 from apps.projects.models import Project, Task
 from apps.study.models import StudyItem
+from apps.workspaces.models import Workspace, WorkspaceMembership
 
 
 class HealthCheckTests(SimpleTestCase):
@@ -128,6 +129,23 @@ class GlobalSearchEndpointTests(APITestCase):
         by_type = {item["type"]: item for item in response.json()["results"]}
         self.assertEqual(by_type["task"]["url"], f"/projects?project={project.pk}&task={task.pk}")
         self.assertEqual(by_type["file"]["url"], f"/files?folder={folder.pk}&file={asset.pk}")
+
+    def test_search_includes_projects_and_tasks_from_shared_workspaces(self):
+        from apps.projects.models import Project, Task
+
+        workspace = Workspace.objects.create(name="Shared workspace", created_by=self.other_user)
+        WorkspaceMembership.objects.create(workspace=workspace, user=self.user, role=WorkspaceMembership.MEMBER)
+        project = Project.objects.create(owner=self.other_user, workspace=workspace, name="Shared solar project")
+        task = Task.objects.create(project=project, title="Shared solar task")
+
+        response = self.client.get("/api/v1/search/?q=shared%20solar")
+
+        self.assertEqual(response.status_code, 200)
+        by_type = {item["type"]: item for item in response.json()["results"]}
+        self.assertIn("project", by_type)
+        self.assertIn("task", by_type)
+        self.assertEqual(by_type["project"]["url"], f"/projects?project={project.pk}")
+        self.assertEqual(by_type["task"]["url"], f"/projects?project={project.pk}&task={task.pk}")
 
     def test_search_never_returns_another_users_content(self):
         Box.objects.create(owner=self.other_user, name="Secret solar box")
