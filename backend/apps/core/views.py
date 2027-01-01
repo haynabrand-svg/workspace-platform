@@ -161,13 +161,18 @@ class GlobalSearchView(APIView):
                 Q(name__icontains=query) | Q(description__icontains=query)
             ).order_by("-updated_at")[:20]
             add("box", items, "name", lambda x: x.description or "Box", lambda x: f"/boxes/{x.pk}")
+        shared_workspace_ids = WorkspaceMembership.objects.filter(user=user).values_list("workspace_id", flat=True)
         if enabled("project"):
-            items = Project.objects.filter(owner=user).filter(
+            items = Project.objects.filter(
+                Q(owner=user, workspace__isnull=True) | Q(workspace_id__in=shared_workspace_ids)
+            ).filter(
                 Q(name__icontains=query) | Q(description__icontains=query)
             ).order_by("-updated_at")[:20]
             add("project", items, "name", lambda x: f"Project · {x.get_status_display()}", lambda x: f"/projects?project={x.pk}")
         if enabled("task"):
-            items = Task.objects.filter(project__owner=user).filter(
+            items = Task.objects.filter(
+                Q(project__owner=user, project__workspace__isnull=True) | Q(project__workspace_id__in=shared_workspace_ids)
+            ).filter(
                 Q(title__icontains=query) | Q(description__icontains=query)
             ).select_related("project").order_by("-updated_at")[:20]
             add("task", items, "title", lambda x: f"Task · {x.project.name}", lambda x: f"/projects?project={x.project_id}&task={x.pk}")
