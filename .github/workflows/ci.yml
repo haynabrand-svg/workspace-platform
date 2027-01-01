@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - prototype/foundation
+      - "feature/**"
   pull_request:
     branches:
       - main
+      - prototype/foundation
 
 permissions:
   contents: read

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import LogoutButton from "./logout-button";
+import WorkspaceNotifications from "./workspace-notifications";
 
 type WorkspaceShellProps = {
   activeSection: "home" | "boxes" | "notes" | "files" | "profile";
@@ -99,7 +100,7 @@ export default function WorkspaceShell({ activeSection, pageTitle, backHref, isS
         <header className="workspace-topbar">
           <div className="workspace-page-context"><span>{t("ESPACE PERSONNEL", "PERSONAL SPACE", "ESPACIO PERSONAL")}</span><strong>{localizedPageTitle}</strong></div>
           <form className="workspace-global-search" action="/search" method="get" role="search"><span aria-hidden="true">⌕</span><input type="search" name="q" placeholder={t("Rechercher dans mon espace…", "Search my space…", "Buscar en mi espacio…")} aria-label={t("Recherche globale", "Global search", "Búsqueda global")} /><kbd>↵</kbd></form>
-          <div className="workspace-topbar-actions">{effectiveBackHref ? <Link className="workspace-back-link" href={effectiveBackHref}>{t("← Retour", "← Back", "← Volver")}</Link> : null}<LogoutButton /></div>
+          <div className="workspace-topbar-actions">{effectiveBackHref ? <Link className="workspace-back-link" href={effectiveBackHref} aria-label={t("Retour à la page principale", "Back to the main page", "Volver a la página principal")}><span aria-hidden="true">←</span><span>{t("Retour", "Back", "Volver")}</span></Link> : null}{activeSection !== "home" ? <Link className="workspace-home-link" href="/">{t("Accueil", "Home", "Inicio")}</Link> : null}<WorkspaceNotifications /><LogoutButton /></div>
         </header>
         <div className="workspace-page-content">{children}</div>
       </div>

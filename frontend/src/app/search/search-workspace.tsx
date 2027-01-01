@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import WorkspaceShell from "../workspace-shell";
 
-type SearchType = "all" | "box" | "note" | "file" | "folder";
+type SearchType = "all" | "box" | "project" | "task" | "note" | "file" | "folder";
 type SearchResult = {
   id: number;
   type: Exclude<SearchType, "all">;
@@ -18,6 +18,8 @@ type SearchResponse = { query: string; results: SearchResult[]; count: number };
 const filters: { value: SearchType; label: string }[] = [
   { value: "all", label: "Tout" },
   { value: "box", label: "Boxes" },
+  { value: "project", label: "Projets" },
+  { value: "task", label: "Tâches" },
   { value: "note", label: "Notes" },
   { value: "file", label: "Fichiers" },
   { value: "folder", label: "Dossiers" },
@@ -25,6 +27,8 @@ const filters: { value: SearchType; label: string }[] = [
 
 const labels: Record<SearchResult["type"], string> = {
   box: "BOX",
+  project: "PROJET",
+  task: "TÂCHE",
   note: "NOTE",
   file: "FICHIER",
   folder: "DOSSIER",
@@ -54,7 +58,7 @@ export default function SearchWorkspace({ initialQuery = "" }: { initialQuery?: 
       const response = await fetch(`/api/search?${params.toString()}`);
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.detail || "La recherche n’a pas pu aboutir.");
-      setResults((payload as SearchResponse).results.filter((item) => ["box", "note", "file", "folder"].includes(item.type)));
+      setResults((payload as SearchResponse).results);
       setSearched(true);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "La recherche n’a pas pu aboutir.");
@@ -70,7 +74,7 @@ export default function SearchWorkspace({ initialQuery = "" }: { initialQuery?: 
       <main className="search-workspace-page">
         <div className="dashboard-content">
           <section className="welcome-section">
-            <div><p className="eyebrow">RECHERCHE GLOBALE</p><h1>Retrouve ce que<br /><span>tu cherches.</span></h1><p className="welcome-copy">Recherche tes Boxes, tes Notes et tes Fichiers depuis un seul endroit.</p></div>
+            <div><p className="eyebrow">RECHERCHE GLOBALE</p><h1>Retrouve ce que<br /><span>tu cherches.</span></h1><p className="welcome-copy">Recherche tes Boxes, projets, tâches, Notes et Fichiers depuis un seul endroit.</p></div>
             <div className="welcome-aside"><span className="welcome-mark">⌕</span><span className="welcome-aside-caption">UNE RECHERCHE<br />TON ESPACE</span></div>
           </section>
 
@@ -78,7 +82,7 @@ export default function SearchWorkspace({ initialQuery = "" }: { initialQuery?: 
             <form onSubmit={handleSearch} className="search-form">
               <label htmlFor="workspace-search" className="stat-label">RECHERCHER DANS TON ESPACE</label>
               <div className="search-input-row">
-                <input id="workspace-search" className="workspace-search-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Essaie le nom d’une Box, une idée ou un fichier…" />
+                <input id="workspace-search" className="workspace-search-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Essaie le nom d’un projet, une tâche, une idée ou un fichier…" />
                 <button className="search-submit" type="submit" disabled={loading}>{loading ? "Recherche…" : "Rechercher"}</button>
               </div>
               <label htmlFor="search-type" className="stat-label">TYPE DE CONTENU</label>
